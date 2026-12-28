@@ -1,0 +1,2195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 90vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Page Header */
+    .page-header {
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 94% 6%, rgba(45, 123, 191, 0.10), transparent 32%),
+            radial-gradient(circle at 4% 100%, rgba(15, 157, 140, 0.06), transparent 30%),
+            linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 58%, #f8fcff 100%);
+        border: 1px solid #dbeaf8;
+        border-radius: 18px;
+        color: #123f63;
+        padding: clamp(22px, 3vw, 32px) clamp(22px, 4vw, 40px);
+        width: 100%;
+        max-width: 100%;
+        margin: 24px auto;
+        box-shadow: 0 12px 32px rgba(15, 76, 129, 0.07);
+        box-sizing: border-box;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #123f63;
+        font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+    }
+
+    .page-header h1 > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        margin-right: 12px;
+        border-radius: 14px;
+        background: #e2f0fb;
+        color: #0f4c81;
+        font-size: 1.15rem;
+        vertical-align: middle;
+    }
+
+    .page-header p {
+        margin: 10px 0 0 0;
+        max-width: 920px;
+        color: #526478;
+        font-size: 0.98rem;
+        line-height: 1.7;
+        opacity: 1;
+    }
+
+    .help-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin-left: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #d8e9f7;
+        color: #2d7bbf;
+        font-size: 0.88rem;
+        line-height: 1;
+        cursor: pointer;
+        text-decoration: none;
+        position: relative;
+        top: -1px;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        vertical-align: middle;
+    }
+
+    .help-icon:hover {
+        background: #eef7ff;
+        color: #0f4c81;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 76, 129, 0.10);
+        text-shadow: none;
+    }
+
+    @media (max-width: 1400px) {
+        .page-header {
+            padding: 24px clamp(18px, 3vw, 34px);
+        }
+        .page-header h1 {
+            font-size: clamp(1.5rem, 2.3vw, 2rem);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            margin: 18px auto;
+            padding: 20px 18px;
+            border-radius: 16px;
+        }
+        .page-header h1 {
+            font-size: 1.35rem;
+            line-height: 1.3;
+        }
+        .page-header h1 > i {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            border-radius: 11px;
+            font-size: 1rem;
+        }
+        .page-header p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .help-icon {
+            width: 26px;
+            height: 26px;
+            margin-left: 6px;
+            font-size: 0.78rem;
+            top: 0;
+        }
+    }
+    
+    /* Main Container */
+    .bioactivity-container {
+        width: 100% !important;
+        max-width: 1760px !important;
+        min-width: 0 !important;
+        margin-top: 20px;
+        margin-bottom: 40px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+        overflow-x: auto;
+        overflow-y: visible;
+        position: relative;
+    }
+    
+    
+    /* Main Content Layout */
+    .main-content {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .sidebar {
+        width: 300px;
+        flex-shrink: 0;
+    }
+    
+    .content-area {
+        flex: 1;
+    }
+    
+    .query-filter-banner {
+        display: none;
+        margin-bottom: 15px;
+        padding: 12px 16px;
+        border-left: 4px solid #0f4c81;
+        border-radius: 8px;
+        background: #eef4fb;
+        color: #0d3d6b;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+    }
+
+    .query-filter-banner i {
+        font-size: 1rem;
+    }
+
+    .query-filter-details {
+        flex: 1;
+    }
+
+    .query-filter-details strong {
+        font-weight: 600;
+    }
+
+    .query-filter-clear {
+        border: none;
+        background: #0f4c81;
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s ease;
+    }
+
+    .query-filter-clear:hover {
+        background: #0d3d6b;
+    }
+    
+    /* Filter Sidebar */
+    .filter-sidebar {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .filter-toggle {
+        background: #0f4c81;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .filter-content {
+        display: block;
+    }
+    
+    .filter-content.hidden {
+        display: none;
+    }
+    
+    /* Filter Section */
+    .filter-section {
+        margin-bottom: 20px;
+    }
+    
+    .filter-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        cursor: pointer;
+        color: #000;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-title:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        transform: translateY(-1px);
+    }
+    
+    .filter-title i {
+        font-size: 12px;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        margin-left: 10px;
+    }
+    
+    .filter-group {
+        padding: 5px 0;
+    }
+    
+    .filter-items {
+        margin-top: 10px;
+        padding: 10px 0;
+    }
+    
+    /* Filter Item Styles */
+    .filter-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        padding: 8px 5px;
+        cursor: pointer;
+    }
+    
+    .filter-item:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-item.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-item.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    .filter-item.selected .el-progress-bar__inner {
+        background-color: #e91e63 !important;
+    }
+    
+    /* Element UI Progress Bar Styles */
+    .el-progress {
+        position: relative;
+        line-height: 1;
+    }
+    
+    .el-progress--line {
+        width: 100%;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    
+    .el-progress--text-inside .el-progress-bar {
+        padding-right: 0;
+        margin-right: 0;
+    }
+    
+    .el-progress-bar {
+        padding-right: 50px;
+        display: inline-block;
+        vertical-align: middle;
+        width: 100%;
+        margin-right: -55px;
+        box-sizing: border-box;
+    }
+    
+    .el-progress-bar__outer {
+        height: 17px;
+        width: 168px;
+        border-radius: 100px;
+        background-color: #cecfcf;
+        overflow: hidden;
+        position: relative;
+        vertical-align: middle;
+    }
+    
+    .el-progress-bar__inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background-color: #1565c0;
+        text-align: right;
+        border-radius: 100px;
+        line-height: 1;
+        white-space: nowrap;
+        transition: width 0.6s ease;
+    }
+    
+    .el-progress-bar__innerText {
+        display: inline-block;
+        vertical-align: middle;
+        color: #fff;
+        font-size: 12px;
+        margin: 0 5px;
+    }
+    
+    /* Legacy filter-checkbox styles (kept for backward compatibility) */
+    .filter-checkbox {
+        display: block;
+        padding: 8px 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        margin-bottom: 5px;
+    }
+    
+    .filter-checkbox:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-checkbox input[type="checkbox"] {
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    
+    .filter-checkbox.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-checkbox.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    
+    /* Table Styles */
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .table-header {
+        background: #e3f2fd;
+        color: #0f4c81;
+        padding: 20px;
+        margin: 0;
+    }
+    
+    .table-header h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #0f4c81;
+        font-weight: 700;
+    }
+    
+    .table-header h2 i {
+        color: #0f4c81;
+    }
+    
+    .table-header .btn,
+    .table-header .btn:hover,
+    .table-header .btn:focus {
+        background: rgba(255,255,255,0.15) !important;
+        border-color: rgba(255,255,255,0.25) !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    
+    .data-table thead {
+        background: #f8f9fa;
+    }
+    
+    .data-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #dee2e6;
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .data-table th:hover {
+        background: #e9ecef;
+    }
+    
+    .is-sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .is-sortable:hover {
+        background-color: #f0f2f5;
+    }
+    
+    .caret-wrapper {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        height: 14px;
+        width: 24px;
+        vertical-align: middle;
+        cursor: pointer;
+        overflow: initial;
+        position: relative;
+        margin-left: 4px;
+    }
+    
+    .sort-caret {
+        width: 0;
+        height: 0;
+        border: solid 4px transparent;
+        position: relative;
+        margin: 1px 0;
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    
+    .sort-caret.ascending {
+        border-bottom-color: #c0c4cc;
+        order: 1;
+    }
+    
+    .sort-caret.descending {
+        border-top-color: #c0c4cc;
+        order: 2;
+    }
+    
+    .sort-caret.ascending.is-active {
+        border-bottom-color: #409eff;
+        opacity: 1;
+    }
+    
+    .sort-caret.descending.is-active {
+        border-top-color: #409eff;
+        opacity: 1;
+    }
+    
+    .data-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #555;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    /* Column Widths */
+    .data-table th:nth-child(1), .data-table td:nth-child(1) { width: 300px; } /* Bioactivity */
+    .data-table th:nth-child(2), .data-table td:nth-child(2) { width: 120px; } /* NP Number */
+    .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 150px; } /* Targets Numberity */
+    
+    /* Tooltip styles */
+    .data-table td[title]:hover {
+        position: relative;
+    }
+    
+    .data-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .data-table tbody tr:nth-child(even) {
+        background: #fafafa;
+    }
+    
+    .data-table tbody tr:nth-child(even):hover {
+        background: #f0f0f0;
+    }
+    
+    /* NP ID link styles - same as molecular_expression.html */
+    .np-id-link {
+        color: #0f4c81;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .np-id-link:hover {
+        text-decoration: underline;
+        color: #0d3f6a;
+    }
+    
+    /* Element UI Pagination Styles */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__sizes .el-input {
+        width: 110px !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        position: relative;
+    }
+    
+    .el-pagination__sizes .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        font-size: 14px !important;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+        border: 1px solid #dcdfe6 !important;
+        border-radius: 4px !important;
+        background: #fff !important;
+        color: #606266 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:hover {
+        border-color: #409eff !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:focus {
+        outline: none !important;
+        border-color: #409eff !important;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+    }
+    
+    .el-pagination .btn-prev {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-next {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-prev:before {
+        content: '‹';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-next:before {
+        content: '›';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-prev:hover:not(:disabled),
+    .el-pagination .btn-next:hover:not(:disabled) {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+        opacity: 0.6;
+        border-color: #e4e7ed;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0;
+        padding: 0 !important;
+    }
+    
+    .el-pager .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin: 0 8px;
+        transition: all 0.3s;
+    }
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+        display: inline-block;
+    }
+    
+    .el-input.el-pagination__editor {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor.is-in-pagination {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor input,
+    .el-pagination__editor .el-input__inner {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus,
+    .el-pagination__editor .el-input__inner:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    .el-select {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .el-input {
+        position: relative;
+        font-size: 14px;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .el-input--mini .el-input__inner {
+        height: 28px;
+        line-height: 28px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+    
+    .el-input__inner {
+        -webkit-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-image: none;
+        border-radius: 4px;
+        border: 1px solid #dcdfe6;
+        box-sizing: border-box;
+        color: #606266;
+        display: inline-block;
+        font-size: inherit;
+        height: 40px;
+        line-height: 40px;
+        outline: none;
+        padding: 0 15px;
+        transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+        width: 100%;
+    }
+    
+    .el-input__suffix {
+        position: absolute;
+        height: 100%;
+        right: 5px;
+        top: 0;
+        text-align: center;
+        color: #c0c4cc;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+    
+    .el-input__suffix-inner {
+        pointer-events: all;
+    }
+    
+    /* 页面大小选择器箭头样式 */
+    .el-pagination__sizes .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: all 0.3s !important;
+        cursor: pointer !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: calc(50% + 1px) !important;
+        transform: translateY(-50%) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 100 !important;
+        pointer-events: auto !important;
+    }
+    
+    .el-pagination__sizes .el-select__caret.el-icon-arrow-up {
+        transform: translateY(-50%) !important;
+    }
+    
+    /* 确保页面大小选择器的箭头容器可以点击 */
+    .el-pagination__sizes .el-input__suffix,
+    .el-pagination__sizes .el-input__suffix-inner,
+    .el-pagination__sizes .el-input__icon {
+        pointer-events: auto !important;
+        z-index: 100 !important;
+    }
+    
+    /* Element UI图标样式 - 使用Unicode字符确保显示 */
+    .el-icon-arrow-down:before {
+        content: "▼" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-icon-arrow-up:before {
+        content: "▲" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    /* 确保输入框有相对定位，以便箭头绝对定位 */
+    .el-pagination__sizes .el-input {
+        position: relative;
+    }
+    
+    /* 确保标准高度的输入框 */
+    .el-pagination__sizes .el-input--mini .el-input__inner {
+        height: 32px !important;
+        line-height: 32px !important;
+    }
+    
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background-color: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        max-height: 274px;
+        overflow: auto;
+        margin: 5px 0;
+    }
+    
+    .el-select-dropdown__item {
+        font-size: 14px;
+        padding: 0 20px;
+        position: relative;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #606266;
+        height: 34px;
+        line-height: 34px;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff;
+        font-weight: 700;
+    }
+    
+    /* Sort Icons */
+    .sort-icon {
+        margin-left: 5px;
+        font-size: 12px;
+        color: #999;
+    }
+    
+    /* Stats Display */
+    .stats-display {
+        background: #e3f2fd;
+        padding: 15px 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .stats-display p {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    
+    .stats-display strong {
+        color: #0f4c81;
+        font-size: 18px;
+    }
+    
+    /* Results Count */
+    .results-count {
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    
+    /* Export Button */
+    .btn-export {
+        padding: 10px 20px;
+        background: #0f4c81;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-export:hover {
+        background: #0d3f6a;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .btn-export i {
+        font-size: 14px;
+    }
+    
+    /* Loading Animation Styles */
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .structure-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 20px;
+    }
+    
+    .structure-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #4a90e2 0%, #0f4c81 100%);
+        border-radius: 6px;
+        animation: structureBarPulse 1.2s ease-in-out infinite;
+    }
+    
+    .structure-loader-bars span:nth-child(1) {
+        animation-delay: 0s;
+    }
+    
+    .structure-loader-bars span:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+    
+    .structure-loader-bars span:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+    
+    .structure-loader-bars span:nth-child(4) {
+        animation-delay: 0.3s;
+    }
+    
+    @keyframes structureBarPulse {
+        0%, 100% {
+            height: 24px;
+        }
+        50% {
+            height: 65px;
+        }
+    }
+    
+    .loading-text {
+        color: #0f4c81;
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .loading-dots {
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .loading-dots::after {
+        content: '...';
+        display: inline-block;
+        animation: dots 1.5s infinite;
+        letter-spacing: 2px;
+    }
+    
+    @keyframes dots {
+        0%, 20% { opacity: 0; }
+        40% { opacity: 0.5; }
+        60%, 100% { opacity: 1; }
+    }
+    
+    .table-content {
+        display: none;
+    }
+    
+    .table-content.show {
+        display: block;
+        animation: fadeIn 0.5s ease-in;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-flask"></i> Bioactivity Data
+        <a href="{% url 'NPBioAct:tutorial' %}#browse-bioactivities" class="help-icon" title="Learn how to browse bioactivities">
+            <i class="fas fa-question-circle"></i>
+        </a>
+    </h1>
+    <p>Bioactivity data for natural products and their targets</p>
+</div>
+
+<div class="bioactivity-container">
+    <div class="main-content">
+        <!-- Sidebar with filters -->
+        <div class="sidebar">
+            <div class="filter-sidebar">
+                <div class="filter-toggle" onclick="toggleFilters()">
+                    <span><i class="fas fa-filter"></i> Filter Options</span>
+                    <i class="fas fa-chevron-up" id="filter-icon"></i>
+                </div>
+                
+                <div class="filter-content" id="filter-content">
+                    <!-- NP Number Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('npnumber')">
+                            <span>NP Number</span>
+                            <i class="fas fa-chevron-up" id="npnumber-icon"></i>
+                        </div>
+                        <div class="filter-items" id="npnumber-items" style="display: block;">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Loading filter options...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Targets Number Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('targetsnumber')">
+                            <span>Targets Number</span>
+                            <i class="fas fa-chevron-up" id="targetsnumber-icon"></i>
+                        </div>
+                        <div class="filter-items" id="targetsnumber-items" style="display: block;">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span> Loading filter options...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content area -->
+        <div class="content-area">
+            <!-- Stats Display -->
+            <div class="stats-display">
+                <p>Total Records: <strong id="total-records">0</strong> | 
+                Filtered Records: <strong id="filtered-records">0</strong></p>
+            </div>
+            <div id="bioactivity-query-banner" class="query-filter-banner" role="status" aria-live="polite"></div>
+            
+            <!-- Loading Animation for table -->
+            <div id="loading-container" class="loading-container">
+                <div class="structure-loader-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="loading-text">
+                    Loading Bioactivity Data
+                </div>
+            </div>
+            
+            <!-- Table Container -->
+            <div class="table-container">
+                <!-- Table Content (initially hidden) -->
+                <div id="table-content" class="table-content">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2><i class="fas fa-table"></i> Bioactivity Data</h2>
+                        <button class="btn-export" onclick="exportToCSV()">
+                            <i class="fas fa-download"></i> Export to CSV
+                        </button>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="bioactivity-table">
+                            <thead>
+                                <tr>
+                                    <th class="is-sortable">Bioactivity <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                    <th class="is-sortable">NP Number <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                    <th class="is-sortable">Targets Number <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="block" style="margin-top: 15px;">
+                        <div class="el-pagination" align="right" id="bioactivityPagination">
+                            <span class="el-pagination__total" id="totalCount">Total 0</span>
+                        <div class="el-pagination__sizes">
+                            <div class="el-select el-select--mini">
+                                <div class="el-input el-input--mini">
+                                    <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="bioactivityPageSizeSelect">
+                                    <span class="el-input__suffix">
+                                        <span class="el-input__suffix-inner">
+                                            <i class="el-select__caret el-input__icon el-icon-arrow-down" id="bioactivityArrow"></i>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-prev" id="bioactivityPrevBtn">
+                            <i class="el-icon-arrow-left"></i>
+                        </button>
+                        <ul class="el-pager" id="bioactivityPageNumbers">
+                            <!-- 页码将通过JavaScript动态生成 -->
+                        </ul>
+                        <button type="button" class="btn-next" id="bioactivityNextBtn">
+                            <i class="el-icon-arrow-right"></i>
+                        </button>
+                        <span class="el-pagination__jump">Go to
+                            <div class="el-input el-pagination__editor is-in-pagination">
+                                <input type="number" autocomplete="off" min="1" class="el-input__inner" id="bioactivityJumpInput">
+                            </div>
+                        </span>
+                    </div>
+                </div> <!-- End pagination -->
+                </div> <!-- End table-content -->
+            </div> <!-- End table-container -->
+        </div> <!-- End content-area -->
+    </div> <!-- End main-content -->
+</div> <!-- End bioactivity-container -->
+
+<script>
+// Static data for Bioactivity Filter Options (using real API data)
+// Initial filter options (no filters applied)
+const staticBioactivityFilters = {
+    np_number_stats: [
+        { range: '[0 to 100)', min: 0, max: 100, count: 5160, percentage: 94.471 },
+        { range: '[100 to 200)', min: 100, max: 200, count: 103, percentage: 1.886 },
+        { range: '[200 to 300)', min: 200, max: 300, count: 25, percentage: 0.458 },
+        { range: '[300 to 400)', min: 300, max: 400, count: 10, percentage: 0.183 },
+        { range: '[400 to 500)', min: 400, max: 500, count: 3, percentage: 0.055 },
+        { range: '[500 to 600)', min: 500, max: 600, count: 40, percentage: 0.732 },
+        { range: '[600 to 700)', min: 600, max: 700, count: 29, percentage: 0.531 },
+        { range: '[700 to 800)', min: 700, max: 800, count: 20, percentage: 0.366 },
+        { range: '[800 to 900)', min: 800, max: 900, count: 10, percentage: 0.183 },
+        { range: '[900 to 1000)', min: 900, max: 1000, count: 11, percentage: 0.201 },
+        { range: '[1000 to ∞)', min: 1000, max: 'Infinity', count: 51, percentage: 0.934 },
+    ],
+    targets_number_stats: [
+        { range: '[0 to 10)', min: 0, max: 10, count: 5419, percentage: 98.456 },
+        { range: '[10 to 30)', min: 10, max: 30, count: 56, percentage: 1.017 },
+        { range: '[30 to 50)', min: 30, max: 50, count: 8, percentage: 0.145 },
+        { range: '[50 to 100)', min: 50, max: 100, count: 8, percentage: 0.145 },
+        { range: '[100 to 200)', min: 100, max: 200, count: 4, percentage: 0.073 },
+        { range: '[200 to ∞)', min: 200, max: 'Infinity', count: 9, percentage: 0.164 },
+    ],
+    total_count: 5462
+};
+
+// Global variables (server-side pagination)
+let tableData = [];
+let totalRecords = 0;
+let totalPages = 0;
+let currentPage = 1;
+let rowsPerPage = 20;
+let bioactivityCurrentSortColumn = null; // Default: no sorting (use default server sort)
+let bioactivityCurrentSortOrder = 'none'; // 'asc', 'desc', or 'none'
+let queryBioactivityFilter = '';
+let isExactMatch = false;
+let filtersInitialized = false;
+let paginationInitialized = false;
+
+// Global variable to store selected filters
+let selectedFilters = {
+    npNumberRanges: new Set(),
+    targetsNumberRanges: new Set()
+};
+
+// Loading animation management
+function showLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'flex';
+    document.getElementById('table-content').classList.remove('show');
+}
+
+function hideLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'none';
+    document.getElementById('table-content').classList.add('show');
+}
+
+// Build API URL params
+function buildApiParams(page = 1) {
+    const params = new URLSearchParams();
+    params.set('page', page.toString());
+    params.set('per_page', rowsPerPage.toString());
+    
+    // Add sort parameters only if sorting is active (not 'none')
+    if (bioactivityCurrentSortColumn !== undefined && bioactivityCurrentSortColumn !== null && bioactivityCurrentSortOrder !== 'none') {
+        // Map column index to backend sort_by parameter
+        const columnMapping = {
+            0: 'bioactivity',
+            1: 'np_number',
+            2: 'targets_numberity'
+        };
+        const sortBy = columnMapping[bioactivityCurrentSortColumn];
+        if (sortBy) {
+            params.set('sort_by', sortBy);
+            params.set('sort_dir', bioactivityCurrentSortOrder || 'asc');
+        }
+    }
+    
+    if (queryBioactivityFilter) {
+        params.set('bioactivity', queryBioactivityFilter);
+        params.set('match', isExactMatch ? 'exact' : 'partial');
+    }
+    
+    // Add range filters
+    getCheckedRangeValues('np_number_range').forEach(val => params.append('np_number_range', val));
+    getCheckedRangeValues('targets_number_range').forEach(val => params.append('targets_number_range', val));
+    
+    return params;
+}
+
+// AJAX function to load bioactivity data (server-side pagination)
+function loadBioactivityData(page = 1) {
+    showLoadingAnimation();
+    
+    const params = buildApiParams(page);
+    
+    fetch('/natactome/api/bioactivity-data/?' + params.toString())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success && data.data) {
+                tableData = data.data || [];
+                totalRecords = data.total || 0;
+                totalPages = data.total_pages || 1;
+                currentPage = data.page || page;
+            } else {
+                console.error('Error loading bioactivity data:', data.error || 'Unknown error');
+                tableData = [];
+                totalRecords = 0;
+                totalPages = 1;
+            }
+            
+            // 初始化过滤器选项（仅首次）
+            if (!filtersInitialized) {
+                loadFilterOptions();
+                filtersInitialized = true;
+            }
+            
+            // 显示查询横幅
+            if (isExactMatch && queryBioactivityFilter) {
+                showBioactivityQueryBanner(queryBioactivityFilter, totalRecords);
+            } else {
+                hideBioactivityQueryBanner();
+            }
+            
+            renderTable();
+            updateStats();
+            updatePagination();
+            
+            // Update sort arrows after data load
+            if (typeof $ !== 'undefined' && $('#bioactivity-table').length) {
+                const $table = $('#bioactivity-table');
+                $table.find('.sort-caret').removeClass('is-active');
+                const $sortableHeaders = $table.find('.is-sortable');
+                if (bioactivityCurrentSortColumn !== undefined && bioactivityCurrentSortColumn !== null && bioactivityCurrentSortOrder !== 'none') {
+                    const $activeHeader = $sortableHeaders.eq(bioactivityCurrentSortColumn);
+                    if ($activeHeader.length) {
+                        if (bioactivityCurrentSortOrder === 'asc') {
+                            $activeHeader.find('.sort-caret.ascending').addClass('is-active');
+                        } else if (bioactivityCurrentSortOrder === 'desc') {
+                            $activeHeader.find('.sort-caret.descending').addClass('is-active');
+                        }
+                    }
+                }
+            }
+            
+            setTimeout(function() {
+                hideLoadingAnimation();
+                if (!paginationInitialized) {
+                    initPagination();
+                    paginationInitialized = true;
+                }
+            }, 300);
+        })
+        .catch(error => {
+            console.error('Error fetching bioactivity data:', error);
+            tableData = [];
+            totalRecords = 0;
+            totalPages = 1;
+            renderTable();
+            updateStats();
+            
+            setTimeout(function() {
+                hideLoadingAnimation();
+                initPagination();
+            }, 300);
+        });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const params = new URLSearchParams(window.location.search);
+    const bioactivityParam = params.get('bioactivity');
+    
+    if (bioactivityParam) {
+        queryBioactivityFilter = bioactivityParam.trim();
+        isExactMatch = true;
+    } else {
+        queryBioactivityFilter = '';
+        isExactMatch = false;
+    }
+    
+    // Initialize table sorting
+    initTableSorting();
+    
+    // Load first page
+    loadBioactivityData(1);
+});
+
+// 从服务器加载筛选选项统计数据
+function loadFilterOptions() {
+    // 检查是否有任何过滤条件
+    const hasFilters = queryBioactivityFilter || 
+                       getCheckedRangeValues('np_number_range').length > 0 || 
+                       getCheckedRangeValues('targets_number_range').length > 0;
+    
+    // 如果没有过滤条件，使用静态数据
+    if (!hasFilters) {
+        renderFilterOptions(staticBioactivityFilters);
+        return;
+    }
+    
+    // 构建 API URL，包含当前所有过滤条件（除了分页和排序）
+    let apiUrl = '/natactome/api/bioactivity-filters/';
+    const params = new URLSearchParams();
+    
+    // 添加当前过滤条件到API请求
+    if (queryBioactivityFilter) {
+        params.set('bioactivity', queryBioactivityFilter);
+        params.set('match', isExactMatch ? 'exact' : 'partial');
+    }
+    
+    // 添加范围过滤条件
+    getCheckedRangeValues('np_number_range').forEach(val => params.append('np_number_range', val));
+    getCheckedRangeValues('targets_number_range').forEach(val => params.append('targets_number_range', val));
+    
+    if (params.toString()) {
+        apiUrl += '?' + params.toString();
+    }
+    
+    fetch(apiUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            renderFilterOptions(data);
+        })
+        .catch(error => {
+            console.error('Error loading filter options:', error);
+            // 如果API调用失败，回退到静态数据
+            renderFilterOptions(staticBioactivityFilters);
+        });
+}
+
+// 渲染筛选选项（带进度条）
+function renderFilterOptions(data) {
+    const npNumberStats = data.np_number_stats || [];
+    const targetsNumberStats = data.targets_number_stats || [];
+    
+    // 生成 NP Number 筛选选项
+    const npNumberContainer = document.getElementById('npnumber-items');
+    if (npNumberStats.length === 0) {
+        npNumberContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No data available</div>';
+    } else {
+        let html = '';
+        npNumberStats.forEach(stat => {
+            const rangeLabel = stat.range || `[${stat.min} to ${stat.max === 'Infinity' ? '∞' : stat.max})`;
+            const count = stat.count || 0;
+            const percentage = stat.percentage || 0;
+            const maxValue = stat.max === 'Infinity' ? 'Infinity' : stat.max;
+            const rangeValue = `${stat.min}-${maxValue}`;
+            const isSelected = selectedFilters.npNumberRanges.has(rangeValue);
+            
+            html += `
+                <div class="filter-item ${isSelected ? 'selected' : ''}" data-np-range="${rangeValue}" style="cursor: pointer;">
+                    <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                        <span title="${rangeLabel}">${rangeLabel}</span>
+                        <div role="progressbar" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                            <div class="el-progress-bar">
+                                <div class="el-progress-bar__outer" style="height: 17px;">
+                                    <div class="el-progress-bar__inner" style="width: ${percentage}%">
+                                        <div class="el-progress-bar__innerText">${percentage}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                        <span>${count}</span>
+                    </div>
+                </div>
+            `;
+        });
+        npNumberContainer.innerHTML = html;
+    }
+    
+    // 生成 Targets Number 筛选选项
+    const targetsNumberContainer = document.getElementById('targetsnumber-items');
+    if (targetsNumberStats.length === 0) {
+        targetsNumberContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No data available</div>';
+    } else {
+        let html = '';
+        targetsNumberStats.forEach(stat => {
+            const rangeLabel = stat.range || `[${stat.min} to ${stat.max === 'Infinity' ? '∞' : stat.max})`;
+            const count = stat.count || 0;
+            const percentage = stat.percentage || 0;
+            const maxValue = stat.max === 'Infinity' ? 'Infinity' : stat.max;
+            const rangeValue = `${stat.min}-${maxValue}`;
+            const isSelected = selectedFilters.targetsNumberRanges.has(rangeValue);
+            
+            html += `
+                <div class="filter-item ${isSelected ? 'selected' : ''}" data-targets-range="${rangeValue}" style="cursor: pointer;">
+                    <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                        <span title="${rangeLabel}">${rangeLabel}</span>
+                        <div role="progressbar" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                            <div class="el-progress-bar">
+                                <div class="el-progress-bar__outer" style="height: 17px;">
+                                    <div class="el-progress-bar__inner" style="width: ${percentage}%">
+                                        <div class="el-progress-bar__innerText">${percentage}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                        <span>${count}</span>
+                    </div>
+                </div>
+            `;
+        });
+        targetsNumberContainer.innerHTML = html;
+    }
+    
+    // Setup filter item events
+    bindFilterEvents();
+}
+
+// 如果API调用失败，使用硬编码的默认范围（作为后备方案）
+function generateFilterOptionsFallback() {
+    // 预定义的 NP Number 范围
+    const npNumberRanges = [
+        { label: '[0 to 100)', min: 0, max: 100 },
+        { label: '[100 to 200)', min: 100, max: 200 },
+        { label: '[200 to 300)', min: 200, max: 300 },
+        { label: '[300 to 400)', min: 300, max: 400 },
+        { label: '[400 to 500)', min: 400, max: 500 },
+        { label: '[500 to 600)', min: 500, max: 600 },
+        { label: '[600 to 700)', min: 600, max: 700 },
+        { label: '[700 to 800)', min: 700, max: 800 },
+        { label: '[800 to 900)', min: 800, max: 900 },
+        { label: '[900 to 1000)', min: 900, max: 1000 },
+        { label: '[1000 to ∞)', min: 1000, max: 'Infinity' }
+    ];
+    
+    // 预定义的 Targets Number 范围
+    const targetsNumberRanges = [
+        { label: '[0 to 10)', min: 0, max: 10 },
+        { label: '[10 to 30)', min: 10, max: 30 },
+        { label: '[30 to 50)', min: 30, max: 50 },
+        { label: '[50 to 100)', min: 50, max: 100 },
+        { label: '[100 to 200)', min: 100, max: 200 },
+        { label: '[200 to ∞)', min: 200, max: 'Infinity' }
+    ];
+    
+    // 生成 NP Number 筛选选项
+    const npNumberContainer = document.getElementById('npnumber-items');
+    npNumberContainer.innerHTML = npNumberRanges.map(range => {
+        return `
+            <label class="filter-checkbox">
+                <input type="checkbox" name="np_number_range" value="${range.min}-${range.max}" data-min="${range.min}" data-max="${range.max}">
+                <span>${range.label}</span>
+            </label>
+        `;
+    }).join('');
+    
+    // 生成 Targets Number 筛选选项
+    const targetsNumberContainer = document.getElementById('targetsnumber-items');
+    targetsNumberContainer.innerHTML = targetsNumberRanges.map(range => {
+        return `
+            <label class="filter-checkbox">
+                <input type="checkbox" name="targets_number_range" value="${range.min}-${range.max}" data-min="${range.min}" data-max="${range.max}">
+                <span>${range.label}</span>
+            </label>
+        `;
+    }).join('');
+    
+    // Setup filter checkboxes
+    setupFilterCheckboxes();
+}
+
+// Bind filter events - make filters interactive
+function bindFilterEvents() {
+    // Bind NP Number filter clicks
+    const npNumberItems = document.querySelectorAll('#npnumber-items .filter-item');
+    npNumberItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const range = this.getAttribute('data-np-range');
+            
+            // Toggle selected state
+            if (selectedFilters.npNumberRanges.has(range)) {
+                selectedFilters.npNumberRanges.delete(range);
+                this.classList.remove('selected');
+            } else {
+                selectedFilters.npNumberRanges.add(range);
+                this.classList.add('selected');
+            }
+            
+            // Apply filters
+            applyFilters();
+        });
+    });
+    
+    // Bind Targets Number filter clicks
+    const targetsNumberItems = document.querySelectorAll('#targetsnumber-items .filter-item');
+    targetsNumberItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const range = this.getAttribute('data-targets-range');
+            
+            // Toggle selected state
+            if (selectedFilters.targetsNumberRanges.has(range)) {
+                selectedFilters.targetsNumberRanges.delete(range);
+                this.classList.remove('selected');
+            } else {
+                selectedFilters.targetsNumberRanges.add(range);
+                this.classList.add('selected');
+            }
+            
+            // Apply filters
+            applyFilters();
+        });
+    });
+    
+    console.log('Filter options loaded and interactive');
+}
+
+// Apply filters (reload from server)
+function applyFilters(resetPage = true) {
+    const nextPage = resetPage ? 1 : currentPage;
+    // 重新加载筛选选项统计数据
+    loadFilterOptions();
+    // 重新加载数据
+    loadBioactivityData(nextPage);
+}
+
+// Reset filters
+function resetFilters() {
+    // Clear selected filters
+    selectedFilters.npNumberRanges.clear();
+    selectedFilters.targetsNumberRanges.clear();
+    
+    // Remove selected class from filter items
+    document.querySelectorAll('.filter-item.selected').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    // 清除URL参数过滤
+    queryBioactivityFilter = '';
+    isExactMatch = false;
+    hideBioactivityQueryBanner();
+    
+    // 重置排序为默认（无排序）
+    bioactivityCurrentSortColumn = null;
+    bioactivityCurrentSortOrder = 'none';
+    
+    // 重新加载筛选选项统计数据
+    loadFilterOptions();
+    // 重新加载数据
+    loadBioactivityData(1);
+}
+
+// Get checked range values for API params
+function getCheckedRangeValues(filterName) {
+    if (filterName === 'np_number_range') {
+        return Array.from(selectedFilters.npNumberRanges);
+    } else if (filterName === 'targets_number_range') {
+        return Array.from(selectedFilters.targetsNumberRanges);
+    }
+    // Fallback for legacy checkbox approach
+    const checkboxes = document.querySelectorAll(`input[name="${filterName}"]:checked`);
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
+// 转义HTML特殊字符
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    };
+    return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+// 显示查询横幅
+function showBioactivityQueryBanner(bioactivity, matchCount) {
+    const banner = document.getElementById('bioactivity-query-banner');
+    if (!banner) {
+        return;
+    }
+    
+    const summary = `Bioactivity: <strong>${escapeHtml(bioactivity)}</strong> • Matches: <strong>${matchCount}</strong>`;
+    banner.innerHTML = `
+        <i class="fas fa-filter"></i>
+        <div class="query-filter-details">${summary}</div>
+        <button type="button" class="query-filter-clear" onclick="clearBioactivityQueryFilter()">Clear</button>
+    `;
+    banner.style.display = 'flex';
+}
+
+// 隐藏查询横幅
+function hideBioactivityQueryBanner() {
+    const banner = document.getElementById('bioactivity-query-banner');
+    if (!banner) {
+        return;
+    }
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+}
+
+// 清除查询过滤
+function clearBioactivityQueryFilter() {
+    const baseUrl = window.location.origin + window.location.pathname;
+    window.location.href = baseUrl;
+}
+
+// Initialize table sorting
+function initTableSorting() {
+    const $table = $('#bioactivity-table');
+    
+    $table.find('.is-sortable').off('click.sorting').on('click.sorting', function(e) {
+        var $this = $(this);
+        var column = $this.index();
+        
+        // Determine sort order - three states: asc -> desc -> none -> asc...
+        if (bioactivityCurrentSortColumn === column) {
+            // Same column, toggle sort order: asc -> desc -> none -> asc...
+            if (bioactivityCurrentSortOrder === 'asc') {
+                bioactivityCurrentSortOrder = 'desc';
+            } else if (bioactivityCurrentSortOrder === 'desc') {
+                bioactivityCurrentSortOrder = 'none';
+                bioactivityCurrentSortColumn = null; // Clear sort column when returning to default
+            } else {
+                bioactivityCurrentSortOrder = 'asc';
+            }
+        } else {
+            // Different column, start with ascending
+            bioactivityCurrentSortOrder = 'asc';
+            bioactivityCurrentSortColumn = column;
+        }
+        
+        // Reset to first page when sort changes
+        currentPage = 1;
+        
+        // Reload data from server with new sort parameters
+        loadBioactivityData(currentPage);
+        
+        // Update sort arrows
+        $table.find('.sort-caret').removeClass('is-active');
+        
+        if (bioactivityCurrentSortOrder === 'asc') {
+            $this.find('.sort-caret.ascending').addClass('is-active');
+        } else if (bioactivityCurrentSortOrder === 'desc') {
+            $this.find('.sort-caret.descending').addClass('is-active');
+        }
+        // If 'none', arrows remain inactive (no class added)
+    });
+}
+
+// Render table
+function renderTable() {
+    const tbody = document.getElementById('table-body');
+    
+    if (tableData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> No matching records found</td></tr>';
+        document.getElementById('totalCount').textContent = 'Total 0';
+        document.getElementById('bioactivityPageNumbers').innerHTML = '';
+        return;
+    }
+    
+    const rows = tableData.map(item => `
+        <tr data-bioactivity="${item.bioactivity}" data-np-number="${item.np_number}" data-targets-number="${item.targets_numberity}">
+            <td title="${item.bioactivity || '-'}">${item.bioactivity || '-'}</td>
+            <td>
+                <a href="#" onclick="navigateToNaturalProducts('${item.bioactivity}'); return false;" class="np-id-link" title="Click to view natural products for this bioactivity">
+                    ${item.np_number || '-'}
+                </a>
+            </td>
+            <td>
+                <a href="#" onclick="navigateToTargets('${item.bioactivity}'); return false;" class="np-id-link" title="Click to view targets for this bioactivity">
+                    ${item.targets_numberity || '-'}
+                </a>
+            </td>
+            </tr>
+    `).join('');
+    
+    tbody.innerHTML = rows;
+    document.getElementById('totalCount').textContent = 'Total ' + totalRecords;
+}
+
+// Update pagination
+function updatePagination() {
+    // Update page size selector
+    var pageSizeSelect = document.getElementById('bioactivityPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = rowsPerPage + ' / page';
+    }
+    
+    // Update pagination buttons
+    var prevBtn = document.getElementById('bioactivityPrevBtn');
+    var nextBtn = document.getElementById('bioactivityNextBtn');
+    var pageNumbers = document.getElementById('bioactivityPageNumbers');
+    var jumpInput = document.getElementById('bioactivityJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+    }
+    
+    if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPages;
+    }
+    
+    // Update jump input
+    if (jumpInput) {
+        jumpInput.max = totalPages;
+        jumpInput.value = currentPage;
+        jumpInput.placeholder = '1';
+    }
+    
+    // Generate page numbers
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        // 计算可见页码范围
+        const maxVisible = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+        
+        if (endPage - startPage < maxVisible - 1) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+        
+        // 显示第一页
+        if (startPage > 1) {
+            var firstPageBtn = document.createElement('li');
+            firstPageBtn.className = 'number';
+            firstPageBtn.textContent = '1';
+            firstPageBtn.addEventListener('click', function() {
+                loadBioactivityData(1);
+            });
+            pageNumbers.appendChild(firstPageBtn);
+            
+            // 如果startPage > 2，显示省略号
+            if (startPage > 2) {
+                var ellipsis1 = document.createElement('li');
+                ellipsis1.className = 'number';
+                ellipsis1.textContent = '...';
+                ellipsis1.style.cursor = 'default';
+                ellipsis1.style.pointerEvents = 'none';
+                pageNumbers.appendChild(ellipsis1);
+            }
+        }
+        
+        // 显示中间的页码
+        for (let i = startPage; i <= endPage; i++) {
+            var pageBtn = document.createElement('li');
+            pageBtn.className = 'number' + (i === currentPage ? ' active' : '');
+            pageBtn.textContent = i;
+            pageBtn.addEventListener('click', function() {
+                const pageNum = i;
+                loadBioactivityData(pageNum);
+            });
+            pageNumbers.appendChild(pageBtn);
+        }
+        
+        // 显示最后一页
+        if (endPage < totalPages) {
+            // 如果endPage < totalPages - 1，显示省略号
+            if (endPage < totalPages - 1) {
+                var ellipsis2 = document.createElement('li');
+                ellipsis2.className = 'number';
+                ellipsis2.textContent = '...';
+                ellipsis2.style.cursor = 'default';
+                ellipsis2.style.pointerEvents = 'none';
+                pageNumbers.appendChild(ellipsis2);
+            }
+            
+            var lastPageBtn = document.createElement('li');
+            lastPageBtn.className = 'number';
+            lastPageBtn.textContent = totalPages;
+            lastPageBtn.addEventListener('click', function() {
+                loadBioactivityData(totalPages);
+            });
+            pageNumbers.appendChild(lastPageBtn);
+        }
+    }
+}
+
+// Change page
+function changePage(page) {
+    if (page < 1 || page > totalPages) return;
+    loadBioactivityData(page);
+}
+
+// Update stats
+function updateStats() {
+    const totalRecordsEl = document.getElementById('total-records');
+    const filteredRecordsEl = document.getElementById('filtered-records');
+    
+    if (totalRecordsEl) {
+        totalRecordsEl.textContent = totalRecords;
+    }
+    if (filteredRecordsEl) {
+        filteredRecordsEl.textContent = totalRecords;
+    }
+}
+
+// Export data to CSV (fetch all data from server)
+function exportToCSV() {
+    if (totalRecords === 0) {
+        alert('No data to export');
+        return;
+    }
+    
+    // Build params for getting all data
+    const params = buildApiParams(1);
+    params.set('per_page', totalRecords || 10000);  // Get all records
+    
+    fetch('/natactome/api/bioactivity-data/?' + params.toString())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data.success || !data.data || data.data.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            // CSV header
+            const headers = ['Bioactivity', 'NP Number', 'Targets Number'];
+            
+            // CSV rows
+            const rows = data.data.map(item => [
+                item.bioactivity,
+                item.np_number,
+                item.targets_numberity
+            ]);
+            
+            // Combine headers and rows
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `bioactivity_data_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        })
+        .catch(error => {
+            console.error('Export error:', error);
+            alert('Failed to export data. Please try again.');
+        });
+}
+
+// Initialize pagination
+function initPagination() {
+    // Initialize page size selector
+    const pageSizeSelect = document.getElementById('bioactivityPageSizeSelect');
+    const pageSizeOptions = [10, 20, 50, 100];
+    let isDropdownOpen = false;
+    let dropdown = null;
+    
+    if (pageSizeSelect) {
+        // Set initial value
+        pageSizeSelect.value = rowsPerPage + ' / page';
+        pageSizeSelect.placeholder = 'Select';
+        
+        // Create dropdown
+        dropdown = document.createElement('div');
+        dropdown.className = 'el-select-dropdown';
+        dropdown.style.display = 'none';
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.innerHTML = pageSizeOptions.map(size => 
+            `<div class="el-select-dropdown__item" data-value="${size}">${size} / page</div>`
+        ).join('');
+        
+        document.body.appendChild(dropdown);
+        
+        // Update dropdown position
+        function updateDropdownPosition() {
+            if (dropdown && isDropdownOpen) {
+                const rect = pageSizeSelect.getBoundingClientRect();
+                dropdown.style.position = 'fixed';
+                dropdown.style.left = rect.left + 'px';
+                dropdown.style.top = (rect.bottom + 5) + 'px';
+                dropdown.style.zIndex = '9999';
+            }
+        }
+        
+        // 输入框点击显示/隐藏（避免拦截箭头点击）
+        pageSizeSelect.addEventListener('click', function(e) {
+            if (e.target.closest('.el-select__caret') || e.target.closest('.el-input__suffix') || e.target.closest('.el-input__icon')) {
+                return;
+            }
+            e.stopPropagation();
+            const isVisible = dropdown.style.display === 'block';
+            dropdown.style.display = isVisible ? 'none' : 'block';
+            isDropdownOpen = !isVisible;
+            
+            const arrow = document.getElementById('bioactivityArrow');
+            if (arrow) {
+                if (!isVisible) {
+                    arrow.classList.remove('el-icon-arrow-down');
+                    arrow.classList.add('el-icon-arrow-up');
+                } else {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+            
+            if (!isVisible) {
+                updateDropdownPosition();
+            }
+        });
+        
+        // 处理下拉项点击
+        dropdown.addEventListener('click', function(e) {
+            if (e.target.classList.contains('el-select-dropdown__item')) {
+                const newPageSize = parseInt(e.target.getAttribute('data-value'));
+                rowsPerPage = newPageSize;
+                currentPage = 1;
+                dropdown.style.display = 'none';
+                isDropdownOpen = false;
+                const arrow = document.getElementById('bioactivityArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+                // Reload data from server with new page size
+                loadBioactivityData(1);
+            }
+        });
+        
+        // 箭头点击显示/隐藏（捕获阶段，优先于输入框）
+        const bioactivityArrow = document.getElementById('bioactivityArrow');
+        if (bioactivityArrow) {
+            bioactivityArrow.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                isDropdownOpen = !isVisible;
+                
+                if (!isVisible) {
+                    bioactivityArrow.classList.remove('el-icon-arrow-down');
+                    bioactivityArrow.classList.add('el-icon-arrow-up');
+                    updateDropdownPosition();
+                } else {
+                    bioactivityArrow.classList.remove('el-icon-arrow-up');
+                    bioactivityArrow.classList.add('el-icon-arrow-down');
+                }
+            }, true);
+        }
+        
+        // 点击外部关闭
+        document.addEventListener('click', function(e) {
+            if (!pageSizeSelect.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+                isDropdownOpen = false;
+                const arrow = document.getElementById('bioactivityArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+        });
+        
+        // Listen for scroll and resize events
+        window.addEventListener('scroll', updateDropdownPosition);
+        window.addEventListener('resize', updateDropdownPosition);
+    }
+    
+    // Initialize pagination buttons
+    const prevBtn = document.getElementById('bioactivityPrevBtn');
+    const nextBtn = document.getElementById('bioactivityNextBtn');
+    const jumpInput = document.getElementById('bioactivityJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+            if (currentPage > 1) {
+                loadBioactivityData(currentPage - 1);
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+            if (currentPage < totalPages) {
+                loadBioactivityData(currentPage + 1);
+            }
+        });
+    }
+    
+    // Jump to page
+    if (jumpInput) {
+        jumpInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                let page = parseInt(this.value);
+                // If input is empty or invalid, default to page 1
+                if (isNaN(page) || page < 1) {
+                    page = 1;
+                }
+                if (page >= 1 && page <= totalPages) {
+                    loadBioactivityData(page);
+                }
+            }
+        });
+        
+        // Also handle click event to focus and select all text
+        jumpInput.addEventListener('click', function() {
+            this.select();
+        });
+    }
+    
+    // Initial pagination update
+    updatePagination();
+}
+
+// Toggle filters visibility
+function toggleFilters() {
+    const filterContent = document.getElementById('filter-content');
+    const icon = document.getElementById('filter-icon');
+    
+    if (filterContent.style.display === 'none') {
+        filterContent.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        filterContent.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Toggle individual filter sections
+function toggleSection(sectionName) {
+    const items = document.getElementById(sectionName + '-items');
+    const icon = document.getElementById(sectionName + '-icon');
+    
+    if (items.style.display === 'none') {
+        items.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        items.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Navigate to natural products page with bioactivity filter
+function navigateToNaturalProducts(bioactivity) {
+    if (!bioactivity || bioactivity === '-') {
+        alert('No bioactivity data available for this row');
+        return;
+    }
+    
+    // Encode the bioactivity parameter for URL
+    const encodedBioactivity = encodeURIComponent(bioactivity);
+    
+    // Navigate to natural products page with bioactivity filter
+    window.location.href = `{% url 'NPBioAct:natural_products' %}?bioactivity=${encodedBioactivity}`;
+}
+
+// Navigate to targets page with bioactivity filter
+function navigateToTargets(bioactivity) {
+    if (!bioactivity || bioactivity === '-') {
+        alert('No bioactivity data available for this row');
+        return;
+    }
+    
+    // Encode the bioactivity parameter for URL
+    const encodedBioactivity = encodeURIComponent(bioactivity);
+    
+    // Navigate to targets page with bioactivity filter
+    window.location.href = `{% url 'NPBioAct:target' %}?bioactivity=${encodedBioactivity}`;
+}
+</script>
+{% endblock %}

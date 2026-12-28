@@ -1,0 +1,2872 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 90vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Loading Animation Styles */
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* 跳动条加载动画（与 differgene / 统计页保持一致的数据库加载动画） */
+    .chart-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 18px;
+    }
+
+    .chart-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #7db3e8 0%, #4a90e2 100%);
+        border-radius: 6px;
+        animation: chartBarPulse 1.2s ease-in-out infinite;
+    }
+
+    .chart-loader-bars span:nth-child(1) { animation-delay: 0s; }
+    .chart-loader-bars span:nth-child(2) { animation-delay: 0.1s; }
+    .chart-loader-bars span:nth-child(3) { animation-delay: 0.2s; }
+    .chart-loader-bars span:nth-child(4) { animation-delay: 0.3s; }
+
+    @keyframes chartBarPulse {
+        0%, 100% { height: 24px; }
+        50% { height: 65px; }
+    }
+    
+    .loading-text {
+        color: #0f4c81;
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .loading-dots {
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .loading-dots::after {
+        content: '...';
+        display: inline-block;
+        animation: dots 1.5s infinite;
+        letter-spacing: 2px;
+    }
+    
+    @keyframes dots {
+        0%, 20% { opacity: 0; }
+        40% { opacity: 0.5; }
+        60%, 100% { opacity: 1; }
+    }
+    
+    .table-content {
+        display: none;
+    }
+    
+    .table-content.show {
+        display: block;
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    /* Page Header */
+    .page-header {
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 94% 6%, rgba(45, 123, 191, 0.10), transparent 32%),
+            radial-gradient(circle at 4% 100%, rgba(15, 157, 140, 0.06), transparent 30%),
+            linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 58%, #f8fcff 100%);
+        border: 1px solid #dbeaf8;
+        border-radius: 18px;
+        color: #123f63;
+        padding: clamp(22px, 3vw, 32px) clamp(22px, 4vw, 40px);
+        width: 100%;
+        max-width: 100%;
+        margin: 24px auto;
+        box-shadow: 0 12px 32px rgba(15, 76, 129, 0.07);
+        box-sizing: border-box;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #123f63;
+        font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+    }
+
+    .page-header h1 > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        margin-right: 12px;
+        border-radius: 14px;
+        background: #e2f0fb;
+        color: #0f4c81;
+        font-size: 1.15rem;
+        vertical-align: middle;
+    }
+
+    .page-header p {
+        margin: 10px 0 0 0;
+        max-width: 920px;
+        color: #526478;
+        font-size: 0.98rem;
+        line-height: 1.7;
+        opacity: 1;
+    }
+
+    .help-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin-left: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #d8e9f7;
+        color: #2d7bbf;
+        font-size: 0.88rem;
+        line-height: 1;
+        cursor: pointer;
+        text-decoration: none;
+        position: relative;
+        top: -1px;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        vertical-align: middle;
+    }
+
+    .help-icon:hover {
+        background: #eef7ff;
+        color: #0f4c81;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 76, 129, 0.10);
+        text-shadow: none;
+    }
+
+    @media (max-width: 1400px) {
+        .page-header {
+            padding: 24px clamp(18px, 3vw, 34px);
+        }
+        .page-header h1 {
+            font-size: clamp(1.5rem, 2.3vw, 2rem);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            margin: 18px auto;
+            padding: 20px 18px;
+            border-radius: 16px;
+        }
+        .page-header h1 {
+            font-size: 1.35rem;
+            line-height: 1.3;
+        }
+        .page-header h1 > i {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            border-radius: 11px;
+            font-size: 1rem;
+        }
+        .page-header p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .help-icon {
+            width: 26px;
+            height: 26px;
+            margin-left: 6px;
+            font-size: 0.78rem;
+            top: 0;
+        }
+    }
+    
+    /* Main Container */
+    .expression-container {
+        width: 100% !important;
+        max-width: 1760px !important;
+        min-width: 0 !important;
+        margin-top: 20px;
+        margin-bottom: 40px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+        overflow-x: auto;
+        overflow-y: visible;
+        position: relative;
+    }
+    
+    
+    /* Main Content Layout */
+    .main-content {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .sidebar {
+        width: 300px;
+        flex-shrink: 0;
+    }
+    
+    .content-area {
+        flex: 1;
+    }
+    
+    /* Filter Sidebar */
+    .filter-sidebar {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .filter-toggle {
+        background: #0f4c81;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .filter-content {
+        display: block;
+    }
+    
+    .filter-content.hidden {
+        display: none;
+    }
+    
+    /* Filter Section */
+    .filter-section {
+        margin-bottom: 20px;
+    }
+    
+    .filter-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        cursor: pointer;
+        color: #000;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-title:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        transform: translateY(-1px);
+    }
+    
+    .filter-title i {
+        font-size: 12px;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        margin-left: 10px;
+    }
+    
+    .filter-group {
+        padding: 5px 0;
+    }
+    
+    .filter-items {
+        margin-top: 10px;
+        padding: 10px 6px 10px 0;
+        max-height: 360px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background-color: #fff;
+    }
+    
+    .filter-items::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .filter-items::-webkit-scrollbar-thumb {
+        background-color: rgba(15, 76, 129, 0.4);
+        border-radius: 6px;
+    }
+    
+    .filter-items::-webkit-scrollbar-track {
+        background-color: rgba(0, 0, 0, 0.05);
+        border-radius: 6px;
+    }
+    
+    .filter-tools {
+        margin-top: 10px;
+        margin-bottom: 6px;
+    }
+    
+    .filter-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background-color: #fff;
+        padding: 6px 10px;
+        gap: 6px;
+    }
+    
+    .filter-search i {
+        color: #6c757d;
+        font-size: 14px;
+    }
+    
+    .filter-search input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 14px;
+        color: #495057;
+        background: transparent;
+    }
+    
+    .filter-search input::placeholder {
+        color: #adb5bd;
+    }
+    
+    .filter-search button {
+        border: none;
+        background: transparent;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 0;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+    }
+    
+    .filter-search button.visible {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+    }
+    
+    .filter-meta {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #6c757d;
+    }
+    
+    .filter-empty-state {
+        padding: 12px;
+        text-align: center;
+        color: #6c757d;
+        font-size: 13px;
+    }
+    
+    
+    .filter-checkbox {
+        display: block;
+        padding: 8px 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        margin-bottom: 5px;
+    }
+    
+    .filter-checkbox:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-checkbox input[type="checkbox"] {
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    
+    .filter-checkbox.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-checkbox.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    /* Filter Item Styles (for percentage display) */
+    .filter-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        padding: 8px 5px;
+        cursor: pointer;
+    }
+    
+    .filter-item:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-item.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-item.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    .filter-item.selected .el-progress-bar__inner {
+        background-color: #e91e63 !important;
+    }
+    
+    .filter-item span {
+        font-size: 14px;
+    }
+    
+    /* Progress Bar Styles */
+    .el-progress {
+        position: relative;
+        line-height: 1;
+    }
+    
+    .el-progress--line {
+        width: 100%;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    
+    .el-progress--text-inside .el-progress-bar {
+        padding-right: 0;
+        margin-right: 0;
+    }
+    
+    .el-progress-bar {
+        padding-right: 50px;
+        display: inline-block;
+        vertical-align: middle;
+        width: 100%;
+        margin-right: -55px;
+    }
+    
+    .el-progress-bar__outer {
+        height: 17px;
+        width: 168px;
+        border-radius: 100px;
+        background-color: #cecfcf;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .el-progress-bar__inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background-color: #409eff;
+        text-align: right;
+        border-radius: 100px;
+        line-height: 1;
+        white-space: nowrap;
+        transition: width 0.6s ease;
+    }
+    
+    .el-progress-bar__innerText {
+        display: inline-block;
+        vertical-align: middle;
+        color: #fff;
+        font-size: 12px;
+        margin: 0 5px;
+    }
+    
+    .el-col {
+        float: left;
+        box-sizing: border-box;
+    }
+    
+    .el-col-18 {
+        width: 75%;
+    }
+    
+    .el-col-6 {
+        width: 25%;
+    }
+    
+    /* Table Styles */
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .table-header {
+        background: #e3f2fd;
+        color: #0f4c81;
+        padding: 20px;
+        margin: 0;
+    }
+    
+    .table-header h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #0f4c81;
+        font-weight: 700;
+    }
+    
+    .table-header h2 i {
+        color: #0f4c81;
+    }
+    
+    .table-header .btn,
+    .table-header .btn:hover,
+    .table-header .btn:focus {
+        background: rgba(255,255,255,0.15) !important;
+        border-color: rgba(255,255,255,0.25) !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    
+    .data-table thead {
+        background: #f8f9fa;
+    }
+    
+    .data-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #dee2e6;
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+    }
+    
+    .data-table th:hover {
+        background: #e9ecef;
+    }
+    
+    .data-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #555;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    /* Column Widths */
+    .data-table th:nth-child(1), .data-table td:nth-child(1) { width: 120px; } /* ID */
+    .data-table th:nth-child(2), .data-table td:nth-child(2) { width: 120px; } /* NP ID */
+    .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 150px; } /* NP Name */
+    .data-table th:nth-child(4), .data-table td:nth-child(4) { width: 120px; } /* Cell Name */
+    .data-table th:nth-child(5), .data-table td:nth-child(5) { width: 110px; } /* Pert Dose */
+    .data-table th:nth-child(6), .data-table td:nth-child(6) { width: 110px; } /* Pert Time */
+    .data-table th:nth-child(7), .data-table td:nth-child(7) { width: 120px; } /* Reference */
+    
+    /* Tooltip styles */
+    .data-table td[title]:hover {
+        position: relative;
+    }
+    
+    .data-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .data-table tbody tr:nth-child(even) {
+        background: #fafafa;
+    }
+    
+    .data-table tbody tr:nth-child(even):hover {
+        background: #f0f0f0;
+    }
+    
+    /* NP_Id Link */
+    .np-id-link {
+        color: #0f4c81;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .np-id-link:hover {
+        text-decoration: underline;
+        color: #0d3f6a;
+    }
+    
+    /* Element UI Pagination Styles */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-select {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .el-select .el-input {
+        width: 80px;
+        margin: 0;
+    }
+    
+    .el-select .el-input__inner {
+        padding: 0 8px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        background: #fff;
+        color: #606266;
+        font-size: 14px;
+        font-family: Arial, sans-serif;
+        cursor: pointer;
+    }
+    
+    .el-select .el-input__inner:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    /* 确保输入框有相对定位，以便箭头绝对定位 */
+    .el-input {
+        position: relative;
+    }
+    
+    /* 调整输入框内容区域，为箭头留出空间 */
+    .el-input__inner {
+        padding-right: 30px;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__sizes .el-input {
+        width: 110px !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        position: relative;
+    }
+    
+    .el-pagination__sizes .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        font-size: 14px !important;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+        border: 1px solid #dcdfe6 !important;
+        border-radius: 4px !important;
+        background: #fff !important;
+        color: #606266 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:hover {
+        border-color: #409eff !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:focus {
+        outline: none !important;
+        border-color: #409eff !important;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+    }
+    
+    .el-pagination .btn-prev {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-next {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-prev:before {
+        content: '‹';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-next:before {
+        content: '›';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-prev:hover:not(:disabled),
+    .el-pagination .btn-next:hover:not(:disabled) {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+        opacity: 0.6;
+        border-color: #e4e7ed;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0;
+        padding: 0 !important;
+    }
+    
+    .el-pager .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin: 0 8px;
+        transition: all 0.3s;
+    }
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+    }
+    
+    .el-pagination__editor input {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    .el-select {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .el-input {
+        position: relative;
+        font-size: 14px;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .el-input--mini .el-input__inner {
+        height: 28px;
+        line-height: 28px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+    
+    .el-input__inner {
+        -webkit-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-image: none;
+        border-radius: 4px;
+        border: 1px solid #dcdfe6;
+        box-sizing: border-box;
+        color: #606266;
+        display: inline-block;
+        font-size: inherit;
+        height: 40px;
+        line-height: 40px;
+        outline: none;
+        padding: 0 15px;
+        transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+        width: 100%;
+    }
+    
+    .el-input__suffix {
+        position: absolute;
+        height: 100%;
+        right: 5px;
+        top: 0;
+        text-align: center;
+        color: #c0c4cc;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+    
+    .el-input__suffix-inner {
+        pointer-events: all;
+    }
+    
+    .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: all 0.3s !important;
+        cursor: pointer !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 100 !important;
+        pointer-events: auto !important;
+    }
+    
+    /* 确保页面大小选择器的箭头容器可以点击 */
+    .el-pagination__sizes .el-input__suffix,
+    .el-pagination__sizes .el-input__suffix-inner,
+    .el-pagination__sizes .el-input__icon {
+        pointer-events: auto !important;
+        z-index: 100 !important;
+    }
+    
+    /* Element UI图标样式 - 使用Unicode字符确保显示 */
+    .el-icon-arrow-down:before {
+        content: "▼" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-icon-arrow-up:before {
+        content: "▲" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background: #fff !important;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        margin-top: 4px;
+    }
+    
+    .el-select-dropdown.show {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    .el-select-dropdown__list {
+        margin: 6px 0;
+        padding: 0;
+        list-style: none;
+        position: relative;
+        z-index: 9999999 !important;
+        background: #fff !important;
+    }
+    
+    .el-select-dropdown__item {
+        padding: 8px 16px;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+        color: #606266;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        position: relative;
+        z-index: 9999999 !important;
+        background: #fff !important;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #409eff !important;
+        color: #fff !important;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff !important;
+        font-weight: 500;
+        background-color: #f0f9ff !important;
+    }
+    
+    .el-select-dropdown__item.selected:hover {
+        background-color: #409eff !important;
+        color: #fff !important;
+    }
+    
+    /* 页面大小选择器箭头样式 */
+    .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: transform 0.3s !important;
+    }
+    
+    /* Sort Icons */
+    .sort-icon {
+        margin-left: 5px;
+        font-size: 12px;
+        color: #999;
+    }
+    
+    /* Table Sorting Styles */
+    .is-sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .is-sortable:hover {
+        background-color: #f0f2f5;
+    }
+    
+    .caret-wrapper {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        height: 14px;
+        width: 24px;
+        vertical-align: middle;
+        cursor: pointer;
+        overflow: initial;
+        position: relative;
+        margin-left: 4px;
+    }
+    
+    .sort-caret {
+        width: 0;
+        height: 0;
+        border: solid 4px transparent;
+        position: relative;
+        margin: 1px 0;
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    
+    .sort-caret.ascending {
+        border-bottom-color: #c0c4cc;
+        order: 1;
+    }
+    
+    .sort-caret.descending {
+        border-top-color: #c0c4cc;
+        order: 2;
+    }
+    
+    .sort-caret.ascending.is-active {
+        border-bottom-color: #409eff;
+        opacity: 1;
+    }
+    
+    .sort-caret.descending.is-active {
+        border-top-color: #409eff;
+        opacity: 1;
+    }
+    
+    /* 排序图标悬停效果 */
+    .data-table th.is-sortable:hover .sort-caret {
+        opacity: 0.6;
+    }
+    
+    .sort-caret.is-active {
+        opacity: 1;
+    }
+    
+    /* Stats Display */
+    .stats-display {
+        background: #e3f2fd;
+        padding: 15px 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .stats-display p {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    
+    .stats-display strong {
+        color: #0f4c81;
+        font-size: 18px;
+    }
+
+    .query-filter-banner {
+        display: none;
+        margin-bottom: 15px;
+        padding: 12px 16px;
+        border-left: 4px solid #0f4c81;
+        border-radius: 8px;
+        background: #eef4fb;
+        color: #0d3d6b;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+    }
+
+    .query-filter-banner i {
+        font-size: 1rem;
+    }
+
+    .query-filter-details {
+        flex: 1;
+    }
+
+    .query-filter-details strong {
+        font-weight: 600;
+    }
+
+    .query-filter-clear {
+        border: none;
+        background: #0f4c81;
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s ease;
+    }
+
+    .query-filter-clear:hover {
+        background: #0d3d6b;
+    }
+    
+    /* Results Count */
+    .results-count {
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+    
+    /* Export Button */
+    .btn-export {
+        padding: 10px 20px;
+        background: #0f4c81;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-export:hover {
+        background: #0d3f6a;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .btn-export i {
+        font-size: 14px;
+    }
+    
+    /* Pagination Styles - 与 organism.html 完全一致 */
+    .el-pagination__total {
+        font-weight: 400;
+        color: #606266;
+        margin-right: 20px;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 20px;
+    }
+    
+    .btn-prev, .btn-next {
+        background: #fff;
+        border: 1px solid #dcdfe6;
+        color: #606266;
+        cursor: pointer;
+        padding: 0 4px;
+        border-radius: 2px;
+        margin: 0 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+    }
+    
+    .btn-prev:hover, .btn-next:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .btn-prev:disabled, .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 2px;
+    }
+    
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+        display: inline-block;
+    }
+    
+    .el-input.el-pagination__editor {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor.is-in-pagination {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor input,
+    .el-pagination__editor .el-input__inner {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus,
+    .el-pagination__editor .el-input__inner:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<script>window.__skipEcharts = true;</script>
+<!-- Page Header -->
+<div class="page-header">
+    <h1><i class="fas fa-dna"></i> Natural Product Cellular Perturbation Expression Profiling (NPCPEP)
+        <a href="{% url 'NPBioAct:tutorial' %}#browse-expression-profiling" class="help-icon" title="Learn how to browse expression profiling">
+            <i class="fas fa-question-circle"></i>
+        </a>
+    </h1>
+    <p>Gene expression data for natural products across different cell lines</p>
+</div>
+
+<div class="expression-container">
+    <div class="main-content">
+        <!-- Sidebar with filters -->
+        <div class="sidebar">
+            <div class="filter-sidebar">
+                <div class="filter-toggle" onclick="toggleFilters()">
+                    <span><i class="fas fa-filter"></i> Filter Options</span>
+                    <i class="fas fa-chevron-up" id="filter-icon"></i>
+                </div>
+                
+                <div class="filter-content" id="filter-content">
+                    <!-- Cell Name Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('cellline')">
+                            <span>Cell Name</span>
+                            <i class="fas fa-chevron-down" id="cellline-icon"></i>
+                        </div>
+                        <div class="filter-tools">
+                            <div class="filter-search" role="search">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="text" id="cellline-search" placeholder="Search cell names" aria-label="Search cell names">
+                                <button type="button" id="cellline-search-clear" aria-label="Clear cell name search">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="filter-meta" id="cellline-count" aria-live="polite">Loading cell names...</div>
+                        </div>
+                        <div class="filter-items" id="cellline-items">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Loading filter options...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reference Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('reference')">
+                            <span>Reference</span>
+                            <i class="fas fa-chevron-down" id="reference-icon"></i>
+                        </div>
+                        <div class="filter-items" id="reference-items">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span> Loading filter options...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Perturbation Dose Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('pertdose')">
+                            <span>Perturbation Dose</span>
+                            <i class="fas fa-chevron-down" id="pertdose-icon"></i>
+                        </div>
+                        <div class="filter-items" id="pertdose-items">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Loading filter options...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Differential Gene Count Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('genecount')">
+                            <span>Differential Gene Count</span>
+                            <i class="fas fa-chevron-down" id="genecount-icon"></i>
+                        </div>
+                        <div class="filter-items" id="genecount-items">
+                            <!-- Filter items will be dynamically generated with percentage display -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content area -->
+        <div class="content-area">
+            <!-- Stats Display -->
+            <div class="stats-display">
+                <p>Total Records: <strong id="total-records">0</strong> | 
+                Filtered Records: <strong id="filtered-records">0</strong></p>
+            </div>
+            <div id="expression-query-banner" class="query-filter-banner" role="status" aria-live="polite"></div>
+            
+            <!-- Table Container -->
+            <div class="table-container">
+                <!-- Loading Animation -->
+                <div id="loading-container" class="loading-container">
+                    <div class="chart-loader-bars" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="loading-text">
+                        <i class="fas fa-flask"></i> Loading Gene Expression Data
+                    </div>
+                </div>
+                
+                <!-- Table Content (initially hidden) -->
+                <div id="table-content" class="table-content">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2><i class="fas fa-table"></i> Gene Expression Data</h2>
+                        <button class="btn-export" onclick="exportToCSV()">
+                            <i class="fas fa-download"></i> Export to CSV
+                        </button>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                    <table class="data-table" id="expression-table">
+                <thead>
+                    <tr>
+                        <th class="is-sortable">Sig ID <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">NP ID <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">NP Name <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">Cell Name <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">Pert Dose <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">Pert Time <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                        <th class="is-sortable">Reference <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                </tr>
+                            </thead>
+                <tbody id="table-body">
+                    <!-- Data will be loaded via AJAX -->
+                </tbody>
+                        </table>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="block" style="margin-top: 15px;">
+                    <div class="el-pagination" align="right" id="expressionPagination">
+                        <span class="el-pagination__total" id="totalCount">Total 0</span>
+                        <div class="el-pagination__sizes">
+                            <div class="el-select el-select--mini">
+                                <div class="el-input el-input--mini">
+                                    <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="expressionPageSizeSelect">
+                                    <span class="el-input__suffix">
+                                        <span class="el-input__suffix-inner">
+                                            <i class="el-select__caret el-input__icon el-icon-arrow-down" id="expressionArrow"></i>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-prev" id="expressionPrevBtn">
+                            <i class="el-icon-arrow-left"></i>
+                        </button>
+                        <ul class="el-pager" id="expressionPageNumbers">
+                            <!-- 页码将通过JavaScript动态生成 -->
+                        </ul>
+                        <button type="button" class="btn-next" id="expressionNextBtn">
+                            <i class="el-icon-arrow-right"></i>
+                        </button>
+                        <span class="el-pagination__jump">Go to
+                            <div class="el-input el-pagination__editor is-in-pagination">
+                                <input type="number" autocomplete="off" min="1" class="el-input__inner" id="expressionJumpInput">
+                            </div>
+                        </span>
+                    </div>
+                </div>
+                </div><!-- End table-content -->
+            </div><!-- End table-container -->
+        </div><!-- End content-area -->
+    </div><!-- End main-content -->
+</div><!-- End expression-container -->
+
+<script>
+// Static data for Molecular Expression Filter Options (using real API data)
+// Initial filter options (no filters applied)
+const staticMolecularExpressionFilters = {
+    cell_names: [
+        '1HAE', '22RV1', 'A375', 'A549', 'AN3CA', 'ASC', 'BJAB', 'BT20', 'C42', 'CD34',
+        'DU145', 'DV90', 'H1975', 'HA1E', 'HBL1', 'HCC515', 'HCT116', 'HEK293T', 'HELA', 'HEPG2',
+        'HFL1', 'HIMG001', 'HIMG002', 'HL60', 'HME1', 'HPTEC', 'HS578T', 'HT29', 'HUES3', 'HUH7',
+        'HUVEC', 'IMR90', 'J82', 'JURKAT', 'K562', 'KMS34', 'LNCAP', 'MCF10A', 'MCF7', 'MDAMB231',
+        'MFE319', 'MINO', 'MNEU', 'NALM6', 'NCIH1781', 'NCIH1975', 'NCIH2110', 'NCIH508', 'NCIH596', 'NEU',
+        'NKDBA', 'NOMO1', 'NPC', 'OC314', 'OCILY10', 'OCILY19', 'OCILY3', 'OVCAR8', 'P1A82', 'PC3',
+        'PHH', 'SHSY5Y', 'SKB', 'SKBR3', 'SKL', 'SKMEL5', 'SKNSH', 'THP1', 'TMD8', 'U2OS',
+        'VCAP', 'WA09', 'WI38', 'XC.L10', 'XC.L100', 'XC.P026', 'XC.P031', 'XC.P033', 'XC.P091', 'XC.P901',
+        'XC.P904', 'XC.P905', 'XC.P906', 'XC.P907', 'XC.P908', 'XC.P909', 'XC.P910', 'XC.P911', 'XC.P912', 'XC.P914',
+        'XC.P915', 'XC.P922', 'XC.P930', 'XC.P931', 'XC.P932', 'XC.P935', 'XC.R10', 'YAPC',
+    ],
+    references: [
+        'CIGS',
+        'L1000',
+    ],
+    pert_doses: [
+        '10μM',
+        '20μM',
+    ],
+    gene_count_ranges: [
+        { range: '1-50', value: '1-50', count: 4720 },
+        { range: '51-100', value: '51-100', count: 2056 },
+        { range: '101-200', value: '101-200', count: 2379 },
+        { range: '201-300', value: '201-300', count: 2765 },
+        { range: '301-400', value: '301-400', count: 2560 },
+        { range: '401-500', value: '401-500', count: 1672 },
+        { range: '501-1000', value: '501-1000', count: 2581 },
+        { range: '>1000', value: '>1000', count: 1662 },
+    ],
+    total_count: 20395
+};
+
+// Global variables (server-side pagination)
+let tableData = [];
+let totalRecords = 0;
+let totalPages = 0;
+let currentPage = 1;
+let rowsPerPage = 20;
+let sortColumn = -1;
+let sortDirection = 'none';
+let cellLineSearchQuery = '';
+let totalCellLineCount = 0;
+let cellLineOptionsReady = false;
+let filtersInitialized = false;
+let paginationInitialized = false;
+
+// Loading animation management
+function showLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'flex';
+    document.getElementById('table-content').classList.remove('show');
+}
+
+function hideLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'none';
+    document.getElementById('table-content').classList.add('show');
+}
+
+// Build API URL params
+function buildApiParams(page = 1) {
+    const params = new URLSearchParams();
+    params.set('page', page.toString());
+    params.set('per_page', rowsPerPage.toString());
+    
+    // 添加排序参数
+    if (sortColumn !== -1 && sortDirection !== 'none') {
+        const keys = ['Id', 'NP_Id', 'NP_Name', 'cell_name', 'pert_dose', 'pert_time', 'reference'];
+        params.set('sort_column', keys[sortColumn]);
+        params.set('sort_order', sortDirection);
+    }
+    
+    // 获取URL参数（用于初始加载时从URL读取过滤器值）
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // 添加搜索参数（来自 search 页面）
+    const sigId = urlParams.get('sig_id');
+    if (sigId) {
+        params.set('sig_id', sigId);
+    }
+    const npId = urlParams.get('np_id');
+    if (npId) {
+        params.set('np_id', npId);
+    }
+    const npName = urlParams.get('np_name');
+    if (npName) {
+        params.set('np_name', npName);
+    }
+    
+    // 获取选中的过滤器值（所有过滤器都支持多选）
+    // 优先使用复选框的选中状态，如果没有选中则从URL参数读取
+    let geneCountRanges = getCheckedValues('gene_count');
+    if (geneCountRanges.length === 0) {
+        // 如果复选框没有选中，尝试从URL参数读取
+        const urlGeneCountRanges = urlParams.getAll('gene_count_range');
+        if (urlGeneCountRanges.length > 0) {
+            geneCountRanges = urlGeneCountRanges;
+        }
+    }
+    
+    const cellLines = getCheckedValues('cell_line');
+    const references = getCheckedValues('reference');
+    const pertDoses = getCheckedValues('pert_dose');
+    
+    // 添加过滤器参数（支持多选）
+    geneCountRanges.forEach(geneCountRange => {
+        params.append('gene_count_range', geneCountRange);
+    });
+    cellLines.forEach(cellLine => {
+        params.append('cell_line', cellLine);
+    });
+    references.forEach(reference => {
+        params.append('reference', reference);
+    });
+    pertDoses.forEach(pertDose => {
+        params.append('pert_dose', pertDose);
+    });
+    
+    return params;
+}
+
+// Load expression data (server-side pagination)
+function loadExpressionData(page = 1) {
+    showLoadingAnimation();
+    
+    // 在加载数据前，保存当前选中的 gene_count 状态（因为可能会被清除）
+    // 优先使用复选框的选中状态，如果没有选中则从URL参数读取
+    let selectedGeneCountRanges = getCheckedValues('gene_count');
+    if (selectedGeneCountRanges.length === 0) {
+        const urlParams = new URLSearchParams(window.location.search);
+        selectedGeneCountRanges = urlParams.getAll('gene_count_range');
+    }
+    
+    const params = buildApiParams(page);
+    const apiUrl = '/natactome/api/molecular-expression-data/?' + params.toString();
+    
+    fetch(apiUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            tableData = data.data || [];
+            totalRecords = data.total || 0;
+            totalPages = data.total_pages || 1;
+            currentPage = data.page || page;
+            
+            // 更新过滤器选项
+            // 检查是否有任何过滤条件
+            const geneCountRanges = getCheckedValues('gene_count');
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlGeneCountRanges = urlParams.getAll('gene_count_range');
+            const hasFilters = (geneCountRanges.length > 0 || urlGeneCountRanges.length > 0) || 
+                             getCheckedValues('cell_line').length > 0 || 
+                             getCheckedValues('reference').length > 0 || 
+                             getCheckedValues('pert_dose').length > 0;
+            
+            // 如果后端提供了filter_options（基于当前过滤条件），使用它更新过滤器选项
+            // 当过滤条件改变时（如取消gene_count_range），需要更新过滤器选项以反映新的可用选项
+            if (data.filter_options) {
+                // 使用后端返回的过滤器选项（基于当前过滤条件）
+                // 传递保存的 selectedGeneCountRanges，确保 URL 参数中的值被应用
+                generateFilterOptionsFromBackend(data.filter_options, selectedGeneCountRanges);
+                
+                // 更新基因数量过滤器的百分比（使用总记录数）
+                if (data.filter_options.gene_count_ranges) {
+                    updateGeneCountFilterStats(data.filter_options.gene_count_ranges, totalRecords);
+                }
+                
+                if (!filtersInitialized) {
+                    setupFilterCheckboxes();
+                    filtersInitialized = true;
+                } else {
+                    // 重新绑定事件处理器（因为DOM已更新）
+                    setupFilterCheckboxes();
+                }
+            } else if (!filtersInitialized) {
+                // 如果没有过滤条件且后端没有提供filter_options，使用静态数据
+                if (!hasFilters) {
+                    generateFilterOptionsFromBackend(staticMolecularExpressionFilters, selectedGeneCountRanges);
+                    updateGeneCountFilterStats(staticMolecularExpressionFilters.gene_count_ranges, staticMolecularExpressionFilters.total_count);
+                    setupFilterCheckboxes();
+                    filtersInitialized = true;
+                } else {
+                    // 降级：使用当前页数据生成过滤器选项（仅首次，如果后端没有提供）
+                    generateFilterOptions(tableData);
+                    setupFilterCheckboxes();
+                    filtersInitialized = true;
+                }
+            }
+            
+            // 恢复 gene_count 的选中状态（基于之前保存的选中状态）
+            // 注意：如果 generateFilterOptionsFromBackend 已经更新了 gene_count 选项，它会自动恢复选中状态
+            // 但如果 gene_count 选项没有被更新（例如没有 filter_options），则需要手动恢复
+            if (!data.filter_options || !data.filter_options.gene_count_ranges) {
+                const geneCountCheckboxes = document.querySelectorAll('input[name="gene_count"]');
+                geneCountCheckboxes.forEach(cb => {
+                    const isSelected = selectedGeneCountRanges.includes(cb.value);
+                    cb.checked = isSelected;
+                    const label = cb.closest('.filter-checkbox');
+                    if (label) {
+                        if (isSelected) {
+                            label.classList.add('selected');
+                        } else {
+                            label.classList.remove('selected');
+                        }
+                    }
+                });
+            }
+            
+            renderTable();
+            updateStats();
+            updatePagination();
+            
+            // Re-initialize table sorting after data is loaded
+            initTableSorting();
+            
+            setTimeout(function() {
+                hideLoadingAnimation();
+                if (!paginationInitialized) {
+                    initPagination();
+                    paginationInitialized = true;
+                }
+            }, 300);
+        })
+        .catch(error => {
+            console.error('Error loading data:', error);
+            tableData = [];
+            totalRecords = 0;
+            totalPages = 1;
+            renderTable();
+            updateStats();
+            
+            setTimeout(function() {
+                hideLoadingAnimation();
+            }, 300);
+        });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initCellLineSearchControls();
+    
+    // 根据URL参数设置初始的过滤器选中状态
+    const urlParams = new URLSearchParams(window.location.search);
+    const geneCountRanges = urlParams.getAll('gene_count_range');
+    if (geneCountRanges.length > 0) {
+        geneCountRanges.forEach(geneCountRange => {
+            const checkbox = document.querySelector(`input[name="gene_count"][value="${geneCountRange}"]`);
+            if (checkbox) {
+                checkbox.checked = true;
+                const label = checkbox.closest('.filter-checkbox');
+                if (label) {
+                    label.classList.add('selected');
+                }
+            }
+        });
+    }
+    
+    // 从URL参数读取排序状态
+    const sortColumnParam = urlParams.get('sort_column');
+    const sortOrderParam = urlParams.get('sort_order');
+    if (sortColumnParam && sortOrderParam) {
+        const keys = ['Id', 'NP_Id', 'NP_Name', 'cell_name', 'pert_dose', 'pert_time', 'reference'];
+        const columnIndex = keys.indexOf(sortColumnParam);
+        if (columnIndex !== -1 && (sortOrderParam === 'asc' || sortOrderParam === 'desc')) {
+            sortColumn = columnIndex;
+            sortDirection = sortOrderParam;
+        }
+    }
+    
+    // 初始化表格排序
+    initTableSorting();
+    
+    loadExpressionData(1);
+});
+
+// Collect data from existing table rows
+function collectDataFromTable() {
+    const data = [];
+    const rows = document.querySelectorAll('#table-body tr[data-cell-name]');
+    
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        data.push({
+            Id: cells[0].textContent.trim(),
+            NP_Id: cells[1].textContent.trim(),
+            NP_Name: cells[2].textContent.trim(),
+            cell_name: row.getAttribute('data-cell-name'),
+            pert_dose: row.getAttribute('data-pert-dose'),
+            pert_time: cells[5].textContent.trim(),
+            reference: row.getAttribute('data-reference')
+        });
+    });
+    
+    return data;
+}
+
+function getInitialExpressionFilters() {
+    const params = new URLSearchParams(window.location.search);
+    const filters = {
+        sigId: (params.get('sig_id') || '').trim(),
+        npId: (params.get('np_id') || '').trim(),
+        npName: (params.get('np_name') || '').trim(),
+        geneCountRange: (params.get('gene_count_range') || '').trim()
+    };
+    filters.hasFilters = Boolean(filters.sigId || filters.npId || filters.npName || filters.geneCountRange);
+    return filters;
+}
+
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    };
+    return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+function showExpressionQueryBanner(filters, matchCount) {
+    const banner = document.getElementById('expression-query-banner');
+    if (!banner) {
+        return;
+    }
+
+    if (!filters || !filters.hasFilters) {
+        banner.style.display = 'none';
+        banner.innerHTML = '';
+        return;
+    }
+
+    const parts = [];
+    if (filters.sigId) {
+        parts.push(`Sig ID contains <strong>${escapeHtml(filters.sigId)}</strong>`);
+    }
+    if (filters.npId) {
+        parts.push(`NP ID contains <strong>${escapeHtml(filters.npId)}</strong>`);
+    }
+    if (filters.npName) {
+        parts.push(`NP Name contains <strong>${escapeHtml(filters.npName)}</strong>`);
+    }
+    if (filters.geneCountRange) {
+        parts.push(`Differential Gene Count: <strong>${escapeHtml(filters.geneCountRange)}</strong>`);
+    }
+
+    const summary = parts.join(' • ');
+    banner.innerHTML = `
+        <i class="fas fa-filter"></i>
+        <div class="query-filter-details">${summary} • Matches: <strong>${matchCount}</strong></div>
+        <button type="button" class="query-filter-clear" onclick="clearExpressionQueryFilters()">Clear</button>
+    `;
+    banner.style.display = 'flex';
+}
+
+function clearExpressionQueryFilters() {
+    const baseUrl = window.location.origin + window.location.pathname;
+    window.location.href = baseUrl;
+}
+
+// Note: 这些函数现在已被服务器端分页替代
+// 客户端过滤功能已简化，主要过滤在服务器端进行
+function applyExpressionQueryFilters(filters, options = {}) {
+    // 对于服务器端分页，这个函数现在只显示横幅
+    if (!filters || !filters.hasFilters) {
+        showExpressionQueryBanner(null, 0);
+        return false;
+    }
+    showExpressionQueryBanner(filters, totalRecords);
+    return true;
+}
+
+function applyInitialExpressionQueryFilters() {
+    const filters = getInitialExpressionFilters();
+    if (!filters.hasFilters) {
+        showExpressionQueryBanner(null, 0);
+        return false;
+    }
+    return applyExpressionQueryFilters(filters, { refreshFilterOptions: false });
+}
+
+function initCellLineSearchControls() {
+    const searchInput = document.getElementById('cellline-search');
+    if (searchInput) {
+        searchInput.addEventListener('input', handleCellLineSearchInput);
+    }
+    const clearBtn = document.getElementById('cellline-search-clear');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', clearCellLineSearch);
+    }
+}
+
+function handleCellLineSearchInput(event) {
+    cellLineSearchQuery = event.target.value || '';
+    toggleCellLineSearchClearButton(cellLineSearchQuery);
+    filterCellLineOptionsList();
+}
+
+function clearCellLineSearch() {
+    const searchInput = document.getElementById('cellline-search');
+    if (!searchInput) {
+        return;
+    }
+    searchInput.value = '';
+    cellLineSearchQuery = '';
+    toggleCellLineSearchClearButton('');
+    filterCellLineOptionsList();
+    searchInput.focus();
+}
+
+function toggleCellLineSearchClearButton(value) {
+    const clearBtn = document.getElementById('cellline-search-clear');
+    if (!clearBtn) {
+        return;
+    }
+    if (value && value.trim().length > 0) {
+        clearBtn.classList.add('visible');
+    } else {
+        clearBtn.classList.remove('visible');
+    }
+}
+
+function annotateCellLineFilterData() {
+    const container = document.getElementById('cellline-items');
+    if (!container) {
+        return;
+    }
+    const labels = container.querySelectorAll('.filter-checkbox');
+    labels.forEach(label => {
+        label.dataset.filterText = label.textContent.trim().toLowerCase();
+    });
+}
+
+function filterCellLineOptionsList() {
+    const container = document.getElementById('cellline-items');
+    if (!container) {
+        return;
+    }
+    const labels = container.querySelectorAll('.filter-checkbox');
+    if (labels.length === 0) {
+        updateCellLineCount(totalCellLineCount);
+        return;
+    }
+    const normalizedQuery = cellLineSearchQuery.trim().toLowerCase();
+    let visibleCount = 0;
+    labels.forEach(label => {
+        const filterText = label.dataset.filterText || label.textContent.trim().toLowerCase();
+        if (!normalizedQuery || filterText.includes(normalizedQuery)) {
+            label.style.display = '';
+            visibleCount++;
+        } else {
+            label.style.display = 'none';
+        }
+    });
+    updateCellLineEmptyState(container, visibleCount);
+    updateCellLineCount(totalCellLineCount, visibleCount);
+}
+
+function updateCellLineEmptyState(container, visibleCount) {
+    let emptyState = container.querySelector('.filter-empty-state.search-empty');
+    if (visibleCount === 0) {
+        if (!emptyState) {
+            emptyState = document.createElement('div');
+            emptyState.className = 'filter-empty-state search-empty';
+            emptyState.textContent = 'No cell names match your search.';
+            container.appendChild(emptyState);
+        }
+    } else if (emptyState) {
+        emptyState.remove();
+    }
+}
+
+function updateCellLineCount(total, visible = total) {
+    const countElement = document.getElementById('cellline-count');
+    if (!countElement) {
+        return;
+    }
+    const searchInput = document.getElementById('cellline-search');
+    if (!total) {
+        countElement.textContent = cellLineOptionsReady ? 'No cell names available' : 'Loading cell names...';
+        if (searchInput) {
+            searchInput.disabled = cellLineOptionsReady;
+        }
+        return;
+    }
+    if (searchInput) {
+        searchInput.disabled = false;
+    }
+    if (visible >= total) {
+        countElement.textContent = `${total} cell names`;
+    } else {
+        countElement.textContent = `${visible} of ${total} cell names`;
+    }
+}
+
+// 从后端返回的过滤器选项生成筛选选项（基于全部数据）
+function generateFilterOptionsFromBackend(filterOptions, preservedGeneCountRanges = null) {
+    cellLineOptionsReady = true;
+    
+    // 保存当前选中的过滤器状态（在重新生成前）
+    const selectedCellLines = getCheckedValues('cell_line');
+    const selectedReferences = getCheckedValues('reference');
+    const selectedPertDoses = getCheckedValues('pert_dose');
+    // 如果提供了 preservedGeneCountRanges（例如从 URL 参数），使用它；否则从复选框获取
+    const selectedGeneCountRanges = preservedGeneCountRanges !== null ? preservedGeneCountRanges : getCheckedValues('gene_count');
+    
+    // 使用后端返回的已排序数组
+    const availableCellLines = filterOptions.cell_names || [];
+    const references = filterOptions.references || [];
+    const pertDoses = filterOptions.pert_doses || [];
+    const geneCountRanges = filterOptions.gene_count_ranges || [];
+    
+    // 生成 Cell Name 筛选选项
+    const cellLineContainer = document.getElementById('cellline-items');
+    if (availableCellLines.length === 0) {
+        totalCellLineCount = 0;
+        cellLineContainer.innerHTML = '<div class="filter-empty-state">No cell name data available</div>';
+        updateCellLineCount(0);
+    } else {
+        cellLineContainer.innerHTML = availableCellLines.map(cellLine => {
+            const isChecked = selectedCellLines.includes(cellLine);
+            return `
+            <label class="filter-checkbox ${isChecked ? 'selected' : ''}">
+                <input type="checkbox" name="cell_line" value="${cellLine}" ${isChecked ? 'checked' : ''}>
+                <span>${cellLine}</span>
+            </label>
+        `;
+        }).join('');
+        annotateCellLineFilterData();
+        totalCellLineCount = availableCellLines.length;
+        const searchInput = document.getElementById('cellline-search');
+        if (searchInput) {
+            cellLineSearchQuery = searchInput.value || '';
+            toggleCellLineSearchClearButton(cellLineSearchQuery);
+        }
+        filterCellLineOptionsList();
+    }
+    
+    // 生成 Reference 筛选选项
+    const referenceContainer = document.getElementById('reference-items');
+    if (references.length === 0) {
+        referenceContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No reference data available</div>';
+    } else {
+        referenceContainer.innerHTML = references.map(reference => {
+            const isChecked = selectedReferences.includes(reference);
+            return `
+            <label class="filter-checkbox ${isChecked ? 'selected' : ''}">
+                <input type="checkbox" name="reference" value="${reference}" ${isChecked ? 'checked' : ''}>
+                <span>${reference}</span>
+            </label>
+        `;
+        }).join('');
+    }
+    
+    // 生成 Perturbation Dose 筛选选项
+    const pertDoseContainer = document.getElementById('pertdose-items');
+    if (pertDoses.length === 0) {
+        pertDoseContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No perturbation dose data available</div>';
+    } else {
+        pertDoseContainer.innerHTML = pertDoses.map(dose => {
+            const isChecked = selectedPertDoses.includes(dose);
+            return `
+            <label class="filter-checkbox ${isChecked ? 'selected' : ''}">
+                <input type="checkbox" name="pert_dose" value="${dose}" ${isChecked ? 'checked' : ''}>
+                <span>${dose}</span>
+            </label>
+        `;
+        }).join('');
+    }
+    
+    // 生成 Differential Gene Count 筛选选项（使用百分比显示，布局借鉴 organism 页面）
+    const geneCountContainer = document.getElementById('genecount-items');
+    
+    // 始终使用初始统计数据，使比例保持不变
+    const initialTotalCount = staticMolecularExpressionFilters.total_count;
+    const initialRanges = staticMolecularExpressionFilters.gene_count_ranges;
+    
+    // 创建一个映射，用于查找后端返回的统计数据（如果可用）
+    const backendRangeMap = {};
+    geneCountRanges.forEach(range => {
+        backendRangeMap[range.value] = range;
+    });
+    
+    if (initialRanges.length === 0) {
+        geneCountContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No differential gene count data available</div>';
+    } else {
+        // 始终显示所有初始范围，使用初始统计数据计算百分比
+        geneCountContainer.innerHTML = initialRanges.map(initialRange => {
+            const isChecked = selectedGeneCountRanges.includes(initialRange.value);
+            const displayText = initialRange.range === '>1000' ? '&gt;1000' : initialRange.range;
+            // 使用后端返回的 count（如果可用），否则使用初始 count
+            const backendRange = backendRangeMap[initialRange.value];
+            const count = backendRange ? backendRange.count : initialRange.count;
+            // 始终使用初始统计数据计算百分比
+            const percentage = initialTotalCount > 0 ? ((initialRange.count / initialTotalCount) * 100).toFixed(3) : 0;
+            
+            return `
+            <div class="filter-item ${isChecked ? 'selected' : ''}" data-range="${initialRange.value}" style="cursor: pointer;">
+                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                    <span title="${displayText}">${displayText}</span>
+                    <div role="progressbar" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                        <div class="el-progress-bar">
+                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                <div class="el-progress-bar__inner" style="width: ${percentage}%">
+                                    <div class="el-progress-bar__innerText">${percentage}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                    <span>${count}</span>
+                </div>
+                <input type="checkbox" name="gene_count" value="${initialRange.value}" ${isChecked ? 'checked' : ''} style="display: none;">
+            </div>
+        `;
+        }).join('');
+        
+        // 绑定点击事件
+        const geneCountItems = geneCountContainer.querySelectorAll('.filter-item');
+        geneCountItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    if (checkbox.checked) {
+                        this.classList.add('selected');
+                    } else {
+                        this.classList.remove('selected');
+                    }
+                    // 触发筛选
+                    applyFilters();
+                }
+            });
+        });
+        
+        // 绑定复选框事件
+        setupFilterCheckboxes(geneCountContainer);
+    }
+}
+
+// Update gene count filter stats from server response (similar to organism page)
+function updateGeneCountFilterStats(geneCountRanges, totalCount) {
+    if (!geneCountRanges || geneCountRanges.length === 0) return;
+    
+    // 始终使用初始统计数据计算百分比，使比例保持不变
+    const initialTotalCount = staticMolecularExpressionFilters.total_count;
+    const initialRanges = staticMolecularExpressionFilters.gene_count_ranges;
+    
+    // 创建一个映射，用于查找初始统计数据
+    const initialRangeMap = {};
+    initialRanges.forEach(initialRange => {
+        initialRangeMap[initialRange.value] = initialRange;
+    });
+    
+    const geneCountItems = document.querySelectorAll('#genecount-items .filter-item');
+    geneCountItems.forEach(item => {
+        const rangeValue = item.getAttribute('data-range');
+        const range = geneCountRanges.find(r => r.value === rangeValue);
+        
+        if (range) {
+            // 使用后端返回的 count（如果可用），否则使用初始 count
+            const count = range.count || (initialRangeMap[rangeValue] ? initialRangeMap[rangeValue].count : 0);
+            // 始终使用初始统计数据计算百分比
+            const initialCount = initialRangeMap[rangeValue] ? initialRangeMap[rangeValue].count : 0;
+            const percentage = initialTotalCount > 0 ? ((initialCount / initialTotalCount) * 100).toFixed(3) : 0;
+            
+            // Update progress bar
+            const progressInner = item.querySelector('.el-progress-bar__inner');
+            const progressText = item.querySelector('.el-progress-bar__innerText');
+            if (progressInner) {
+                progressInner.style.width = percentage + '%';
+                progressInner.setAttribute('aria-valuenow', percentage);
+            }
+            if (progressText) {
+                progressText.textContent = percentage + '%';
+            }
+            
+            // Update count
+            const countSpan = item.querySelector('.el-col-6 span');
+            if (countSpan) {
+                countSpan.textContent = count;
+            }
+            
+            // Hide items with count 0
+            if (count === 0) {
+                item.style.display = 'none';
+            } else {
+                item.style.display = 'flex';
+            }
+        }
+    });
+}
+
+// 从数据中生成筛选选项（降级方案，用于当前页数据）
+function generateFilterOptions(dataSet = tableData) {
+    cellLineOptionsReady = true;
+    // 提取唯一的 reference 值
+    const referencesSet = new Set();
+    const pertDosesSet = new Set();
+    const cellLinesMap = new Map();
+    
+    dataSet.forEach(item => {
+        if (item.cell_name && item.cell_name !== '-') {
+            const cellName = String(item.cell_name).trim();
+            const normalized = cellName.toUpperCase();
+            if (!cellLinesMap.has(normalized)) {
+                cellLinesMap.set(normalized, cellName);
+            }
+        }
+        if (item.reference && item.reference !== '-') {
+            referencesSet.add(item.reference);
+        }
+        if (item.pert_dose && item.pert_dose !== '-') {
+            pertDosesSet.add(item.pert_dose);
+        }
+    });
+    
+    // 转换为排序数组
+    const references = Array.from(referencesSet).sort();
+    const pertDoses = Array.from(pertDosesSet).sort();
+    const availableCellLines = Array.from(cellLinesMap.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    
+    // 生成 Cell Name 筛选选项
+    const cellLineContainer = document.getElementById('cellline-items');
+    if (availableCellLines.length === 0) {
+        totalCellLineCount = 0;
+        cellLineContainer.innerHTML = '<div class="filter-empty-state">No cell name data available</div>';
+        updateCellLineCount(0);
+    } else {
+        cellLineContainer.innerHTML = availableCellLines.map(cellLine => `
+            <label class="filter-checkbox">
+                <input type="checkbox" name="cell_line" value="${cellLine}">
+                <span>${cellLine}</span>
+            </label>
+        `).join('');
+        annotateCellLineFilterData();
+        totalCellLineCount = availableCellLines.length;
+        const searchInput = document.getElementById('cellline-search');
+        if (searchInput) {
+            cellLineSearchQuery = searchInput.value || '';
+            toggleCellLineSearchClearButton(cellLineSearchQuery);
+        }
+        filterCellLineOptionsList();
+    }
+    
+    // 生成 Reference 筛选选项
+    const referenceContainer = document.getElementById('reference-items');
+    if (references.length === 0) {
+        referenceContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No reference data available</div>';
+    } else {
+        referenceContainer.innerHTML = references.map(reference => `
+            <label class="filter-checkbox">
+                <input type="checkbox" name="reference" value="${reference}">
+                <span>${reference}</span>
+            </label>
+        `).join('');
+    }
+    
+    // 生成 Perturbation Dose 筛选选项
+    const pertDoseContainer = document.getElementById('pertdose-items');
+    if (pertDoses.length === 0) {
+        pertDoseContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No perturbation dose data available</div>';
+    } else {
+        pertDoseContainer.innerHTML = pertDoses.map(dose => `
+            <label class="filter-checkbox">
+                <input type="checkbox" name="pert_dose" value="${dose}">
+                <span>${dose}</span>
+            </label>
+        `).join('');
+    }
+}
+
+// Setup filter checkbox interactions
+function setupFilterCheckboxes(root = document) {
+    const checkboxes = root.querySelectorAll('.filter-checkbox input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        if (checkbox.dataset.listenerAttached === 'true') {
+            return;
+        }
+        checkbox.addEventListener('change', handleFilterCheckboxChange);
+        checkbox.dataset.listenerAttached = 'true';
+    });
+}
+
+function handleFilterCheckboxChange() {
+    const label = this.closest('.filter-checkbox');
+    if (label) {
+        if (this.checked) {
+            label.classList.add('selected');
+        } else {
+            label.classList.remove('selected');
+        }
+    }
+    
+    // 自动触发筛选
+    applyFilters();
+}
+
+// 解析差异基因数量范围
+function parseGeneCountRange(rangeStr) {
+    if (!rangeStr) {
+        return null;
+    }
+    
+    if (rangeStr.startsWith('>')) {
+        // >1000
+        const minCount = parseInt(rangeStr.substring(1));
+        return { min: minCount, max: Infinity };
+    } else if (rangeStr.includes('-')) {
+        // 1-50, 51-100等
+        const parts = rangeStr.split('-');
+        if (parts.length === 2) {
+            const minCount = parseInt(parts[0]);
+            const maxCount = parseInt(parts[1]);
+            if (!isNaN(minCount) && !isNaN(maxCount)) {
+                return { min: minCount, max: maxCount };
+            }
+        }
+    }
+    return null;
+}
+
+// 检查差异基因数量是否在范围内
+function isGeneCountInRange(geneCount, range) {
+    if (!range) {
+        return true; // 如果没有范围限制，返回true
+    }
+    
+    if (range.max === Infinity) {
+        return geneCount >= range.min;
+    } else {
+        return geneCount >= range.min && geneCount <= range.max;
+    }
+}
+
+// Apply filters
+// 所有过滤器都通过服务器端过滤，重新加载数据
+// 所有过滤器都支持多选，通过 API 请求参数传递
+function applyFilters(resetPage = true) {
+    // 更新 URL 参数以反映当前的过滤器状态
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // 获取当前选中的过滤器值
+    const geneCountRanges = getCheckedValues('gene_count');
+    const cellLines = getCheckedValues('cell_line');
+    const references = getCheckedValues('reference');
+    const pertDoses = getCheckedValues('pert_dose');
+    
+    // 更新 URL 参数
+    // 移除所有现有的过滤器参数
+    urlParams.delete('gene_count_range');
+    urlParams.delete('cell_line');
+    urlParams.delete('reference');
+    urlParams.delete('pert_dose');
+    
+    // 添加当前选中的过滤器参数
+    geneCountRanges.forEach(geneCountRange => {
+        urlParams.append('gene_count_range', geneCountRange);
+    });
+    cellLines.forEach(cellLine => {
+        urlParams.append('cell_line', cellLine);
+    });
+    references.forEach(reference => {
+        urlParams.append('reference', reference);
+    });
+    pertDoses.forEach(pertDose => {
+        urlParams.append('pert_dose', pertDose);
+    });
+    
+    // 更新浏览器 URL（不刷新页面）
+    const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+    if (newUrl !== window.location.pathname + window.location.search) {
+        window.history.replaceState({}, '', newUrl);
+    }
+    
+    // 重新加载数据（会通过 buildApiParams 传递所有过滤器参数）
+    if (resetPage) {
+        loadExpressionData(1);
+    } else {
+        loadExpressionData(currentPage);
+    }
+}
+
+// Reset filters
+function resetFilters() {
+    const checkboxes = document.querySelectorAll('.filter-checkbox input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+        checkbox.closest('.filter-checkbox').classList.remove('selected');
+    });
+    
+    // 清除排序状态
+    sortColumn = -1;
+    sortDirection = 'none';
+    updateSortIcons();
+    
+    // 清除 URL 参数并重新加载
+    window.location.href = window.location.pathname;
+}
+
+// Get checked values for a filter type
+function getCheckedValues(name) {
+    const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
+// Initialize table sorting
+function initTableSorting() {
+    const table = document.getElementById('expression-table');
+    if (!table) return;
+    
+    // Remove existing event listeners by using event delegation or removing old handlers
+    const sortableHeaders = table.querySelectorAll('.is-sortable');
+    sortableHeaders.forEach((header, index) => {
+        // Clone the header to remove all event listeners
+        const newHeader = header.cloneNode(true);
+        header.parentNode.replaceChild(newHeader, header);
+        
+        // Add click event listener
+        newHeader.addEventListener('click', function(e) {
+            // Prevent event from bubbling
+            e.stopPropagation();
+            
+            const column = index;
+            
+            // Determine sort order - three states: asc -> desc -> none -> asc...
+            if (sortColumn === column) {
+                // Same column, toggle sort order: asc -> desc -> none -> asc...
+                if (sortDirection === 'asc') {
+                    sortDirection = 'desc';
+                } else if (sortDirection === 'desc') {
+                    sortDirection = 'none';
+                    sortColumn = -1; // Clear sort column when returning to default
+                } else {
+                    sortDirection = 'asc';
+                }
+            } else {
+                // Different column, start with ascending
+                sortDirection = 'asc';
+                sortColumn = column;
+            }
+            
+            // Reset to first page when sort changes
+            currentPage = 1;
+            
+            // Reload data from server with new sort parameters
+            loadExpressionData(currentPage);
+        });
+    });
+    
+    // Update sort icons after binding events
+    updateSortIcons();
+}
+
+// Update sort icons
+function updateSortIcons() {
+    const table = document.getElementById('expression-table');
+    if (!table) return;
+    
+    // Remove all active classes
+    const allCarets = table.querySelectorAll('.sort-caret');
+    allCarets.forEach(caret => {
+        caret.classList.remove('is-active');
+    });
+    
+    // Add active class to current sort column
+    if (sortColumn !== -1 && sortDirection !== 'none') {
+        const sortableHeaders = table.querySelectorAll('.is-sortable');
+        if (sortableHeaders[sortColumn]) {
+            if (sortDirection === 'asc') {
+                const ascendingCaret = sortableHeaders[sortColumn].querySelector('.sort-caret.ascending');
+                if (ascendingCaret) {
+                    ascendingCaret.classList.add('is-active');
+                }
+            } else if (sortDirection === 'desc') {
+                const descendingCaret = sortableHeaders[sortColumn].querySelector('.sort-caret.descending');
+                if (descendingCaret) {
+                    descendingCaret.classList.add('is-active');
+                }
+            }
+        }
+    }
+}
+
+// Render table
+function renderTable() {
+    const tbody = document.getElementById('table-body');
+    
+    if (tableData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-info-circle"></i> No matching records found</td></tr>';
+        document.getElementById('totalCount').textContent = 'Total 0';
+        document.getElementById('expressionPageNumbers').innerHTML = '';
+        return;
+    }
+    
+    const rows = tableData.map(item => `
+        <tr data-cell-name="${item.cell_name}" data-reference="${item.reference}" data-pert-dose="${item.pert_dose}">
+            <td title="${item.Id || '-'}"><a href="/natactome/differgene-expression/${item.Id}/" class="np-id-link" title="${item.Id || '-'}">${item.Id || '-'}</a></td>
+            <td title="${item.NP_Id || '-'}"><a href="/natactome/compound-detail/${item.NP_Id}/" class="np-id-link" title="${item.NP_Id || '-'}">${item.NP_Id || '-'}</a></td>
+            <td title="${item.NP_Name || '-'}">${item.NP_Name || '-'}</td>
+            <td title="${item.cell_name || '-'}">${item.cell_name || '-'}</td>
+            <td title="${item.pert_dose || '-'}">${item.pert_dose || '-'}</td>
+            <td title="${item.pert_time || '-'}">${item.pert_time || '-'}</td>
+            <td title="${item.reference || '-'}">
+                ${item.reference === 'L1000' 
+                    ? `<a href="https://clue.io/data/CMap2020#LINCS2020" target="_blank" rel="noopener noreferrer" class="reference-link" style="color: #0f4c81; text-decoration: none; font-weight: 600; transition: all 0.2s ease;" onmouseover="this.style.textDecoration='underline'; this.style.color='#1a5fa8';" onmouseout="this.style.textDecoration='none'; this.style.color='#0f4c81';">
+                        ${item.reference}
+                        <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 12px;"></i>
+                      </a>`
+                    : item.reference === 'CIGS'
+                    ? `<a href="https://cigs.iomicscloud.com/" target="_blank" rel="noopener noreferrer" class="reference-link" style="color: #0f4c81; text-decoration: none; font-weight: 600; transition: all 0.2s ease;" onmouseover="this.style.textDecoration='underline'; this.style.color='#1a5fa8';" onmouseout="this.style.textDecoration='none'; this.style.color='#0f4c81';">
+                        ${item.reference}
+                        <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 12px;"></i>
+                      </a>`
+                    : (item.reference || '-')
+                }
+            </td>
+            </tr>
+    `).join('');
+    
+    tbody.innerHTML = rows;
+    document.getElementById('totalCount').textContent = 'Total ' + totalRecords;
+}
+
+// Update pagination
+function updatePagination() {
+    var totalPagesLocal = totalPages || 1;
+    var totalRecordsLocal = totalRecords || 0;
+    
+    // Update page size selector
+    var pageSizeSelect = document.getElementById('expressionPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = rowsPerPage + ' / page';
+    }
+    
+    // Initialize page size dropdown
+    initializePageSizeDropdown();
+    
+    // Update pagination buttons
+    var prevBtn = document.getElementById('expressionPrevBtn');
+    var nextBtn = document.getElementById('expressionNextBtn');
+    var pageNumbers = document.getElementById('expressionPageNumbers');
+    var jumpInput = document.getElementById('expressionJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+    }
+    
+    if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPagesLocal;
+    }
+    
+    // Update jump input
+    if (jumpInput) {
+        jumpInput.max = totalPagesLocal;
+        jumpInput.value = currentPage;
+        jumpInput.placeholder = '1'; // Set default placeholder to 1
+    }
+    
+    // Generate page numbers
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        // 计算可见页码范围
+        const maxVisible = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPagesLocal, startPage + maxVisible - 1);
+        
+        if (endPage - startPage < maxVisible - 1) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+        
+        // 显示第一页
+        if (startPage > 1) {
+            var firstPageBtn = document.createElement('li');
+            firstPageBtn.className = 'number';
+            firstPageBtn.textContent = '1';
+            firstPageBtn.addEventListener('click', function() {
+                loadExpressionData(1);
+            });
+            pageNumbers.appendChild(firstPageBtn);
+            
+            // 显示省略号
+            if (startPage > 2) {
+                var ellipsisBtn = document.createElement('li');
+                ellipsisBtn.className = 'number';
+                ellipsisBtn.textContent = '...';
+                ellipsisBtn.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsisBtn);
+            }
+        }
+        
+        // 显示可见页码
+        for (let i = startPage; i <= endPage; i++) {
+            var pageBtn = document.createElement('li');
+            pageBtn.className = 'number' + (i === currentPage ? ' active' : '');
+            pageBtn.textContent = i;
+            pageBtn.addEventListener('click', function() {
+                loadExpressionData(i);
+            });
+            pageNumbers.appendChild(pageBtn);
+        }
+        
+        // 显示最后一页
+        if (endPage < totalPagesLocal) {
+            // 显示省略号
+            if (endPage < totalPagesLocal - 1) {
+                var ellipsisBtn = document.createElement('li');
+                ellipsisBtn.className = 'number';
+                ellipsisBtn.textContent = '...';
+                ellipsisBtn.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsisBtn);
+            }
+            
+            var lastPageBtn = document.createElement('li');
+            lastPageBtn.className = 'number';
+            lastPageBtn.textContent = totalPagesLocal;
+            lastPageBtn.addEventListener('click', function() {
+                loadExpressionData(totalPagesLocal);
+            });
+            pageNumbers.appendChild(lastPageBtn);
+        }
+    }
+}
+
+// Change page
+function changePage(page) {
+    if (page < 1 || page > totalPages) return;
+    loadExpressionData(page);
+}
+
+// Update stats
+function updateStats() {
+    document.getElementById('total-records').textContent = totalRecords;
+    document.getElementById('filtered-records').textContent = totalRecords;
+}
+
+// Export data to CSV (fetch all data from server)
+function exportToCSV() {
+    if (totalRecords === 0) {
+        alert('No data to export');
+        return;
+    }
+    
+    // Build params for getting all data
+    const params = buildApiParams(1);
+    params.set('per_page', totalRecords || 10000);  // Get all records
+    
+    fetch('/natactome/api/molecular-expression-data/?' + params.toString())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data.data || data.data.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            // CSV header
+            const headers = ['ID', 'NP ID', 'NP Name', 'Cell Name', 'Pert Dose', 'Pert Time', 'Reference'];
+            
+            // CSV rows
+            const rows = data.data.map(item => [
+                item.Id,
+                item.NP_Id,
+                item.NP_Name,
+                item.cell_name,
+                item.pert_dose,
+                item.pert_time,
+                item.reference
+            ]);
+            
+            // Combine headers and rows
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `gene_expression_data_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        })
+        .catch(error => {
+            console.error('Export error:', error);
+            alert('Failed to export data. Please try again.');
+        });
+}
+
+// Initialize page size dropdown
+function initializePageSizeDropdown() {
+    const pageSizeSelect = document.getElementById('expressionPageSizeSelect');
+    if (!pageSizeSelect) return;
+    
+    // Check if dropdown already exists
+    let dropdown = document.getElementById('expressionPageSize-dropdown');
+    if (!dropdown) {
+        dropdown = document.createElement('div');
+        dropdown.id = 'expressionPageSize-dropdown';
+        dropdown.className = 'el-select-dropdown';
+        dropdown.style.display = 'none';
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.style.backgroundColor = 'white';
+        dropdown.style.border = '1px solid #e4e7ed';
+        dropdown.style.borderRadius = '4px';
+        dropdown.style.boxShadow = '0 2px 12px 0 rgba(0, 0, 0, 0.1)';
+        dropdown.style.minWidth = '100px';
+        
+        const options = [10, 20, 50, 100];
+        dropdown.innerHTML = options.map(size => 
+            `<div class="el-select-dropdown__item" data-value="${size}" style="padding: 8px 15px; cursor: pointer;">${size} / page</div>`
+        ).join('');
+        
+        document.body.appendChild(dropdown);
+        
+        // 下拉位置更新
+        function updateDropdownPosition() {
+            const rect = pageSizeSelect.getBoundingClientRect();
+            dropdown.style.left = rect.left + 'px';
+            dropdown.style.top = (rect.bottom + 5) + 'px';
+        }
+
+        // 处理下拉项点击
+        dropdown.addEventListener('click', function(e) {
+            if (e.target.classList.contains('el-select-dropdown__item')) {
+                const newPageSize = parseInt(e.target.getAttribute('data-value'));
+                rowsPerPage = newPageSize;
+                currentPage = 1;
+                dropdown.style.display = 'none';
+                const arrow = document.getElementById('expressionArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+                // Reload data from server with new page size
+                loadExpressionData(1);
+            }
+        });
+        
+        // 输入框点击显示/隐藏（避免拦截箭头点击）
+        pageSizeSelect.addEventListener('click', function(e) {
+            if (e.target.closest('.el-select__caret') || e.target.closest('.el-input__suffix') || e.target.closest('.el-input__icon')) {
+                return;
+            }
+            e.stopPropagation();
+            const isVisible = dropdown.style.display === 'block';
+            dropdown.style.display = isVisible ? 'none' : 'block';
+            
+            const arrow = document.getElementById('expressionArrow');
+            if (arrow) {
+            if (!isVisible) {
+                    arrow.classList.remove('el-icon-arrow-down');
+                    arrow.classList.add('el-icon-arrow-up');
+                } else {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+            
+            if (!isVisible) {
+                updateDropdownPosition();
+            }
+        });
+
+        // 箭头点击显示/隐藏（捕获阶段，优先于输入框）
+        const expressionArrow = document.getElementById('expressionArrow');
+        if (expressionArrow) {
+            expressionArrow.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                
+                if (!isVisible) {
+                    expressionArrow.classList.remove('el-icon-arrow-down');
+                    expressionArrow.classList.add('el-icon-arrow-up');
+                    updateDropdownPosition();
+                } else {
+                    expressionArrow.classList.remove('el-icon-arrow-up');
+                    expressionArrow.classList.add('el-icon-arrow-down');
+                }
+            }, true);
+        }
+        
+        // 点击外部关闭
+        document.addEventListener('click', function(e) {
+            if (!pageSizeSelect.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+                const arrow = document.getElementById('expressionArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+        });
+
+        // 滚动和窗口变化时更新位置
+        window.addEventListener('scroll', updateDropdownPosition);
+        window.addEventListener('resize', updateDropdownPosition);
+    }
+}
+
+// Initialize pagination
+function initPagination() {
+    // Initialize page size dropdown
+    initializePageSizeDropdown();
+    
+    // Initialize pagination buttons
+    const prevBtn = document.getElementById('expressionPrevBtn');
+    const nextBtn = document.getElementById('expressionNextBtn');
+    const jumpInput = document.getElementById('expressionJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+            if (currentPage > 1) {
+                loadExpressionData(currentPage - 1);
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+            if (currentPage < totalPages) {
+                loadExpressionData(currentPage + 1);
+            }
+        });
+    }
+    
+    // Jump to page
+    if (jumpInput) {
+        jumpInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                let page = parseInt(this.value);
+                // If input is empty or invalid, default to page 1
+                if (isNaN(page) || page < 1) {
+                    page = 1;
+                }
+                if (page >= 1 && page <= totalPages) {
+                    loadExpressionData(page);
+                }
+            }
+        });
+        
+        // Also handle click event to focus and select all text
+        jumpInput.addEventListener('click', function() {
+            this.select();
+        });
+    }
+    
+    // Initial pagination update
+    updatePagination();
+}
+
+// Toggle filters visibility
+function toggleFilters() {
+    const filterContent = document.getElementById('filter-content');
+    const icon = document.getElementById('filter-icon');
+    
+    if (filterContent.style.display === 'none') {
+        filterContent.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        filterContent.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Toggle individual filter sections
+function toggleSection(sectionName) {
+    const items = document.getElementById(sectionName + '-items');
+    const icon = document.getElementById(sectionName + '-icon');
+    
+    if (items.style.display === 'none') {
+        items.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        items.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+</script>
+{% endblock %}

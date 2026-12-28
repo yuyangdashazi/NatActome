@@ -1,0 +1,1026 @@
+{% extends "./base.html" %}
+{% load static %}
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* 下载页面主要样式 */
+    .download-container {
+        /* 自适应宽度，兼顾大屏显示效果 */
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 40px 20px;
+        position: relative;
+        /* 去掉横向偏移，避免页面看起来没铺满 */
+        left: 0;
+    }
+    
+    .download-header {
+        margin-bottom: 32px;
+        padding: 8px 0 0;
+    }
+
+    .download-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        color: #0f4c81;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        margin-bottom: 14px;
+    }
+
+    .download-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+        margin-right: 0;
+        font-size: 1.4rem;
+        color: #fff;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        border-radius: 14px;
+        box-shadow: 0 8px 18px rgba(15, 76, 129, 0.25);
+    }
+
+    .download-subtitle {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #1f2a37;
+        font-size: 17px;
+        font-weight: 600;
+        background: rgba(15, 76, 129, 0.05);
+        border-radius: 999px;
+        padding: 8px 18px;
+        box-shadow: inset 0 0 0 1px rgba(15, 76, 129, 0.1);
+    }
+    
+    .download-subtitle-label {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f4c81;
+    }
+    
+    .download-subtitle-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f4c81;
+    }
+    
+    .download-section {
+        margin-bottom: 40px;
+    }
+    
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #0f4c81;
+        margin-bottom: 22px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .section-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        margin-right: 0;
+        font-size: 1.05rem;
+        color: #fff;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        border-radius: 11px;
+        box-shadow: 0 6px 14px rgba(15, 76, 129, 0.22);
+    }
+    
+    .download-table {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.08);
+    }
+    
+    .download-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .download-table thead {
+        background: linear-gradient(180deg, #f3f8fe 0%, #e9f1fa 100%);
+        color: #0f4c81;
+        border-bottom: 1px solid #dbe7f3;
+    }
+    
+    .download-table thead th {
+        padding: 16px 20px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.98rem;
+        letter-spacing: 0.2px;
+        border: none;
+    }
+    
+    .download-table tbody tr {
+        border-bottom: 1px solid #eef3f8;
+        transition: background-color 0.2s ease;
+    }
+    
+    .download-table tbody tr:hover {
+        background-color: #f5f9fe;
+    }
+    
+    .download-table tbody tr:last-child {
+        border-bottom: none;
+    }
+    
+    .download-table tbody td {
+        padding: 20px;
+        vertical-align: middle;
+    }
+    
+    .file-name {
+        font-weight: 600;
+        color: #0f4c81;
+        font-size: 1.05rem;
+    }
+    
+    .file-description {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    
+    .file-size {
+        color: #888;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+    
+    .download-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 9px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        box-shadow: 0 3px 10px rgba(15, 76, 129, 0.25);
+        white-space: nowrap;
+    }
+
+    .download-btn:hover {
+        background: linear-gradient(135deg, #0f4c81 0%, #0a3a63 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.35);
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .download-btn i {
+        margin-right: 0;
+    }
+    
+    .info-box {
+        background: #f7fafd;
+        border-left: 4px solid #1a5fa8;
+        padding: 20px 24px;
+        margin-bottom: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 76, 129, 0.06);
+    }
+    
+    .info-box h4 {
+        color: #0f4c81;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+    
+    .info-box p {
+        color: #666;
+        margin-bottom: 0;
+        line-height: 1.7;
+    }
+    
+    .info-box ul {
+        margin-bottom: 0;
+        padding-left: 20px;
+    }
+    
+    .info-box ul li {
+        color: #666;
+        margin-bottom: 5px;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .download-container {
+            width: 100%;
+            padding: 20px 15px;
+            left: 0;
+        }
+        
+        .download-title {
+            font-size: 1.8rem;
+        }
+        
+        .download-subtitle {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+        }
+        
+        .download-subtitle-label,
+        .download-subtitle-value {
+            font-size: 0.9rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+        }
+        
+        .download-table {
+            overflow-x: auto;
+        }
+        
+        .download-table thead th,
+        .download-table tbody td {
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+        
+        .download-btn {
+            padding: 8px 20px;
+            font-size: 0.9rem;
+        }
+    }
+    
+    /* Benchmark 区块：筛选器与表格共用列宽，首列对齐 Bioactivity Type */
+    .benchmark-dataset-layout {
+        --benchmark-col-bio: 20%;
+        --benchmark-col-range: 15%;
+        --benchmark-col-desc: 40%;
+        --benchmark-col-size: 10%;
+        --benchmark-col-action: 15%;
+        --benchmark-cell-px: 20px;
+    }
+    
+    .benchmark-dataset-layout .bioactivity-filter {
+        background: white;
+        border-radius: 8px 8px 0 0;
+        padding: 20px 0 16px;
+        margin-bottom: 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        border-bottom: 1px solid #e8e8e8;
+    }
+    
+    .benchmark-dataset-layout .download-table.benchmark-table {
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .benchmark-dataset-layout .filter-header {
+        display: grid;
+        grid-template-columns: var(--benchmark-col-bio) var(--benchmark-col-range) var(--benchmark-col-desc) var(--benchmark-col-size) var(--benchmark-col-action);
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e8e8e8;
+    }
+    
+    .benchmark-dataset-layout .filter-title {
+        grid-column: 1 / 4;
+        padding-left: var(--benchmark-cell-px);
+        padding-right: var(--benchmark-cell-px);
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #0f4c81;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+    }
+    
+    .benchmark-dataset-layout .filter-actions {
+        grid-column: 4 / -1;
+        justify-self: end;
+        padding-right: var(--benchmark-cell-px);
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .bioactivity-filter {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    
+    .filter-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e8e8e8;
+    }
+    
+    .filter-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #0f4c81;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .filter-btn {
+        padding: 6px 16px;
+        background: #f0f0f0;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        color: #0f4c81;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    
+    .filter-btn:hover {
+        background: #e0e0e0;
+        border-color: #1a5fa8;
+    }
+    
+    .benchmark-dataset-layout .filter-checkboxes {
+        padding-left: var(--benchmark-cell-px);
+        padding-right: var(--benchmark-cell-px);
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        align-items: center;
+    }
+    
+    .filter-checkboxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+    }
+    
+    .filter-checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .filter-checkbox-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        flex-shrink: 0;
+        align-self: center;
+        cursor: pointer;
+        accent-color: #1a5fa8;
+    }
+    
+    .filter-checkbox-item label {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        min-height: 18px;
+        font-weight: 600;
+        font-size: 1.05rem;
+        line-height: 1.4;
+        color: #0f4c81;
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .filter-checkbox-item label:hover {
+        color: #0f4c81;
+    }
+    
+    .download-table tbody tr.hidden {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="download-container">
+    <!-- 页面头部 -->
+    <div class="download-header">
+        <h1 class="download-title">
+            <i class="fas fa-download"></i>
+            Download NatActome Data
+        </h1>
+        <div class="download-subtitle">
+            <span class="download-subtitle-label">Datasets in NatActome</span>
+            <span class="download-subtitle-value">- 2026</span>
+        </div>
+        <script>
+            const benchmarkSizeMap = {};
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('tr[data-bioactivity]').forEach(function (row) {
+                    const target = row.querySelector('.benchmark-size');
+                    if (!target) return;
+
+                    const fallback = target.dataset.default || '-';
+                    const backendValue = target.textContent.trim();
+                    const key = `${row.dataset.bioactivity}|${row.dataset.segment}`;
+                    const mappedValue = benchmarkSizeMap[key];
+
+                    // Prefer the size injected by the backend; only fall back to the JS map if needed.
+                    target.textContent = backendValue && backendValue !== '-' ? backendValue : (mappedValue || fallback);
+                });
+            });
+        </script>
+    </div>
+    
+    <!-- 使用说明 -->
+    <div class="info-box">
+        <h4><i class="fas fa-info-circle"></i> Usage Notes</h4>
+        <ul>
+            <li>Click the file name to download a dataset directly</li>
+            <li>All files are compressed in standard formats (.gz, .zip) to save bandwidth</li>
+            <li>Please cite our database when using these datasets in your research</li>
+        </ul>
+    </div>
+    
+    <!-- 结构文件 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-cube"></i> Structure Files</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_2D.sdf.gz</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                2D chemical structures of all natural products in SDF format
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">53.99 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_full_2d_sdf' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_3D.sdf.gz</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                3D conformers of natural products that meet quality criteria
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">133.22 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_full_3d_sdf' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 基本信息和性质 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-flask"></i> Compound Information</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_properties.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Calculated physicochemical properties including molecular weight, LogP, TPSA, etc.
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">43.01 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_full_properties_tsv' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 物种来源信息 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-leaf"></i> Species Source Information</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_species_source.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Organism source information for natural products including taxonomy and origin details
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">32.17 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_species_source' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 靶点信息 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-bullseye"></i> Target Information</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_targets_organism.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Organism target information with taxonomy and biological classification details (2,155 targets)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">274.47 KB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_targets_organism' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_targets_cellline.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Cell line target information including Cellosaurus and ontology annotations (1,982 targets)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">300.01 KB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_targets_cellline' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_targets_protein.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Protein target information with UniProt IDs and protein family classifications (7,484 targets)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">1.04 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_targets_protein' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_targets_other.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Other biological targets including tissues, subcellular components, and non-standard targets (323 targets)
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">23.76 KB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_targets_other' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 生物活性信息 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-chart-line"></i> Bioactivity Information</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_bioactivity_brief.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Brief summary of biological activity data for natural products
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">28.29 MB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_bioactivity_brief' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Qualitative Bioactivity Dataset -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-tag"></i> Qualitative Bioactivity Dataset</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_qualitative_bioactivity_dataset.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Standardized qualitative bioactivity annotations collected from original source databases, together with reference information.
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">{{ qualitative_dataset_size|default:'-' }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_qualitative_bioactivity_dataset' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bioactivity Classification Benchmark -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-bullseye"></i> Bioactivity Classification Benchmark</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_bioactivity_classification_benchmark.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                A modeling-ready dataset covering ten representative bioactivity categories, with NP-level binary labels derived from the hierarchical integration of target-resolved quantitative activity measurements, accompanied by molecular structures and target-associated evidence to support machine learning-based bioactivity prediction and model evaluation.
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">{{ classification_benchmark_size|default:'-' }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_bioactivity_classification_benchmark' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 扰动谱差异表达基因 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-dna"></i> Perturbation Profile Data</h2>
+        <div class="download-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">File Name</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 15%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="file-name">NatActome_DEGs.tsv</div>
+                        </td>
+                        <td>
+                            <div class="file-description">
+                                Differentially expressed genes from perturbation profiles of natural products
+                            </div>
+                        </td>
+                        <td>
+                            <div class="file-size">8.01 GB</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'NPBioAct:download_degs' %}" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 生物活性Benchmark数据集 -->
+    <div class="download-section">
+        <h2 class="section-title"><i class="fas fa-vial"></i> Bioactivity Benchmark Dataset</h2>
+        <div class="info-box" style="margin-bottom: 25px;">
+            <h4><i class="fas fa-info-circle"></i> Dataset Information</h4>
+            <p>
+                This dataset contains bioactivity data filtered by bioactivity type and activity value ranges,
+                Data is segmented into six ranges.
+            </p>
+            <ul>
+                {% for segment in benchmark_segments %}
+                <li><strong>Segment {{ segment.id }}:</strong> {{ segment.label }}</li>
+                {% endfor %}
+            </ul>
+            <p>
+                Values that sit exactly on a boundary (10, 20 or 50) belong to the lower range when
+                <code>Relation</code> is not <code>&gt;</code> / <code>&ge;</code>, and to the higher range
+                when it is <code>&gt;</code> / <code>&ge;</code>.
+            </p>
+        </div>
+        
+        <div class="benchmark-dataset-layout">
+        <!-- 生物活性类型筛选器（10 种） -->
+        <div class="bioactivity-filter">
+            <div class="filter-header">
+                <div class="filter-title">
+                    <i class="fas fa-filter"></i>
+                    Filter by Bioactivity Type
+                </div>
+                <div class="filter-actions">
+                    <button type="button" class="filter-btn" onclick="selectAllBioactivities()">Select All</button>
+                    <button type="button" class="filter-btn" onclick="deselectAllBioactivities()">Deselect All</button>
+                </div>
+            </div>
+            <div class="filter-checkboxes">
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-cytotoxicity" value="Cytotoxicity" onchange="filterTable()">
+                    <label for="filter-cytotoxicity">Cytotoxicity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antibacterial" value="Antibacterial Activity" onchange="filterTable()">
+                    <label for="filter-antibacterial">Antibacterial Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antifungal" value="Antifungal Activity" onchange="filterTable()">
+                    <label for="filter-antifungal">Antifungal Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antitumor" value="Antitumor Activity" checked onchange="filterTable()">
+                    <label for="filter-antitumor">Antitumor Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antiinflammatory" value="Antiinflammatory Activity" onchange="filterTable()">
+                    <label for="filter-antiinflammatory">Antiinflammatory Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antiproliferative" value="Antiproliferative Activity" onchange="filterTable()">
+                    <label for="filter-antiproliferative">Antiproliferative Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antiviral" value="Antiviral Activity" onchange="filterTable()">
+                    <label for="filter-antiviral">Antiviral Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-agonist" value="Agonist Activity" onchange="filterTable()">
+                    <label for="filter-agonist">Agonist Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antioxidant" value="Antioxidant Activity" onchange="filterTable()">
+                    <label for="filter-antioxidant">Antioxidant Activity</label>
+                </div>
+                <div class="filter-checkbox-item">
+                    <input type="checkbox" id="filter-antimalarial" value="Antimalarial Activity" onchange="filterTable()">
+                    <label for="filter-antimalarial">Antimalarial Activity</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="download-table benchmark-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Bioactivity Type</th>
+                        <th style="width: 15%;">Range</th>
+                        <th style="width: 40%;">Description</th>
+                        <th style="width: 10%;">Size</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for combo in activity_combinations %}
+                        <tr data-bioactivity="{{ combo.bioactivity }}" data-segment="{{ combo.segment }}">
+                            <td>
+                                <div class="file-name">{{ combo.bioactivity }}</div>
+                            </td>
+                            <td>
+                                <div class="file-name">{{ combo.range_label }}</div>
+                            </td>
+                            <td>
+                                <div class="file-description">{{ combo.range_description }}</div>
+                            </td>
+                            <td>
+                                <div class="file-size benchmark-size" data-default="-">{{ combo.size }}</div>
+                            </td>
+                            <td>
+                                <a href="{% url 'NPBioAct:download_activity_benchmark' %}?bioactivity={{ combo.bioactivity|urlencode }}&segment={{ combo.segment }}" class="download-btn">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+    
+    <!-- 联系信息 -->
+    <div class="info-box">
+        <h4><i class="fas fa-envelope"></i> Questions or Custom Data Requests?</h4>
+        <p>
+            If you need custom datasets, have questions about the data format, or require large-scale data access, 
+            please feel free to <a href="{% url 'NPBioAct:contact' %}" style="color: #1a5fa8; font-weight: 600;">contact us</a>.
+            We're here to help with your research needs.
+        </p>
+    </div>
+</div>
+
+<script>
+    // 筛选表格函数
+    function filterTable() {
+        // 获取所有选中的生物活性类型
+        const checkboxes = document.querySelectorAll('.filter-checkboxes input[type="checkbox"]');
+        const selectedTypes = [];
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                selectedTypes.push(checkbox.value);
+            }
+        });
+        
+        // 获取所有表格行（只针对activity_combinations表格）
+        const tableRows = document.querySelectorAll('table tbody tr[data-bioactivity]');
+        
+        // 显示或隐藏行
+        tableRows.forEach(row => {
+            const bioactivity = row.getAttribute('data-bioactivity');
+            if (selectedTypes.includes(bioactivity)) {
+                row.classList.remove('hidden');
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+    }
+    
+    // 全选函数
+    function selectAllBioactivities() {
+        const checkboxes = document.querySelectorAll('.filter-checkboxes input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+        });
+        filterTable();
+    }
+    
+    // 全不选函数
+    function deselectAllBioactivities() {
+        const checkboxes = document.querySelectorAll('.filter-checkboxes input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        filterTable();
+    }
+    
+    // 页面加载时初始化筛选
+    document.addEventListener('DOMContentLoaded', function() {
+        filterTable();
+    });
+</script>
+{% endblock %}
+

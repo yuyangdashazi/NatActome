@@ -1,0 +1,317 @@
+/* Unified report card styles for detail pages */
+.organism-report-card-header,
+.target-report-card-header,
+.page-header {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 94% 6%, rgba(45, 123, 191, 0.10), transparent 32%),
+        radial-gradient(circle at 4% 100%, rgba(15, 157, 140, 0.06), transparent 30%),
+        linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 58%, #f8fcff 100%);
+    border: 1px solid #dbeaf8;
+    border-radius: 18px;
+    color: #123f63;
+    padding: clamp(22px, 3vw, 32px) clamp(22px, 4vw, 40px);
+    width: 100%;
+    max-width: 1720px;
+    margin: 24px auto;
+    box-shadow: 0 12px 32px rgba(15, 76, 129, 0.07);
+    box-sizing: border-box;
+}
+
+.organism-report-card-header h2,
+.target-report-card-header h2,
+.page-header h1 {
+    margin: 0;
+    color: #123f63;
+    font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    line-height: 1.25;
+}
+
+.organism-report-card-header h2 > i,
+.target-report-card-header h2 > i,
+.page-header h1 > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-right: 12px;
+    border-radius: 14px;
+    background: #e2f0fb;
+    color: #0f4c81;
+    font-size: 1.15rem;
+    vertical-align: middle;
+}
+
+.page-header p {
+    margin: 10px 0 0;
+    max-width: 920px;
+    color: #526478;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    opacity: 1;
+}
+
+.page-header p + p {
+    margin-top: 6px;
+}
+
+.page-header p strong {
+    color: #123f63;
+}
+
+.page-header .reference-link {
+    color: #0f4c81 !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    border-bottom: 2px solid #bcdcf4 !important;
+    padding-bottom: 1px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.page-header .reference-link:hover {
+    color: #0f4c81 !important;
+    border-bottom-color: #2d7bbf !important;
+}
+
+.help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-left: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #d8e9f7;
+    color: #2d7bbf;
+    font-size: 0.88rem;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    top: -1px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    vertical-align: middle;
+}
+
+.help-icon:hover {
+    background: #eef7ff;
+    color: #0f4c81;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 76, 129, 0.10);
+    text-shadow: none;
+}
+
+.help-icon i {
+    margin-right: 0 !important;
+}
+
+.organism-header,
+.cellline-header,
+.protein-header,
+.other-header {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 96% 0%, rgba(45, 123, 191, 0.06), transparent 30%),
+        linear-gradient(135deg, #ffffff 0%, #f7fbff 100%);
+    border: 1px solid #e2edf7;
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(15, 76, 129, 0.05);
+}
+
+.organism-header::before,
+.cellline-header::before,
+.protein-header::before,
+.other-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #0f4c81 0%, #2d7bbf 100%);
+}
+
+.organism-title,
+.cellline-title,
+.protein-title,
+.other-title {
+    margin: 0 0 10px;
+    color: #123f63;
+    font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.3;
+}
+
+.organism-title > i,
+.cellline-title > i,
+.protein-title > i,
+.other-title > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-right: 12px;
+    border-radius: 11px;
+    background: #eaf4ff;
+    color: #0f4c81;
+    font-size: 1rem;
+    vertical-align: middle;
+}
+
+.organism-subtitle,
+.cellline-subtitle,
+.protein-subtitle,
+.other-subtitle {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.organism-subtitle-label,
+.cellline-subtitle-label,
+.protein-subtitle-label,
+.other-subtitle-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #eaf4ff;
+    border: 1px solid #d6e8f7;
+    color: #0f4c81;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.organism-subtitle-dot,
+.cellline-subtitle-dot,
+.protein-subtitle-dot,
+.other-subtitle-dot {
+    display: none;
+}
+
+.organism-subtitle-value,
+.cellline-subtitle-value,
+.protein-subtitle-value,
+.other-subtitle-value {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #e2edf7;
+    color: #526478;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+}
+
+@media (max-width: 1400px) {
+    .organism-report-card-header,
+    .target-report-card-header,
+    .page-header {
+        padding: 24px clamp(18px, 3vw, 34px);
+    }
+
+    .organism-report-card-header h2,
+    .target-report-card-header h2,
+    .page-header h1 {
+        font-size: clamp(1.5rem, 2.3vw, 2rem);
+    }
+}
+
+@media (max-width: 768px) {
+    .organism-report-card-header,
+    .target-report-card-header,
+    .page-header {
+        margin: 18px auto;
+        padding: 20px 18px;
+        border-radius: 16px;
+    }
+
+    .organism-report-card-header h2,
+    .target-report-card-header h2,
+    .page-header h1 {
+        font-size: 1.35rem;
+        line-height: 1.35;
+    }
+
+    .organism-report-card-header h2 > i,
+    .target-report-card-header h2 > i,
+    .page-header h1 > i {
+        width: 38px;
+        height: 38px;
+        margin-right: 10px;
+        border-radius: 11px;
+        font-size: 1rem;
+    }
+
+    .help-icon {
+        width: 26px;
+        height: 26px;
+        margin-left: 6px;
+        font-size: 0.78rem;
+        top: 0;
+    }
+
+    .organism-header,
+    .cellline-header,
+    .protein-header,
+    .other-header {
+        padding: 18px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+    }
+
+    .organism-title,
+    .cellline-title,
+    .protein-title,
+    .other-title {
+        font-size: 1.4rem;
+    }
+
+    .organism-title > i,
+    .cellline-title > i,
+    .protein-title > i,
+    .other-title > i {
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+    }
+
+    .organism-subtitle,
+    .cellline-subtitle,
+    .protein-subtitle,
+    .other-subtitle {
+        gap: 6px;
+    }
+
+    .organism-subtitle-label,
+    .cellline-subtitle-label,
+    .protein-subtitle-label,
+    .other-subtitle-label,
+    .organism-subtitle-value,
+    .cellline-subtitle-value,
+    .protein-subtitle-value,
+    .other-subtitle-value {
+        padding: 5px 10px;
+        font-size: 0.75rem;
+    }
+}

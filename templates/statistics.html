@@ -1,0 +1,4852 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Statistics Page Container */
+    .statistics-container {
+        padding: 40px 20px;
+        /* 自适应宽度，兼顾大屏显示效果 */
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        position: relative;
+        /* 去掉横向偏移，避免页面看起来没铺满 */
+        left: 0;
+        transform: none;
+    }
+
+    /* Page Header */
+    .statistics-header {
+        margin-bottom: 36px;
+        padding: 16px 0 0;
+    }
+
+    .statistics-title {
+        color: #0f4c81;
+        font-size: clamp(1.6rem, 1.9vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        margin-bottom: 12px;
+    }
+    
+    .statistics-title i {
+        margin-right: 10px;
+        color: #0f4c81;
+    }
+    
+    .statistics-subtitle {
+        display: block;
+        max-width: 860px;
+        color: #5f7183;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.7;
+        background: transparent;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+    
+    .help-icon {
+        margin-left: 10px;
+        color: #6c757d;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-block;
+        position: relative;
+        top: -3px;
+        left: -2px;
+    }
+
+    .help-icon:hover {
+        color: #0f4c81;
+        transform: scale(1.2);
+        text-shadow: 0 0 8px rgba(15, 76, 129, 0.3);
+    }
+    
+    .statistics-subtitle-label {
+        font-size: 16px;
+        font-weight: 500;
+        color: #5f7183;
+    }
+    
+    .statistics-subtitle-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0f4c81;
+    }
+
+    /* Summary Cards */
+    .summary-cards {
+        display: grid;
+        /* 默认 6 张卡片同处一行；minmax(0,1fr) 允许列在窄屏下收缩而不溢出 */
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: clamp(10px, 1vw, 18px);
+        margin-bottom: 42px;
+    }
+
+    /* 仅在较窄屏幕才换行，保证桌面/笔记本下一行铺满 6 张 */
+    @media (max-width: 992px) {
+        .summary-cards {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .summary-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 420px) {
+        .summary-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .summary-card {
+        /* 每张卡片的柔和配色，由下方 nth-child 分别覆盖；默认走品牌蓝 */
+        --accent: #0f4c81;
+        --accent-2: #1a5fa8;
+        --tint-1: #f4f9ff;
+        --tint-2: #e3f0fc;
+        background: linear-gradient(160deg, var(--tint-1) 0%, var(--tint-2) 100%);
+        border-radius: 16px;
+        padding: clamp(14px, 1.05vw, 22px) clamp(8px, 0.8vw, 16px);
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(15, 76, 129, 0.06);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        min-height: clamp(120px, 11vw, 160px); /* 6 卡同排时自适应高度 */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 26px rgba(15, 76, 129, 0.12);
+        border-color: rgba(15, 76, 129, 0.18);
+    }
+
+    .summary-card .icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(42px, 3.2vw, 48px);
+        height: clamp(42px, 3.2vw, 48px);
+        margin-bottom: clamp(8px, 0.9vw, 12px);
+        border-radius: 14px;
+        background: #f4f9ff;
+        background: color-mix(in srgb, var(--accent) 10%, #ffffff);
+        color: var(--accent);
+        color: color-mix(in srgb, var(--accent) 72%, #ffffff);
+        font-size: clamp(1.2rem, 1.3vw, 1.55rem);
+        line-height: 1;
+        transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .summary-card:hover .icon {
+        transform: translateY(-1px) scale(1.06);
+        background: color-mix(in srgb, var(--accent) 16%, #ffffff);
+    }
+
+    .summary-card .count {
+        font-size: clamp(1.25rem, 1.55vw, 2.0rem); /* 6 卡同排自适应，避免长数字溢出 */
+        font-weight: 700;
+        color: var(--accent);
+        color: color-mix(in srgb, var(--accent) 80%, #ffffff);
+        margin-bottom: clamp(4px, 0.6vw, 8px);
+        white-space: nowrap;
+        letter-spacing: -0.4px;
+        line-height: 1.1;
+    }
+    
+    .summary-card .label {
+        font-size: clamp(0.72rem, 0.85vw, 1rem); /* 6 卡同排自适应 */
+        color: #7f8f9e;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    /* 六张统计卡片的柔和配色（背景淡色 + 同色系图标/数值） */
+    .summary-card:nth-child(1) { --accent:#2E7D32; --accent-2:#43A047; --tint-1:#f3faf3; --tint-2:#e2f3e2; }
+    .summary-card:nth-child(2) { --accent:#0f4c81; --accent-2:#2d7bbf; --tint-1:#f2f8ff; --tint-2:#e0eefb; }
+    .summary-card:nth-child(3) { --accent:#0f9d8c; --accent-2:#14b8a6; --tint-1:#eefaf8; --tint-2:#ddf3ef; }
+    .summary-card:nth-child(4) { --accent:#5b5fce; --accent-2:#6366f1; --tint-1:#f1f1fd; --tint-2:#e5e5fb; }
+    .summary-card:nth-child(5) { --accent:#b26a00; --accent-2:#f59e0b; --tint-1:#fdf6ea; --tint-2:#fbeacd; }
+    .summary-card:nth-child(6) { --accent:#c2185b; --accent-2:#ec4899; --tint-1:#fdeef4; --tint-2:#fbdcea; }
+
+    /* Charts Container */
+    .charts-container {
+        display: grid;
+        /* 自适应列数：每张图至少约 480px 宽，容器不够宽时自动换为单列，
+           避免窄屏（外层容器受 70vw 限制）下图表被“压窄拉高”导致变形 */
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    /* 超宽屏恢复为固定两列，避免出现三列改变原有版式 */
+    @media (min-width: 1500px) {
+        .charts-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .chart-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 26px 28px;
+        box-shadow: 0 4px 16px rgba(15, 76, 129, 0.06);
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        /* 允许网格项收缩，防止 canvas 撑破卡片造成溢出/变形 */
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .chart-card:hover {
+        box-shadow: 0 12px 28px rgba(15, 76, 129, 0.10);
+        border-color: rgba(15, 76, 129, 0.16);
+    }
+
+    .chart-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* Bioactivity annotations image card */
+    .annotation-figure-wrapper {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #f8fbff;
+        border: 1px solid #e9eef5;
+        border-radius: 12px;
+        padding: 8px;
+        overflow: auto;
+    }
+
+    .annotation-figure-wrapper picture {
+        display: block;
+        width: 100%;
+    }
+
+    .annotation-figure {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 4px 14px rgba(15, 76, 129, 0.10);
+    }
+
+    .chart-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(15, 76, 129, 0.10);
+    }
+
+    .chart-header > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        margin-right: 12px;
+        border-radius: 12px;
+        background: rgba(15, 76, 129, 0.06);
+        color: #1a5fa8;
+        font-size: 1.15rem;
+    }
+
+    .chart-header h3 {
+        margin: 0;
+        min-width: 0;
+        font-size: 1.28rem;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: -0.2px;
+        color: #123f63;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 400px;
+        width: 100%;
+        cursor: pointer;  /* 添加指针光标，提示可交互 */
+    }
+
+    .chart-wrapper.tall {
+        height: 500px;
+    }
+
+    .chart-wrapper.extra-tall {
+        height: 650px;
+    }
+
+    .chart-wrapper.short {
+        height: 350px;
+    }
+
+    .chart-wrapper.kingdom-chart {
+        height: 460px;
+        overflow: hidden;
+    }
+
+    @media (min-width: 2000px) {
+        .chart-wrapper.kingdom-chart {
+            height: 500px;
+        }
+    }
+
+
+    /* 优化横向柱状图的交互体验 */
+    .chart-wrapper canvas {
+        cursor: pointer;
+    }
+    
+    .chart-wrapper:hover canvas {
+        filter: brightness(1.02);
+        transition: filter 0.2s ease;
+    }
+
+    /* Chart footnote / tip */
+    .chart-note {
+        margin-top: 16px;
+        padding: 10px 14px;
+        background: #f6fafd;
+        border-left: 3px solid #2d7bbf;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #55697c;
+    }
+
+    .chart-note strong {
+        color: #0f4c81;
+        font-weight: 600;
+    }
+
+    /* Loading State - Chart Loading Overlay */
+    .chart-loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        border-radius: 4px;
+    }
+
+    .chart-loading-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .chart-loading-dialog {
+        background: transparent;
+        border: none;
+        border-radius: 16px;
+        padding: 35px 45px;
+        text-align: center;
+        box-shadow: none;
+        max-width: 420px;
+        width: 90%;
+    }
+
+    .chart-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 20px;
+    }
+
+    .chart-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #7db3e8 0%, #4a90e2 100%);
+        border-radius: 6px;
+        animation: chartBarPulse 1.2s ease-in-out infinite;
+    }
+
+    .chart-loader-bars span:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .chart-loader-bars span:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .chart-loader-bars span:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+
+    .chart-loader-bars span:nth-child(4) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes chartBarPulse {
+        0%, 100% {
+            height: 24px;
+        }
+        50% {
+            height: 65px;
+        }
+    }
+
+    /* No Data Message */
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+        font-size: 1.1rem;
+    }
+
+    .no-data i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+        color: #ccc;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1400px) {
+        .statistics-container {
+            width: 100%;
+            left: 0;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .charts-container {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .summary-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .statistics-title {
+            font-size: 1.6rem;
+        }
+        
+        .statistics-subtitle {
+            font-size: 0.92rem;
+        }
+        
+        .statistics-subtitle-label,
+        .statistics-subtitle-value {
+            font-size: 0.92rem;
+        }
+
+        .chart-card {
+            padding: 20px;
+        }
+
+        .chart-header > i {
+            width: 34px;
+            height: 34px;
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+
+        .chart-header h3 {
+            font-size: 1.05rem;
+        }
+
+        .chart-wrapper {
+            height: 300px;
+        }
+
+        .chart-wrapper.extra-tall {
+            height: 450px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .summary-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block main %} 
+<div class="statistics-container">
+    <!-- Page Header -->
+    <div class="statistics-header">
+        <h1 class="statistics-title">
+            <i class="fas fa-chart-bar"></i>
+            Database Statistics
+            <a href="{% url 'NPBioAct:tutorial' %}#statistics" class="help-icon" title="Learn about database statistics">
+                <i class="fas fa-question-circle"></i>
+            </a>
+        </h1>
+        <div class="statistics-subtitle">
+            <span class="statistics-subtitle-label">Comprehensive overview of natural products, organisms, targets, and bioactivities</span>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card" onclick="navigateToPage('natural_products')">
+            <div class="icon">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <div class="count" id="np-count">224.3K</div>
+            <div class="label">Natural Products</div>
+        </div>
+
+        <div class="summary-card" onclick="navigateToPage('target')">
+            <div class="icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="count" id="target-count">12.0K</div>
+            <div class="label">Targets</div>
+        </div>
+
+        <div class="summary-card" onclick="navigateToPage('organism')">
+            <div class="icon">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <div class="count" id="organism-count">57.9K</div>
+            <div class="label">Organisms</div>
+        </div>
+
+        <div class="summary-card" style="cursor: default;" onclick="return false;">
+            <div class="icon">
+                <i class="fas fa-database"></i>
+            </div>
+            <div class="count" id="activities-records-count">2750.4K</div>
+            <div class="label">Activities Records</div>
+        </div>
+
+        <div class="summary-card" onclick="navigateToPage('bioactivity')">
+            <div class="icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <div class="count" id="bioactivity-count">543.4K</div>
+            <div class="label">Bioactivities</div>
+        </div>
+
+        <div class="summary-card" onclick="navigateToPage('molecular_expression')">
+            <div class="icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="count" id="expression-count">20.4K</div>
+            <div class="label">Expression Profliles</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-container">
+        <!-- Natural Products by Kingdom -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-tree"></i>
+                <h3>Natural Products by Kingdom</h3>
+            </div>
+            <div class="chart-wrapper kingdom-chart">
+                <div class="chart-loading-overlay show" id="kingdomChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <div id="kingdomChart" style="width: 100%; height: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Molecular Weight Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-weight"></i>
+                <h3>Molecular Weight Distribution</h3>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-loading-overlay show" id="molecularWeightChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="molecularWeightChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Target Type Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-bullseye"></i>
+                <h3>Target Type Distribution</h3>
+            </div>
+            <div class="chart-wrapper short">
+                <div class="chart-loading-overlay show" id="targetTypeChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <div id="targetTypeChart" style="width: 100%; height: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Organism Level Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-dna"></i>
+                <h3>Organism Level Distribution</h3>
+            </div>
+            <div class="chart-wrapper short">
+                <div class="chart-loading-overlay show" id="organismLevelChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="organismLevelChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chemical Classification -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-vials"></i>
+                <h3>Chemical Classification</h3>
+            </div>
+            <div class="chart-wrapper tall">
+                <div class="chart-loading-overlay show" id="chemicalClassificationChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="chemicalClassificationChart"></canvas>
+            </div>
+        </div>
+
+        <!-- NP Classification -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-flask"></i>
+                <h3>NP Classification</h3>
+            </div>
+            <div class="chart-wrapper tall">
+                <div class="chart-loading-overlay show" id="npClassificationChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="npClassificationChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Taxonomy Distribution -->
+        <div class="chart-card full-width">
+            <div class="chart-header">
+                <i class="fas fa-sitemap"></i>
+                <h3>Taxonomy Distribution</h3>
+            </div>
+            <div class="chart-wrapper extra-tall" style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="position: relative; flex: 1; min-height: 600px;">
+                    <div class="chart-loading-overlay show" id="taxonomyChartLoading">
+                        <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                            <div class="chart-loader-bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="taxonomyChart" style="width: 100%; height: 100%; min-height: 600px;"></div>
+                </div>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <button type="button" id="taxonomyBrowseButton" class="btn btn-secondary" disabled style="background: #e5e7eb; border-color: #d1d5db; color: #4b5563;">
+                        Browse All organisms
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Differential Gene Count Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-dna"></i>
+                <h3>Differential Gene Count Distribution</h3>
+            </div>
+            <div class="chart-wrapper short">
+                <div class="chart-loading-overlay show" id="differgeneCountChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="differgeneCountChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Cell Lines by Expression Profiles -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-vial"></i>
+                <h3>Top Cell Lines by Expression Profiles</h3>
+            </div>
+            <div class="chart-wrapper short">
+                <div class="chart-loading-overlay show" id="cellLineChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="cellLineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top 10 Bioactivities -->
+        <div class="chart-card full-width">
+            <div class="chart-header">
+                <i class="fas fa-flask"></i>
+                <h3>Top 10 Bioactivities</h3>
+            </div>
+            <div class="chart-wrapper tall">
+                <div class="chart-loading-overlay show" id="bioactivityChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="bioactivityChart"></canvas>
+            </div>
+            <div class="chart-note">
+                <strong>Tip:</strong> Bioactive Natural Products are compounds whose activity value
+                interval is entirely <strong>≤ 10 μM</strong>, or entirely <strong>&gt; 50 %</strong>,
+                or that carry bioactivity annotations extracted directly from the original database.
+                A natural product is counted once it meets any of these criteria on at least one
+                target under that bioactivity type.
+            </div>
+        </div>
+
+        <!-- Bioactivity Annotations -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-tags"></i>
+                <h3>Bioactivity annotations</h3>
+            </div>
+            <div class="annotation-figure-wrapper">
+                <picture>
+                    <source srcset="{% static 'statistics/bioactivity_annotations.webp' %}?v=cbbef32a" type="image/webp">
+                    <img loading="lazy" decoding="async"
+                         class="annotation-figure"
+                         src="{% static 'statistics/bioactivity_annotations.png' %}?v=cbbef32a"
+                         alt="Bioactivity annotations">
+                </picture>
+            </div>
+        </div>
+
+        <!-- Target Count per Natural Product Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-bullseye"></i>
+                <h3>Target Count per Natural Product</h3>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-loading-overlay show" id="compoundsPerTargetChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="compoundsPerTargetChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Bioactivity Count per Natural Product Distribution -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <i class="fas fa-vial"></i>
+                <h3>Bioactivity Count per Natural Product</h3>
+            </div>
+            <div class="chart-wrapper">
+                <div class="chart-loading-overlay show" id="bioactivitiesPerTargetChartLoading">
+                    <div class="chart-loading-dialog" role="alert" aria-live="assertive">
+                        <div class="chart-loader-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+</div>
+				</div>
+                <canvas id="bioactivitiesPerTargetChart"></canvas>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Chart.js Library（使用本地静态文件，避免外链 CDN 在服务器网络下卡顿） -->
+<script src="{% static 'libs/chart.min.js' %}"></script>
+<!-- ECharts Library for Sunburst Chart（使用本地静态文件，避免外链 CDN 在服务器网络下卡顿） -->
+<script src="{% static 'base/js/echarts.js' %}"></script>
+
+<script>
+    // Color palette
+    const colors = {
+        primary: '#0f4c81',
+        secondary: '#1a5fa8',
+        tertiary: '#2d7bbf',
+        success: '#28a745',
+        info: '#17a2b8',
+        warning: '#ffc107',
+        danger: '#dc3545',
+        light: '#f8f9fa',
+        dark: '#343a40'
+    };
+
+    const chartColors = [
+        '#0f4c81', '#1a5fa8', '#2d7bbf', '#3b8fd0', '#4a9fe0',
+        '#28a745', '#5cb85c', '#8bc34a', '#cddc39', '#ffc107',
+        '#ff9800', '#ff5722', '#f44336', '#e91e63', '#9c27b0',
+        '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4'
+    ];
+
+    // Chart configuration defaults
+    Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+    Chart.defaults.font.size = 13;
+
+    const axisTitleFont = {
+        size: 16,
+        weight: 'bold'
+    };
+    const axisTickFont = {
+        size: 14
+    };
+
+    // Draw numeric labels on top of all bar charts
+    const barValueLabelPlugin = {
+        id: 'barValueLabelPlugin',
+        afterDatasetsDraw(chart, args, pluginOptions) {
+            if (chart.config.type !== 'bar') return;
+
+            const { ctx } = chart;
+            const orientation = chart.options.indexAxis === 'y' ? 'horizontal' : 'vertical';
+            const color = (pluginOptions && pluginOptions.color) || 'rgba(51, 51, 51, 0.82)';
+            const fontSize = (pluginOptions && pluginOptions.fontSize) || 12;
+            const fontWeight = (pluginOptions && pluginOptions.fontWeight) || 'bold';
+            const offset = (pluginOptions && pluginOptions.offset) || 6;
+            const extraOffset = (pluginOptions && pluginOptions.extraOffset) || 4;
+            const padding = (pluginOptions && pluginOptions.padding) || 10;
+
+            const area = chart.chartArea;
+            if (!area) return;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(area.left - padding, area.top - padding, area.right - area.left + padding * 2, area.bottom - area.top + padding * 2);
+            ctx.clip();
+            ctx.fillStyle = color;
+            ctx.font = `${fontWeight} ${fontSize}px 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif`;
+            ctx.textAlign = orientation === 'horizontal' ? 'left' : 'center';
+            ctx.textBaseline = orientation === 'horizontal' ? 'middle' : 'bottom';
+
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                const meta = chart.getDatasetMeta(datasetIndex);
+                if (!meta || meta.hidden) return;
+
+                meta.data.forEach((element, index) => {
+                    const value = dataset.data[index];
+                    if (value === null || value === undefined || value === '') return;
+
+                    const formattedValue = Number(value).toLocaleString();
+                    const position = element.tooltipPosition();
+
+                    if (orientation === 'horizontal') {
+                        ctx.fillText(formattedValue, Math.min(position.x + offset, area.right - extraOffset), position.y);
+                    } else {
+                        ctx.fillText(formattedValue, position.x, Math.max(position.y - offset, area.top + extraOffset));
+                    }
+                });
+            });
+
+            ctx.restore();
+        }
+    };
+    Chart.register(barValueLabelPlugin);
+
+    let charts = {};
+    // Store original data for click handlers
+    let chartData = {};
+    // Taxonomy selection state for Browse button
+    let selectedTaxonomyName = '';
+    // ECharts instances
+    let kingdomChart = null;
+    let targetTypeChart = null;
+    let chemicalClassificationChart = null;
+    let npClassificationChart = null;
+
+    // Helper function to parse molecular weight range
+    function parseMWRange(rangeStr) {
+        if (rangeStr.startsWith('<')) {
+            return { min: null, max: parseFloat(rangeStr.substring(1)) };
+        } else if (rangeStr.startsWith('>')) {
+            return { min: parseFloat(rangeStr.substring(1)), max: null };
+        } else if (rangeStr.includes('-')) {
+            const parts = rangeStr.split('-');
+            return { min: parseFloat(parts[0]), max: parseFloat(parts[1]) };
+        }
+        return { min: null, max: null };
+    }
+
+    // Helper function to parse gene count range
+    function parseGeneCountRange(rangeStr) {
+        if (rangeStr.startsWith('>')) {
+            return { min: parseFloat(rangeStr.substring(1)), max: null };
+        } else if (rangeStr.includes('-')) {
+            const parts = rangeStr.split('-');
+            return { min: parseFloat(parts[0]), max: parseFloat(parts[1]) };
+        }
+        return { min: null, max: null };
+    }
+
+    // Helper function to parse compound/bioactivity count range
+    function parseCountRange(rangeStr) {
+        if (rangeStr.startsWith('>')) {
+            return { min: parseFloat(rangeStr.substring(1)), max: null };
+        } else if (rangeStr.includes('-')) {
+            const parts = rangeStr.split('-');
+            return { min: parseFloat(parts[0]), max: parseFloat(parts[1]) };
+        } else {
+            // Single number
+            const num = parseFloat(rangeStr);
+            return { min: num, max: num };
+        }
+    }
+
+    // Load summary statistics (now using static values)
+    async function loadSummaryStats() {
+        // Statistics are now static, no need to load from API
+        // document.getElementById('np-count').textContent = '161,966';
+        // document.getElementById('organism-count').textContent = '42,216';
+        // document.getElementById('target-count').textContent = '12,886';
+        // document.getElementById('bioactivity-count').textContent = '5,384';
+        // document.getElementById('expression-count').textContent = '20,395';
+        // Values are already set in HTML
+    }
+
+    function setupTaxonomyBrowseButton() {
+        const browseButton = document.getElementById('taxonomyBrowseButton');
+
+        if (!browseButton) {
+            return;
+        }
+
+        const updateButtonState = () => {
+            const hasSelection = !!selectedTaxonomyName;
+            browseButton.disabled = false;
+            browseButton.textContent = hasSelection ? `Browse ${selectedTaxonomyName}` : 'Browse All organisms';
+        };
+
+        browseButton.onclick = function() {
+            const url = selectedTaxonomyName
+                ? '{% url "NPBioAct:organism_detail" "__PLACEHOLDER__" %}'.replace('__PLACEHOLDER__', encodeURIComponent(selectedTaxonomyName))
+                : '{% url "NPBioAct:organism" %}';
+            window.location.href = url;
+        };
+
+        updateButtonState();
+        window.updateTaxonomyBrowseButton = updateButtonState;
+    }
+
+    // Static data for Natural Products by Kingdom chart (all kingdoms from the image)
+    const staticKingdomStats = [
+        { Kingdom: 'Viridiplantae', count: 113582 },
+        { Kingdom: 'Fungi', count: 48788 },
+        { Kingdom: 'Metazoa', count: 47885 },
+        { Kingdom: 'Bacillati', count: 25932 },
+        { Kingdom: 'Pseudomonadati', count: 8713 },
+        { Kingdom: 'Plantae', count: 6919 },
+        { Kingdom: 'Chromista', count: 6894 },
+        { Kingdom: 'Methanobacteriati', count: 385 },
+        { Kingdom: 'Protozoa', count: 190 },
+        { Kingdom: 'Thermotogati', count: 115 },
+        { Kingdom: 'Bacteria', count: 122 },
+        { Kingdom: 'Thermoproteati', count: 108 },
+        { Kingdom: 'Animalia', count: 4 }
+    ];
+
+    // Shared harmonious palette inspired by the Kingdom chart
+    const kingdomHarmoniousPalette = [
+        '#66BB6A',
+        '#4CAF50',
+        '#2E7D32',
+        '#26A69A',
+        '#42A5F5',
+        '#1976D2',
+        '#9C27B0',
+        '#8BC34A',
+        '#FF9800',
+        '#C5E1A5',
+        '#90CAF9',
+        '#CE93D8'
+    ];
+
+    // Static data for Molecular Weight Distribution chart (using real API data)
+    const staticMWStats = [
+        { range: '<200', count: 14510 },
+        { range: '200-300', count: 41265 },
+        { range: '300-400', count: 55920 },
+        { range: '400-500', count: 43376 },
+        { range: '500-600', count: 24351 },
+        { range: '600-700', count: 14319 },
+        { range: '700-800', count: 9051 },
+        { range: '800-900', count: 5923 },
+        { range: '900-1000', count: 3935 },
+        { range: '>1000', count: 10528 }
+    ];
+
+    // Static data for Target Type Distribution chart (using real API data)
+    const staticTargetTypeStats = [
+        { Type: 'PROTEIN', count: 7503 },
+        { Type: 'ORGANISM', count: 2193 },
+        { Type: 'CELL-LINE', count: 1993 },
+        { Type: 'OTHER', count: 330 }
+    ];
+
+    // Static data for Organism Level Distribution chart (using real API data)
+    const staticOrganismLevelStats = [
+        { Level: 'Species', count: 46929 },
+        { Level: 'Genus', count: 8013 },
+        { Level: 'Family', count: 2026 },
+        { Level: 'Order', count: 671 },
+        { Level: 'Class', count: 188 },
+        { Level: 'Phylum', count: 68 },
+        { Level: 'Kingdom', count: 13 }
+    ];
+
+    // Static data for Chemical Classification chart
+    const staticChemicalClassificationStats = [
+        { chemical_super_class: 'Lipids and lipid-like molecules', count: 79686 },
+        { chemical_super_class: 'Organoheterocyclic compounds', count: 42381 },
+        { chemical_super_class: 'Phenylpropanoids and polyketides', count: 29283 },
+        { chemical_super_class: 'Benzenoids', count: 20329 },
+        { chemical_super_class: 'Organic acids and derivatives', count: 19957 },
+        { chemical_super_class: 'Organic oxygen compounds', count: 14964 },
+        { chemical_super_class: 'Others', count: 15480 }
+    ];
+
+    // Static data for NP Classification chart
+    const staticNPClassificationStats = [
+        { np_classifier_pathway: 'Terpenoids', count: 79917 },
+        { np_classifier_pathway: 'Shikimates and Phenylpropanoids', count: 38132 },
+        { np_classifier_pathway: 'Alkaloids', count: 37588 },
+        { np_classifier_pathway: 'Polyketides', count: 27608 },
+        { np_classifier_pathway: 'Fatty acids', count: 13934 },
+        { np_classifier_pathway: 'Amino acids and Peptides', count: 13226 },
+        { np_classifier_pathway: 'Carbohydrates', count: 2841 }
+    ];
+
+    // Static data for Differential Gene Count Distribution chart (using real API data)
+    const staticDiffergeneCountStats = [
+        { range: '1-50', count: 4720 },
+        { range: '51-100', count: 2056 },
+        { range: '101-200', count: 2379 },
+        { range: '201-300', count: 2765 },
+        { range: '301-400', count: 2560 },
+        { range: '401-500', count: 1672 },
+        { range: '501-1000', count: 2581 },
+        { range: '>1000', count: 1662 },
+    ];
+
+    // Static data for Top Cell Lines by Expression Profiles chart (using real API data)
+    const staticCellLineStats = [
+        { Cell_Line: 'HEK293T', count: 4783 },
+        { Cell_Line: 'MDAMB231', count: 4537 },
+        { Cell_Line: 'PC3', count: 1520 },
+        { Cell_Line: 'MCF7', count: 1294 },
+        { Cell_Line: 'HA1E', count: 1008 },
+        { Cell_Line: 'VCAP', count: 764 },
+        { Cell_Line: 'A375', count: 688 },
+        { Cell_Line: 'HCC515', count: 594 },
+        { Cell_Line: 'A549', count: 569 },
+        { Cell_Line: 'HT29', count: 456 },
+        { Cell_Line: 'HELA', count: 390 },
+        { Cell_Line: 'ASC', count: 310 },
+        { Cell_Line: 'YAPC', count: 292 },
+        { Cell_Line: 'NPC', count: 270 },
+        { Cell_Line: 'MCF10A', count: 267 },
+    ];
+
+    // Top 10 Bioactivities data — computed on the server from the Benchbark table
+    // (total = NPs in nps_bioactivity_num; active = NPs with at least one row under that
+    //  bioactivity whose value interval is entirely ≤ 10 μM or entirely > 50 %, or whose
+    //  ActivityIds starts with 'Bio').
+    // Falls back to a static snapshot only when the page is rendered without computed data.
+    const staticBioactivityStats = {{ bioactivity_stats_json|default:"null"|safe }} || [
+        { Bioactivity: 'Cytotoxicity', total_count: 31091, active_count: 13308 },
+        { Bioactivity: 'Antitumor', total_count: 5265, active_count: 3317 },
+        { Bioactivity: 'Antibacterial', total_count: 11063, active_count: 5259 },
+        { Bioactivity: 'Antiproliferative', total_count: 3944, active_count: 1831 },
+        { Bioactivity: 'Agonist', total_count: 2523, active_count: 744 },
+        { Bioactivity: 'Antiviral', total_count: 6665, active_count: 1788 },
+        { Bioactivity: 'Antiinflammatory', total_count: 5428, active_count: 2201 },
+        { Bioactivity: 'Antifungal', total_count: 6898, active_count: 2474 },
+        { Bioactivity: 'Antioxidant', total_count: 2908, active_count: 1141 },
+        { Bioactivity: 'Antimalarial', total_count: 1679, active_count: 1031 },
+    ];
+
+    // Static data for Target Count per Natural Product Distribution chart (using real API data)
+    const staticCompoundsPerTargetStats = [
+        { range: '1', count: 20009 },
+        { range: '2-3', count: 18351 },
+        { range: '4-6', count: 16152 },
+        { range: '7-10', count: 8526 },
+        { range: '11-20', count: 6718 },
+        { range: '21-50', count: 2692 },
+        { range: '51-100', count: 2389 },
+        { range: '>100', count: 1167 },
+    ];
+
+    // Static data for Bioactivity Count per Natural Product Distribution chart (using real API data)
+    const staticBioactivitiesPerTargetStats = [
+        { range: '1', count: 14697 },
+        { range: '2-5', count: 29201 },
+        { range: '6-10', count: 16666 },
+        { range: '11-20', count: 11538 },
+        { range: '21-50', count: 7759 },
+        { range: '51-100', count: 3002 },
+        { range: '101-200', count: 1634 },
+        { range: '>200', count: 1785 },
+    ];
+
+    // Static data for Taxonomy Distribution chart (using real API data)
+    const staticTaxonomyTree = [
+  {
+    "name": "Animalia",
+    "count": 4,
+    "itemStyle": {
+      "color": "#66BB6A"
+    },
+    "children": [
+      {
+        "name": "Brachiopoda",
+        "count": 4,
+        "itemStyle": {
+          "color": "#26A69A"
+        },
+        "children": [
+          {
+            "name": "Rhynchonellata",
+            "value": 1,
+            "count": 4,
+            "itemStyle": {
+              "color": "#9CCC65"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bacillati",
+    "count": 28043,
+    "itemStyle": {
+      "color": "#004D40"
+    },
+    "children": [
+      {
+        "name": "Actinomycetota",
+        "count": 15349,
+        "itemStyle": {
+          "color": "#66BB6A"
+        },
+                "children": [
+                    {
+                        "name": "Actinomycetes",
+                        "value": 1,
+                        "count": 16030,
+                        "itemStyle": {
+                            "color": "#558B2F"
+                        }
+                    },
+                    {
+                        "name": "Rubrobacteria",
+                        "value": 1,
+                        "count": 3,
+                        "itemStyle": {
+                            "color": "#43A047"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Bacillota",
+                "count": 2168,
+                "itemStyle": {
+                    "color": "#F9A825"
+                },
+                "children": [
+                    {
+                        "name": "Bacilli",
+                        "value": 1,
+                        "count": 1951,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Clostridia",
+                        "value": 1,
+                        "count": 217,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Chloroflexota",
+                "count": 23,
+                "itemStyle": {
+                    "color": "#FB8C00"
+                },
+                "children": [
+                    {
+                        "name": "Chloroflexia",
+                        "value": 1,
+                        "count": 23,
+                        "itemStyle": {
+                            "color": "#C8E6C9"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Cyanobacteriota",
+                "count": 2956,
+                "itemStyle": {
+                    "color": "#CDDC39"
+                },
+                "children": [
+                    {
+                        "name": "Cyanophyceae",
+                        "value": 1,
+                        "count": 2956,
+                        "itemStyle": {
+                            "color": "#2E7D32"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Mycoplasmatota",
+                "count": 187,
+                "itemStyle": {
+                    "color": "#00897B"
+                },
+                "children": [
+                    {
+                        "name": "Mollicutes",
+                        "value": 1,
+                        "count": 187,
+                        "itemStyle": {
+                            "color": "#81C784"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Chromista",
+        "count": 7338,
+        "itemStyle": {
+            "color": "#8D6E63"
+        },
+        "children": [
+            {
+                "name": "Bacillariophyta",
+                "count": 201,
+                "itemStyle": {
+                    "color": "#D4E157"
+                },
+                "children": [
+                    {
+                        "name": "Bacillariophyceae",
+                        "value": 1,
+                        "count": 79,
+                        "itemStyle": {
+                            "color": "#558B2F"
+                        }
+                    },
+                    {
+                        "name": "Coscinodiscophyceae",
+                        "value": 1,
+                        "count": 87,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    },
+                    {
+                        "name": "Fragilariophyceae",
+                        "value": 1,
+                        "count": 19,
+                        "itemStyle": {
+                            "color": "#8BC34A"
+                        }
+                    },
+                    {
+                        "name": "Mediophyceae",
+                        "value": 1,
+                        "count": 16,
+                        "itemStyle": {
+                            "color": "#AED581"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Bigyra",
+                "count": 3,
+                "itemStyle": {
+                    "color": "#6D4C41"
+                },
+                "children": [
+                    {
+                        "name": "Labyrinthulea",
+                        "value": 1,
+                        "count": 3,
+                        "itemStyle": {
+                            "color": "#FFB74D"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Ciliophora",
+                "count": 447,
+                "itemStyle": {
+                    "color": "#689F38"
+                },
+                "children": [
+                    {
+                        "name": "Heterotrichea",
+                        "value": 1,
+                        "count": 69,
+                        "itemStyle": {
+                            "color": "#004D40"
+                        }
+                    },
+                    {
+                        "name": "Oligohymenophorea",
+                        "value": 1,
+                        "count": 156,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Spirotrichea",
+                        "value": 1,
+                        "count": 222,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Foraminifera",
+                "count": 11,
+                "itemStyle": {
+                    "color": "#43A047"
+                },
+                "children": [
+                    {
+                        "name": "Globothalamea",
+                        "value": 1,
+                        "count": 1,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    },
+                    {
+                        "name": "Monothalamea",
+                        "value": 1,
+                        "count": 10,
+                        "itemStyle": {
+                            "color": "#00695C"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Haptophyta",
+                "count": 23,
+                "itemStyle": {
+                    "color": "#43A047"
+                },
+                "children": [
+                    {
+                        "name": "Pavlovophyceae",
+                        "value": 1,
+                        "count": 13,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    },
+                    {
+                        "name": "Prymnesiophyceae",
+                        "value": 1,
+                        "count": 10,
+                        "itemStyle": {
+                            "color": "#66BB6A"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Myzozoa",
+                "count": 1398,
+                "itemStyle": {
+                    "color": "#827717"
+                },
+                "children": [
+                    {
+                        "name": "Dinophyceae",
+                        "value": 1,
+                        "count": 1398,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Ochrophyta",
+                "count": 4339,
+                "itemStyle": {
+                    "color": "#FF9800"
+                },
+                "children": [
+                    {
+                        "name": "Dictyochophyceae",
+                        "value": 1,
+                        "count": 1,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Eustigmatophyceae",
+                        "value": 1,
+                        "count": 21,
+                        "itemStyle": {
+                            "color": "#FBC02D"
+                        }
+                    },
+                    {
+                        "name": "Pelagophyceae",
+                        "value": 1,
+                        "count": 23,
+                        "itemStyle": {
+                            "color": "#558B2F"
+                        }
+                    },
+                    {
+                        "name": "Phaeophyceae",
+                        "value": 1,
+                        "count": 4118,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Raphidophyceae",
+                        "value": 1,
+                        "count": 176,
+                        "itemStyle": {
+                            "color": "#558B2F"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Oomycota",
+                "count": 277,
+                "itemStyle": {
+                    "color": "#A5D6A7"
+                },
+                "children": [
+                    {
+                        "name": "Peronosporomycetes",
+                        "value": 1,
+                        "count": 185,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Saprolegniomycetes",
+                        "value": 1,
+                        "count": 92,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Fungi",
+        "count": 68526,
+        "itemStyle": {
+            "color": "#388E3C"
+        },
+        "children": [
+            {
+                "name": "Ascomycota",
+                "count": 39298,
+                "itemStyle": {
+                    "color": "#AED581"
+                },
+                "children": [
+                    {
+                        "name": "Alloascoideomycetes",
+                        "value": 1,
+                        "count": 63,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Arthoniomycetes",
+                        "value": 1,
+                        "count": 123,
+                        "itemStyle": {
+                            "color": "#CDDC39"
+                        }
+                    },
+                    {
+                        "name": "Candelariomycetes",
+                        "value": 1,
+                        "count": 29,
+                        "itemStyle": {
+                            "color": "#81C784"
+                        }
+                    },
+                    {
+                        "name": "Dipodascomycetes",
+                        "value": 1,
+                        "count": 109,
+                        "itemStyle": {
+                            "color": "#388E3C"
+                        }
+                    },
+                    {
+                        "name": "Dothideomycetes",
+                        "value": 1,
+                        "count": 6293,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Eurotiomycetes",
+                        "value": 1,
+                        "count": 10238,
+                        "itemStyle": {
+                            "color": "#81C784"
+                        }
+                    },
+                    {
+                        "name": "Lecanoromycetes",
+                        "value": 1,
+                        "count": 7751,
+                        "itemStyle": {
+                            "color": "#C8E6C9"
+                        }
+                    },
+                    {
+                        "name": "Leotiomycetes",
+                        "value": 1,
+                        "count": 1486,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    },
+                    {
+                        "name": "Lichinomycetes",
+                        "value": 1,
+                        "count": 15,
+                        "itemStyle": {
+                            "color": "#FDD835"
+                        }
+                    },
+                    {
+                        "name": "Orbiliomycetes",
+                        "value": 1,
+                        "count": 82,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    },
+                    {
+                        "name": "Pezizomycetes",
+                        "value": 1,
+                        "count": 415,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Pichiomycetes",
+                        "value": 1,
+                        "count": 223,
+                        "itemStyle": {
+                            "color": "#CDDC39"
+                        }
+                    },
+                    {
+                        "name": "Saccharomycetes",
+                        "value": 1,
+                        "count": 1101,
+                        "itemStyle": {
+                            "color": "#004D40"
+                        }
+                    },
+                    {
+                        "name": "Schizosaccharomycetes",
+                        "value": 1,
+                        "count": 6,
+                        "itemStyle": {
+                            "color": "#FF9800"
+                        }
+                    },
+                    {
+                        "name": "Sordariomycetes",
+                        "value": 1,
+                        "count": 11364,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Basidiomycota",
+                "count": 11028,
+                "itemStyle": {
+                    "color": "#7CB342"
+                },
+                "children": [
+                    {
+                        "name": "Agaricomycetes",
+                        "value": 1,
+                        "count": 10350,
+                        "itemStyle": {
+                            "color": "#D4E157"
+                        }
+                    },
+                    {
+                        "name": "Cystobasidiomycetes",
+                        "value": 1,
+                        "count": 14,
+                        "itemStyle": {
+                            "color": "#00695C"
+                        }
+                    },
+                    {
+                        "name": "Dacrymycetes",
+                        "value": 1,
+                        "count": 55,
+                        "itemStyle": {
+                            "color": "#C8E6C9"
+                        }
+                    },
+                    {
+                        "name": "Exobasidiomycetes",
+                        "value": 1,
+                        "count": 70,
+                        "itemStyle": {
+                            "color": "#6D4C41"
+                        }
+                    },
+                    {
+                        "name": "Malasseziomycetes",
+                        "value": 1,
+                        "count": 14,
+                        "itemStyle": {
+                            "color": "#1B5E20"
+                        }
+                    },
+                    {
+                        "name": "Microbotryomycetes",
+                        "value": 1,
+                        "count": 125,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    },
+                    {
+                        "name": "Pucciniomycetes",
+                        "value": 1,
+                        "count": 93,
+                        "itemStyle": {
+                            "color": "#004D40"
+                        }
+                    },
+                    {
+                        "name": "Tremellomycetes",
+                        "value": 1,
+                        "count": 175,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Tritirachiomycetes",
+                        "value": 1,
+                        "count": 3,
+                        "itemStyle": {
+                            "color": "#1B5E20"
+                        }
+                    },
+                    {
+                        "name": "Ustilaginomycetes",
+                        "value": 1,
+                        "count": 127,
+                        "itemStyle": {
+                            "color": "#795548"
+                        }
+                    },
+                    {
+                        "name": "Wallemiomycetes",
+                        "value": 1,
+                        "count": 2,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Mucoromycota",
+                "count": 861,
+                "itemStyle": {
+                    "color": "#CDDC39"
+                },
+                "children": [
+                    {
+                        "name": "Glomeromycetes",
+                        "value": 1,
+                        "count": 92,
+                        "itemStyle": {
+                            "color": "#26A69A"
+                        }
+                    },
+                    {
+                        "name": "Mortierellomycetes",
+                        "value": 1,
+                        "count": 160,
+                        "itemStyle": {
+                            "color": "#CDDC39"
+                        }
+                    },
+                    {
+                        "name": "Mucoromycetes",
+                        "value": 1,
+                        "count": 588,
+                        "itemStyle": {
+                            "color": "#CDDC39"
+                        }
+                    },
+                    {
+                        "name": "Umbelopsidomycetes",
+                        "value": 1,
+                        "count": 21,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Zoopagomycota",
+                "count": 9,
+                "itemStyle": {
+                    "color": "#9CCC65"
+                },
+                "children": [
+                    {
+                        "name": "Entomophthoromycetes",
+                        "value": 1,
+                        "count": 9,
+                        "itemStyle": {
+                            "color": "#00695C"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Metazoa",
+        "count": 73272,
+        "itemStyle": {
+            "color": "#2E7D32"
+        },
+        "children": [
+            {
+                "name": "Annelida",
+                "count": 595,
+                "itemStyle": {
+                    "color": "#C8E6C9"
+                },
+                "children": [
+                    {
+                        "name": "Clitellata",
+                        "value": 1,
+                        "count": 51,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Polychaeta",
+                        "value": 1,
+                        "count": 378,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Sipuncula",
+                        "value": 1,
+                        "count": 166,
+                        "itemStyle": {
+                            "color": "#00897B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Arthropoda",
+                "count": 9237,
+                "itemStyle": {
+                    "color": "#004D40"
+                },
+                "children": [
+                    {
+                        "name": "Arachnida",
+                        "value": 1,
+                        "count": 265,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Branchiopoda",
+                        "value": 1,
+                        "count": 163,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Chilopoda",
+                        "value": 1,
+                        "count": 21,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Collembola",
+                        "value": 1,
+                        "count": 2,
+                        "itemStyle": {
+                            "color": "#388E3C"
+                        }
+                    },
+                    {
+                        "name": "Diplopoda",
+                        "value": 1,
+                        "count": 212,
+                        "itemStyle": {
+                            "color": "#AED581"
+                        }
+                    },
+                    {
+                        "name": "Hexanauplia",
+                        "value": 1,
+                        "count": 52,
+                        "itemStyle": {
+                            "color": "#FF9800"
+                        }
+                    },
+                    {
+                        "name": "Insecta",
+                        "value": 1,
+                        "count": 7592,
+                        "itemStyle": {
+                            "color": "#D4E157"
+                        }
+                    },
+                    {
+                        "name": "Malacostraca",
+                        "value": 1,
+                        "count": 839,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Merostomata",
+                        "value": 1,
+                        "count": 8,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Ostracoda",
+                        "value": 1,
+                        "count": 2,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    },
+                    {
+                        "name": "Thecostraca",
+                        "value": 1,
+                        "count": 81,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Bryozoa",
+                "count": 835,
+                "itemStyle": {
+                    "color": "#689F38"
+                },
+                "children": [
+                    {
+                        "name": "Gymnolaemata",
+                        "value": 1,
+                        "count": 835,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Chordata",
+                "count": 15797,
+                "itemStyle": {
+                    "color": "#D4E157"
+                },
+                "children": [
+                    {
+                        "name": "Actinopteri",
+                        "value": 1,
+                        "count": 2135,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    },
+                    {
+                        "name": "Amphibia",
+                        "value": 1,
+                        "count": 2376,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Ascidiacea",
+                        "value": 1,
+                        "count": 3473,
+                        "itemStyle": {
+                            "color": "#795548"
+                        }
+                    },
+                    {
+                        "name": "Aves",
+                        "value": 1,
+                        "count": 527,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Chondrichthyes",
+                        "value": 1,
+                        "count": 254,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    },
+                    {
+                        "name": "Hyperoartia",
+                        "value": 1,
+                        "count": 36,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    },
+                    {
+                        "name": "Lepidosauria",
+                        "value": 1,
+                        "count": 555,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    },
+                    {
+                        "name": "Mammalia",
+                        "value": 1,
+                        "count": 6257,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Myxini",
+                        "value": 1,
+                        "count": 20,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Thaliacea",
+                        "value": 1,
+                        "count": 164,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Cnidaria",
+                "count": 11073,
+                "itemStyle": {
+                    "color": "#43A047"
+                },
+                "children": [
+                    {
+                        "name": "Anthozoa",
+                        "value": 1,
+                        "count": 10706,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    },
+                    {
+                        "name": "Hydrozoa",
+                        "value": 1,
+                        "count": 311,
+                        "itemStyle": {
+                            "color": "#795548"
+                        }
+                    },
+                    {
+                        "name": "Scyphozoa",
+                        "value": 1,
+                        "count": 56,
+                        "itemStyle": {
+                            "color": "#8BC34A"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Echinodermata",
+                "count": 5754,
+                "itemStyle": {
+                    "color": "#689F38"
+                },
+                "children": [
+                    {
+                        "name": "Asteroidea",
+                        "value": 1,
+                        "count": 2321,
+                        "itemStyle": {
+                            "color": "#A5D6A7"
+                        }
+                    },
+                    {
+                        "name": "Crinoidea",
+                        "value": 1,
+                        "count": 449,
+                        "itemStyle": {
+                            "color": "#C8E6C9"
+                        }
+                    },
+                    {
+                        "name": "Echinoidea",
+                        "value": 1,
+                        "count": 610,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Holothuroidea",
+                        "value": 1,
+                        "count": 1530,
+                        "itemStyle": {
+                            "color": "#FDD835"
+                        }
+                    },
+                    {
+                        "name": "Ophiuroidea",
+                        "value": 1,
+                        "count": 844,
+                        "itemStyle": {
+                            "color": "#D4E157"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Hemichordata",
+                "count": 84,
+                "itemStyle": {
+                    "color": "#388E3C"
+                },
+                "children": [
+                    {
+                        "name": "Enteropneusta",
+                        "value": 1,
+                        "count": 21,
+                        "itemStyle": {
+                            "color": "#D4E157"
+                        }
+                    },
+                    {
+                        "name": "Pterobranchia",
+                        "value": 1,
+                        "count": 63,
+                        "itemStyle": {
+                            "color": "#00695C"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Mollusca",
+                "count": 6850,
+                "itemStyle": {
+                    "color": "#66BB6A"
+                },
+                "children": [
+                    {
+                        "name": "Bivalvia",
+                        "value": 1,
+                        "count": 1177,
+                        "itemStyle": {
+                            "color": "#FDD835"
+                        }
+                    },
+                    {
+                        "name": "Cephalopoda",
+                        "value": 1,
+                        "count": 364,
+                        "itemStyle": {
+                            "color": "#26A69A"
+                        }
+                    },
+                    {
+                        "name": "Gastropoda",
+                        "value": 1,
+                        "count": 5255,
+                        "itemStyle": {
+                            "color": "#00897B"
+                        }
+                    },
+                    {
+                        "name": "Polyplacophora",
+                        "value": 1,
+                        "count": 54,
+                        "itemStyle": {
+                            "color": "#66BB6A"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Nematoda",
+                "count": 337,
+                "itemStyle": {
+                    "color": "#6D4C41"
+                },
+                "children": [
+                    {
+                        "name": "Chromadorea",
+                        "value": 1,
+                        "count": 337,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Nemertea",
+                "count": 18,
+                "itemStyle": {
+                    "color": "#AED581"
+                },
+                "children": [
+                    {
+                        "name": "Enopla",
+                        "value": 1,
+                        "count": 18,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Platyhelminthes",
+                "count": 55,
+                "itemStyle": {
+                    "color": "#388E3C"
+                },
+                "children": [
+                    {
+                        "name": "Trematoda",
+                        "value": 1,
+                        "count": 55,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Porifera",
+                "count": 17669,
+                "itemStyle": {
+                    "color": "#6D4C41"
+                },
+                "children": [
+                    {
+                        "name": "Calcarea",
+                        "value": 1,
+                        "count": 227,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    },
+                    {
+                        "name": "Demospongiae",
+                        "value": 1,
+                        "count": 16460,
+                        "itemStyle": {
+                            "color": "#558B2F"
+                        }
+                    },
+                    {
+                        "name": "Hexactinellida",
+                        "value": 1,
+                        "count": 43,
+                        "itemStyle": {
+                            "color": "#A5D6A7"
+                        }
+                    },
+                    {
+                        "name": "Homoscleromorpha",
+                        "value": 1,
+                        "count": 939,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Methanobacteriati",
+        "count": 394,
+        "itemStyle": {
+            "color": "#AED581"
+        },
+        "children": [
+            {
+                "name": "Methanobacteriota",
+                "count": 337,
+                "itemStyle": {
+                    "color": "#2E7D32"
+                },
+                "children": [
+                    {
+                        "name": "Halobacteria",
+                        "value": 1,
+                        "count": 107,
+                        "itemStyle": {
+                            "color": "#26A69A"
+                        }
+                    },
+                    {
+                        "name": "Methanobacteria",
+                        "value": 1,
+                        "count": 40,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    },
+                    {
+                        "name": "Methanococci",
+                        "value": 1,
+                        "count": 14,
+                        "itemStyle": {
+                            "color": "#81C784"
+                        }
+                    },
+                    {
+                        "name": "Methanomicrobia",
+                        "value": 1,
+                        "count": 147,
+                        "itemStyle": {
+                            "color": "#C8E6C9"
+                        }
+                    },
+                    {
+                        "name": "Thermococci",
+                        "value": 1,
+                        "count": 29,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Thermoplasmatota",
+                "count": 13,
+                "itemStyle": {
+                    "color": "#2E7D32"
+                },
+                "children": [
+                    {
+                        "name": "Thermoplasmata",
+                        "value": 1,
+                        "count": 13,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Plantae",
+        "count": 6982,
+        "itemStyle": {
+            "color": "#4CAF50"
+        },
+        "children": [
+            {
+                "name": "Rhodophyta",
+                "count": 6393,
+                "itemStyle": {
+                    "color": "#6D4C41"
+                },
+                "children": [
+                    {
+                        "name": "Bangiophyceae",
+                        "value": 1,
+                        "count": 148,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Compsopogonophyceae",
+                        "value": 1,
+                        "count": 4,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    },
+                    {
+                        "name": "Florideophyceae",
+                        "value": 1,
+                        "count": 6236,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Rhodellophyceae",
+                        "value": 1,
+                        "count": 5,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Protozoa",
+        "count": 196,
+        "itemStyle": {
+            "color": "#9CCC65"
+        },
+        "children": [
+            {
+                "name": "Euglenozoa",
+                "count": 183,
+                "itemStyle": {
+                    "color": "#F9A825"
+                },
+                "children": [
+                    {
+                        "name": "Euglenida",
+                        "value": 1,
+                        "count": 132,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    },
+                    {
+                        "name": "Kinetoplastea",
+                        "value": 1,
+                        "count": 51,
+                        "itemStyle": {
+                            "color": "#FDD835"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Pseudomonadati",
+        "count": 9280,
+        "itemStyle": {
+            "color": "#1B5E20"
+        },
+        "children": [
+            {
+                "name": "Aquificota",
+                "count": 4,
+                "itemStyle": {
+                    "color": "#6D4C41"
+                },
+                "children": [
+                    {
+                        "name": "Aquificia",
+                        "value": 1,
+                        "count": 4,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Bacteroidota",
+                "count": 359,
+                "itemStyle": {
+                    "color": "#00897B"
+                },
+                "children": [
+                    {
+                        "name": "Cytophagia",
+                        "value": 1,
+                        "count": 141,
+                        "itemStyle": {
+                            "color": "#66BB6A"
+                        }
+                    },
+                    {
+                        "name": "Flavobacteriia",
+                        "value": 1,
+                        "count": 205,
+                        "itemStyle": {
+                            "color": "#7CB342"
+                        }
+                    },
+                    {
+                        "name": "Saprospiria",
+                        "value": 1,
+                        "count": 9,
+                        "itemStyle": {
+                            "color": "#43A047"
+                        }
+                    },
+                    {
+                        "name": "Sphingobacteriia",
+                        "value": 1,
+                        "count": 4,
+                        "itemStyle": {
+                            "color": "#AED581"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Campylobacterota",
+                "count": 27,
+                "itemStyle": {
+                    "color": "#00695C"
+                },
+                "children": [
+                    {
+                        "name": "Epsilonproteobacteria",
+                        "value": 1,
+                        "count": 27,
+                        "itemStyle": {
+                            "color": "#8BC34A"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Chlorobiota",
+                "count": 53,
+                "itemStyle": {
+                    "color": "#4CAF50"
+                },
+                "children": [
+                    {
+                        "name": "Chlorobiia",
+                        "value": 1,
+                        "count": 53,
+                        "itemStyle": {
+                            "color": "#689F38"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Gemmatimonadota",
+                "count": 3,
+                "itemStyle": {
+                    "color": "#004D40"
+                },
+                "children": [
+                    {
+                        "name": "Gemmatimonadia",
+                        "value": 1,
+                        "count": 3,
+                        "itemStyle": {
+                            "color": "#388E3C"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Myxococcota",
+                "count": 511,
+                "itemStyle": {
+                    "color": "#9CCC65"
+                },
+                "children": [
+                    {
+                        "name": "Deltaproteobacteria",
+                        "value": 1,
+                        "count": 126,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Myxococcia",
+                        "value": 1,
+                        "count": 385,
+                        "itemStyle": {
+                            "color": "#827717"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Planctomycetota",
+                "count": 19,
+                "itemStyle": {
+                    "color": "#AFB42B"
+                },
+                "children": [
+                    {
+                        "name": "Candidatus Brocadiia",
+                        "value": 1,
+                        "count": 2,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Planctomycetia",
+                        "value": 1,
+                        "count": 17,
+                        "itemStyle": {
+                            "color": "#9CCC65"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Pseudomonadota",
+                "count": 6112,
+                "itemStyle": {
+                    "color": "#795548"
+                },
+                "children": [
+                    {
+                        "name": "Alphaproteobacteria",
+                        "value": 1,
+                        "count": 1304,
+                        "itemStyle": {
+                            "color": "#66BB6A"
+                        }
+                    },
+                    {
+                        "name": "Betaproteobacteria",
+                        "value": 1,
+                        "count": 812,
+                        "itemStyle": {
+                            "color": "#8BC34A"
+                        }
+                    },
+                    {
+                        "name": "Gammaproteobacteria",
+                        "value": 1,
+                        "count": 3996,
+                        "itemStyle": {
+                            "color": "#388E3C"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Rhodothermota",
+                "count": 7,
+                "itemStyle": {
+                    "color": "#689F38"
+                },
+                "children": [
+                    {
+                        "name": "Rhodothermia",
+                        "value": 1,
+                        "count": 7,
+                        "itemStyle": {
+                            "color": "#D4E157"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Spirochaetota",
+                "count": 77,
+                "itemStyle": {
+                    "color": "#CDDC39"
+                },
+                "children": [
+                    {
+                        "name": "Spirochaetia",
+                        "value": 1,
+                        "count": 77,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Verrucomicrobiota",
+                "count": 21,
+                "itemStyle": {
+                    "color": "#A1887F"
+                },
+                "children": [
+                    {
+                        "name": "Verrucomicrobiia",
+                        "value": 1,
+                        "count": 21,
+                        "itemStyle": {
+                            "color": "#81C784"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Thermoproteati",
+        "count": 100,
+        "itemStyle": {
+            "color": "#AED581"
+        },
+        "children": [
+            {
+                "name": "Thermoproteota",
+                "count": 100,
+                "itemStyle": {
+                    "color": "#26A69A"
+                },
+                "children": [
+                    {
+                        "name": "Thermoprotei",
+                        "value": 1,
+                        "count": 100,
+                        "itemStyle": {
+                            "color": "#004D40"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Thermotogati",
+        "count": 95,
+        "itemStyle": {
+            "color": "#4CAF50"
+        },
+        "children": [
+            {
+                "name": "Deinococcota",
+                "count": 73,
+                "itemStyle": {
+                    "color": "#FFB74D"
+                },
+                "children": [
+                    {
+                        "name": "Deinococci",
+                        "value": 1,
+                        "count": 73,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Thermotogota",
+                "count": 22,
+                "itemStyle": {
+                    "color": "#FF9800"
+                },
+                "children": [
+                    {
+                        "name": "Thermotogae",
+                        "value": 1,
+                        "count": 22,
+                        "itemStyle": {
+                            "color": "#795548"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "Viridiplantae",
+        "count": 138354,
+        "itemStyle": {
+            "color": "#FDD835"
+        },
+        "children": [
+            {
+                "name": "Chlorophyta",
+                "count": 2525,
+                "itemStyle": {
+                    "color": "#795548"
+                },
+                "children": [
+                    {
+                        "name": "Chlorodendrophyceae",
+                        "value": 1,
+                        "count": 13,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Chlorophyceae",
+                        "value": 1,
+                        "count": 621,
+                        "itemStyle": {
+                            "color": "#7CB342"
+                        }
+                    },
+                    {
+                        "name": "Mamiellophyceae",
+                        "value": 1,
+                        "count": 66,
+                        "itemStyle": {
+                            "color": "#8D6E63"
+                        }
+                    },
+                    {
+                        "name": "Nephroselmidophyceae",
+                        "value": 1,
+                        "count": 7,
+                        "itemStyle": {
+                            "color": "#26A69A"
+                        }
+                    },
+                    {
+                        "name": "Pseudoscourfieldiophyceae",
+                        "value": 1,
+                        "count": 10,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    },
+                    {
+                        "name": "Pyramimonadophyceae",
+                        "value": 1,
+                        "count": 17,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Trebouxiophyceae",
+                        "value": 1,
+                        "count": 192,
+                        "itemStyle": {
+                            "color": "#AFB42B"
+                        }
+                    },
+                    {
+                        "name": "Ulvophyceae",
+                        "value": 1,
+                        "count": 1599,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Prasinodermophyta",
+                "count": 14,
+                "itemStyle": {
+                    "color": "#D4E157"
+                },
+                "children": [
+                    {
+                        "name": "Palmophyllophyceae",
+                        "value": 1,
+                        "count": 14,
+                        "itemStyle": {
+                            "color": "#43A047"
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Streptophyta",
+                "count": 94182,
+                "itemStyle": {
+                    "color": "#9E9D24"
+                },
+                "children": [
+                    {
+                        "name": "Anthocerotopsida",
+                        "value": 1,
+                        "count": 66,
+                        "itemStyle": {
+                            "color": "#7CB342"
+                        }
+                    },
+                    {
+                        "name": "Bryopsida",
+                        "value": 1,
+                        "count": 980,
+                        "itemStyle": {
+                            "color": "#66BB6A"
+                        }
+                    },
+                    {
+                        "name": "Charophyceae",
+                        "value": 1,
+                        "count": 90,
+                        "itemStyle": {
+                            "color": "#26A69A"
+                        }
+                    },
+                    {
+                        "name": "Cycadopsida",
+                        "value": 1,
+                        "count": 316,
+                        "itemStyle": {
+                            "color": "#795548"
+                        }
+                    },
+                    {
+                        "name": "Ginkgoopsida",
+                        "value": 1,
+                        "count": 357,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    },
+                    {
+                        "name": "Gnetopsida",
+                        "value": 1,
+                        "count": 1160,
+                        "itemStyle": {
+                            "color": "#FB8C00"
+                        }
+                    },
+                    {
+                        "name": "Jungermanniopsida",
+                        "value": 1,
+                        "count": 2240,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Lycopodiopsida",
+                        "value": 1,
+                        "count": 1233,
+                        "itemStyle": {
+                            "color": "#4CAF50"
+                        }
+                    },
+                    {
+                        "name": "Magnoliopsida",
+                        "value": 1,
+                        "count": 71581,
+                        "itemStyle": {
+                            "color": "#F9A825"
+                        }
+                    },
+                    {
+                        "name": "Marchantiopsida",
+                        "value": 1,
+                        "count": 775,
+                        "itemStyle": {
+                            "color": "#A1887F"
+                        }
+                    },
+                    {
+                        "name": "Pinopsida",
+                        "value": 1,
+                        "count": 8476,
+                        "itemStyle": {
+                            "color": "#7CB342"
+                        }
+                    },
+                    {
+                        "name": "Polypodiopsida",
+                        "value": 1,
+                        "count": 6820,
+                        "itemStyle": {
+                            "color": "#9E9D24"
+                        }
+                    },
+                    {
+                        "name": "Polytrichopsida",
+                        "value": 1,
+                        "count": 46,
+                        "itemStyle": {
+                            "color": "#43A047"
+                        }
+                    },
+                    {
+                        "name": "Sphagnopsida",
+                        "value": 1,
+                        "count": 41,
+                        "itemStyle": {
+                            "color": "#A5D6A7"
+                        }
+                    },
+                    {
+                        "name": "Tetraphidopsida",
+                        "value": 1,
+                        "count": 1,
+                        "itemStyle": {
+                            "color": "#43A047"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+];
+
+
+    // Load and render all charts
+    async function loadStatistics() {
+        // Render Kingdom chart immediately with static data (all kingdoms displayed)
+        chartData.kingdom = staticKingdomStats;
+        renderKingdomChart(staticKingdomStats);
+        
+        // Render Molecular Weight chart immediately with static data (all ranges displayed)
+        chartData.mw = staticMWStats;
+        renderMolecularWeightChart(staticMWStats);
+        
+        // Render Target Type chart immediately with static data (all types displayed)
+        chartData.targetType = staticTargetTypeStats;
+        renderTargetTypeChart(staticTargetTypeStats);
+        
+        // Render Organism Level chart immediately with static data (all levels displayed)
+        chartData.organismLevel = staticOrganismLevelStats;
+        renderOrganismLevelChart(staticOrganismLevelStats);
+
+        // Render Chemical Classification chart immediately with static data
+        chartData.chemicalClassification = staticChemicalClassificationStats;
+        renderChemicalClassificationChart(staticChemicalClassificationStats);
+
+        // Render NP Classification chart immediately with static data
+        chartData.npClassification = staticNPClassificationStats;
+        renderNPClassificationChart(staticNPClassificationStats);
+        
+        // Render Differential Gene Count chart immediately with static data (all ranges displayed)
+        chartData.differgeneCount = staticDiffergeneCountStats;
+        renderDiffergeneCountChart(staticDiffergeneCountStats);
+        
+        // Render Cell Line chart immediately with static data (top 15 displayed)
+        chartData.cellLine = staticCellLineStats;
+        renderCellLineChart(staticCellLineStats);
+        
+        // Render Bioactivity chart immediately with static data (top 15 displayed)
+        chartData.bioactivity = staticBioactivityStats;
+        renderBioactivityChart(staticBioactivityStats);
+        
+        // Render Target Count per Natural Product chart immediately with static data (all ranges displayed)
+        chartData.compoundsPerTarget = staticCompoundsPerTargetStats;
+        renderCompoundsPerTargetChart(staticCompoundsPerTargetStats);
+        
+        // Render Bioactivity Count per Natural Product chart immediately with static data (all ranges displayed)
+        chartData.bioactivitiesPerTarget = staticBioactivitiesPerTargetStats;
+        renderBioactivitiesPerTargetChart(staticBioactivitiesPerTargetStats);
+        
+        // Render Taxonomy chart immediately with static data
+        chartData.taxonomy = staticTaxonomyTree;
+        renderTaxonomyChart(staticTaxonomyTree);
+        
+        try {
+            const response = await fetch('/natactome/api/statistics-data/');
+            const data = await response.json();
+            
+            if (data.success) {
+                // All charts now use static data, no need to render from API
+                // API call kept for potential future use
+            }
+        } catch (error) {
+            console.error('Error loading statistics:', error);
+        }
+    }
+
+    // Compute responsive layout for Kingdom pie chart to avoid legend/pie overlap on large screens
+    function getKingdomChartLayout(chartWidth, chartHeight, itemCount) {
+        const legendWidth = Math.min(190, Math.max(145, chartWidth * 0.22));
+        const pieMaxWidth = chartWidth - legendWidth - 24;
+        const outerRadius = Math.min(pieMaxWidth * 0.42, chartHeight * 0.36);
+        const innerRadius = outerRadius * 0.58;
+        const centerX = Math.max(outerRadius + 12, pieMaxWidth * 0.48);
+        const legendItemHeight = 20;
+        const legendNeededHeight = itemCount * legendItemHeight;
+        const useScrollLegend = legendNeededHeight > chartHeight * 0.86;
+
+        return {
+            center: [`${((centerX / chartWidth) * 100).toFixed(1)}%`, '50%'],
+            radius: [innerRadius, outerRadius],
+            legend: {
+                orient: 'vertical',
+                type: useScrollLegend ? 'scroll' : 'plain',
+                right: '2%',
+                top: 'middle',
+                height: useScrollLegend ? Math.floor(chartHeight * 0.86) : undefined,
+                itemGap: useScrollLegend ? 8 : 10,
+                textStyle: {
+                    fontSize: 12,
+                    color: '#333'
+                }
+            }
+        };
+    }
+
+    function buildKingdomChartOption(data, chartWidth, chartHeight) {
+        const kingdomColors = [
+            '#4CAF50',  // 绿色 - Viridiplantae
+            '#1976D2',  // 深蓝色 - Metazoa
+            '#E91E63',  // 粉色 - Fungi
+            '#FF9800',  // 橙色 - Bacillati
+            '#9C27B0',  // 紫色 - Pseudomonadati
+            '#8BC34A',  // 浅绿色 - Plantae
+            '#26A69A',  // 青色 - Chromista
+            '#FFC107',  // 黄色 - Methanobacteriati
+            '#F06292',  // 粉色 - Protozoa
+            '#42A5F5',  // 浅蓝色 - Bacteria
+            '#BA68C8',  // 浅紫色 - Thermoproteati
+            '#66BB6A',  // 浅绿色 - Thermotogati
+            '#FFB74D'   // 浅橙色 - Animalia
+        ];
+
+        const total = data.reduce((sum, item) => sum + item.count, 0);
+        const layout = getKingdomChartLayout(chartWidth, chartHeight, data.length);
+
+        const chartData = data.map((item, index) => {
+            const percent = (item.count / total) * 100;
+            const showLabel = percent >= 3;
+            return {
+                value: item.count,
+                name: item.Kingdom || 'Unknown',
+                itemStyle: {
+                    color: kingdomColors[index % kingdomColors.length]
+                },
+                label: {
+                    show: showLabel,
+                    position: 'inside',
+                    formatter: '{c}',
+                    color: '#fff',
+                    fontSize: 11,
+                    fontWeight: 400,
+                    align: 'center',
+                    verticalAlign: 'middle'
+                },
+                labelLine: {
+                    show: false
+                }
+            };
+        });
+
+        return {
+            color: kingdomColors,
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: '#ddd',
+                borderWidth: 1,
+                textStyle: {
+                    color: '#333',
+                    fontSize: 13
+                },
+                formatter: function(params) {
+                    const name = params.name || 'Unknown';
+                    const value = params.value || 0;
+                    const percent = params.percent || 0;
+                    return `${name}: ${value.toLocaleString()} (${percent.toFixed(1)}%)`;
+                }
+            },
+            legend: Object.assign({
+                formatter: function(name) {
+                    return name;
+                }
+            }, layout.legend),
+            series: [{
+                name: 'Natural Products by Kingdom',
+                type: 'pie',
+                radius: layout.radius,
+                center: layout.center,
+                avoidLabelOverlap: true,
+                itemStyle: {
+                    borderWidth: 0
+                },
+                label: {
+                    show: true,
+                    formatter: '{c}',
+                    color: '#fff',
+                    fontSize: 11,
+                    fontWeight: 400
+                },
+                labelLine: {
+                    show: false
+                },
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    },
+                    label: {
+                        fontSize: 13,
+                        fontWeight: 'bold'
+                    }
+                },
+                data: chartData
+            }]
+        };
+    }
+
+    function updateKingdomChartLayout() {
+        const chartDom = document.getElementById('kingdomChart');
+        if (!kingdomChart || !chartDom || !window.kingdomChartData) {
+            return;
+        }
+        const chartWidth = chartDom.clientWidth || 600;
+        const chartHeight = chartDom.clientHeight || 460;
+        kingdomChart.setOption(buildKingdomChartOption(window.kingdomChartData, chartWidth, chartHeight), true);
+    }
+
+    // Kingdom Distribution Chart (Pie Chart with ECharts)
+    function renderKingdomChart(data) {
+        const chartDom = document.getElementById('kingdomChart');
+
+        if (!chartDom) {
+            console.error('Kingdom chart container not found');
+            return;
+        }
+
+        // Destroy existing chart if it exists
+        if (kingdomChart) {
+            kingdomChart.dispose();
+            kingdomChart = null;
+        }
+
+        // Initialize ECharts instance
+        kingdomChart = echarts.init(chartDom);
+        window.kingdomChartData = data;
+
+        updateKingdomChartLayout();
+
+        // Add click event handler
+        kingdomChart.off('click');
+        kingdomChart.on('click', function(params) {
+            if (params && params.name) {
+                const kingdom = params.name;
+                const url = '{% url "NPBioAct:natural_products" %}?kingdom=' + encodeURIComponent(kingdom);
+                window.location.href = url;
+            }
+        });
+
+        // Handle window resize
+        if (!window.kingdomChartResizeHandler) {
+            window.kingdomChartResizeHandler = function() {
+                if (kingdomChart) {
+                    kingdomChart.resize();
+                    updateKingdomChartLayout();
+                }
+            };
+            window.addEventListener('resize', window.kingdomChartResizeHandler);
+        }
+
+        if (!window.kingdomChartResizeObserver && typeof ResizeObserver !== 'undefined') {
+            window.kingdomChartResizeObserver = new ResizeObserver(function() {
+                if (kingdomChart) {
+                    kingdomChart.resize();
+                    updateKingdomChartLayout();
+                }
+            });
+            window.kingdomChartResizeObserver.observe(chartDom);
+        }
+
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('kingdomChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Molecular Weight Distribution Chart (Bar Chart)
+    function renderMolecularWeightChart(data) {
+        const ctx = document.getElementById('molecularWeightChart').getContext('2d');
+        
+        if (charts.mw) charts.mw.destroy();
+        
+        // 与 Natural Products by Kingdom 图表配色和谐统一的渐变方案
+        // 采用 Kingdom 图表中的绿色、蓝色、紫色、橙色体系，保持自然和谐
+        const mwGradientColors = [
+            '#66BB6A',  // 浅绿色 - <200
+            '#4CAF50',  // 标准绿色 - 200-300
+            '#2E7D32',  // 深绿色 - 300-400
+            '#26A69A',  // 青色 - 400-500
+            '#42A5F5',  // 浅蓝色 - 500-600
+            '#1976D2',  // 深蓝色 - 600-700
+            '#BA68C8',  // 浅紫色 - 700-800
+            '#9C27B0',  // 紫色 - 800-900
+            '#FFB74D',  // 浅橙色 - 900-1000
+            '#FF9800'   // 橙色 - >1000
+        ];
+        
+        // 边框颜色：使用白色边框，与 Similar Natural Products 模块保持一致
+        const mwBorderColors = '#ffffff';
+        
+        charts.mw = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.map(item => item.range),
+                datasets: [{
+                    label: 'Number of Compounds',
+                    data: data.map(item => item.count),
+                    backgroundColor: mwGradientColors,
+                    borderColor: mwBorderColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 18
+                    }
+                },
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const range = data[index].range;
+                        const mwRange = parseMWRange(range);
+                        let url = '{% url "NPBioAct:natural_products" %}?';
+                        const params = [];
+                        if (mwRange.min !== null) {
+                            params.push('mw_min=' + encodeURIComponent(mwRange.min));
+                        }
+                        if (mwRange.max !== null) {
+                            params.push('mw_max=' + encodeURIComponent(mwRange.max));
+                        }
+                        if (params.length > 0) {
+                            url += params.join('&');
+                            window.location.href = url;
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Count: ${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Molecular Weight Range (Da)',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('molecularWeightChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    function getTargetTypeChartLayout(containerWidth) {
+        const w = containerWidth || 400;
+        if (w < 360) {
+            return {
+                center: ['50%', '42%'],
+                radius: ['38%', '58%'],
+                legend: {
+                    orient: 'horizontal',
+                    left: 'center',
+                    right: 'auto',
+                    top: 'auto',
+                    bottom: 4,
+                    itemGap: 8,
+                    textStyle: { fontSize: 11, color: '#333' }
+                },
+                labelFontSize: 10
+            };
+        }
+        if (w < 520) {
+            return {
+                center: ['48%', '50%'],
+                radius: ['42%', '68%'],
+                legend: {
+                    orient: 'vertical',
+                    right: '1%',
+                    top: 'middle',
+                    left: 'auto',
+                    bottom: 'auto',
+                    itemGap: 8,
+                    textStyle: { fontSize: 11, color: '#333' }
+                },
+                labelFontSize: 11
+            };
+        }
+        return {
+            center: ['33%', '50%'],
+            radius: ['50%', '82%'],
+            legend: {
+                orient: 'vertical',
+                right: '2%',
+                top: 'middle',
+                left: 'auto',
+                bottom: 'auto',
+                itemGap: 12,
+                textStyle: { fontSize: 13, color: '#333' }
+            },
+            labelFontSize: 12
+        };
+    }
+
+    function buildTargetTypeChartOption(dataArray, layout) {
+        const targetTypeColors = [
+            '#1976D2',
+            '#4CAF50',
+            '#FF9800',
+            '#9C27B0'
+        ];
+
+        const chartData = dataArray.map((item, index) => ({
+            value: item.count,
+            name: item.Type || 'Unknown',
+            itemStyle: {
+                color: targetTypeColors[index % targetTypeColors.length]
+            }
+        }));
+
+        return {
+            color: targetTypeColors,
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: '#ddd',
+                borderWidth: 1,
+                textStyle: {
+                    color: '#333',
+                    fontSize: 13
+                },
+                formatter: function(params) {
+                    const name = params.name || 'Unknown';
+                    const value = params.value || 0;
+                    const percent = params.percent || 0;
+                    return `${name}: ${value.toLocaleString()} (${percent.toFixed(1)}%)`;
+                }
+            },
+            legend: Object.assign({
+                formatter: function(name) {
+                    return name;
+                }
+            }, layout.legend),
+            series: [{
+                name: 'Target Type Distribution',
+                type: 'pie',
+                radius: layout.radius,
+                center: layout.center,
+                avoidLabelOverlap: true,
+                itemStyle: {
+                    borderWidth: 0
+                },
+                label: {
+                    show: true,
+                    position: 'inside',
+                    formatter: '{c}',
+                    color: '#fff',
+                    fontSize: layout.labelFontSize,
+                    fontWeight: 400,
+                    align: 'center',
+                    verticalAlign: 'middle'
+                },
+                labelLine: {
+                    show: false
+                },
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    },
+                    label: {
+                        fontSize: layout.labelFontSize + 2,
+                        fontWeight: 'bold'
+                    }
+                },
+                data: chartData
+            }]
+        };
+    }
+
+    // Target Type Distribution Chart (Pie Chart with ECharts)
+    function renderTargetTypeChart(data) {
+        const chartDom = document.getElementById('targetTypeChart');
+        
+        if (!chartDom) {
+            console.error('Target Type chart container not found');
+            return;
+        }
+
+        // Destroy existing chart if it exists
+        if (targetTypeChart) {
+            targetTypeChart.dispose();
+            targetTypeChart = null;
+        }
+
+        // Initialize ECharts instance
+        targetTypeChart = echarts.init(chartDom);
+
+        // 如果数据是对象格式，转换为数组格式
+        let dataArray = data;
+        if (!Array.isArray(data)) {
+            dataArray = Object.keys(data).map(key => ({
+                Type: key,
+                count: data[key]
+            }));
+        }
+
+        window.__targetTypeChartData = dataArray;
+
+        const layout = getTargetTypeChartLayout(chartDom.clientWidth);
+        const option = buildTargetTypeChartOption(dataArray, layout);
+        targetTypeChart.setOption(option, true);
+
+        // Add click event handler
+        targetTypeChart.on('click', function(params) {
+            if (params && params.name) {
+                const targetType = params.name;
+                const url = '{% url "NPBioAct:target" %}?search=' + encodeURIComponent(targetType);
+                window.location.href = url;
+            }
+        });
+
+        // Handle window resize：小屏下按容器宽度重算饼图中心/半径与图例
+        if (!window.targetTypeChartResizeHandler) {
+            window.targetTypeChartResizeHandler = function() {
+                if (!targetTypeChart || !chartDom) return;
+                targetTypeChart.resize();
+                const dataForChart = window.__targetTypeChartData;
+                if (dataForChart && dataForChart.length) {
+                    const layout = getTargetTypeChartLayout(chartDom.clientWidth);
+                    targetTypeChart.setOption(buildTargetTypeChartOption(dataForChart, layout), true);
+                }
+            };
+            window.addEventListener('resize', window.targetTypeChartResizeHandler);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', window.targetTypeChartResizeHandler);
+            }
+        }
+
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('targetTypeChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Organism Level Distribution Chart (Horizontal Bar Chart)
+    function renderOrganismLevelChart(data) {
+        const ctx = document.getElementById('organismLevelChart').getContext('2d');
+        
+        if (charts.organismLevel) charts.organismLevel.destroy();
+        
+        // Sort by count descending and display all (no limit)
+        const sortedData = [...data].sort((a, b) => b.count - a.count);
+        
+        const organismLevelColors = [
+            '#4CAF50',  // Species - green
+            '#1976D2',  // Genus - blue
+            '#E91E63',  // Family - pink
+            '#FF9800',  // Order - orange
+            '#9C27B0',  // Class - purple
+            '#8BC34A',  // Phylum - light green
+            '#26A69A'   // Kingdom - teal
+        ];
+
+        charts.organismLevel = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: sortedData.map(item => item.Level || 'Unknown'),
+                datasets: [{
+                    label: 'Number of Organisms',
+                    data: sortedData.map(item => item.count),
+                    backgroundColor: sortedData.map((_, index) => organismLevelColors[index % organismLevelColors.length]),
+                    borderColor: sortedData.map((_, index) => organismLevelColors[index % organismLevelColors.length]),
+                    borderWidth: 1,
+                    barThickness: 35,  // 固定条形厚度，确保足够大
+                    borderRadius: 0,
+                    hoverBackgroundColor: sortedData.map((_, index) => organismLevelColors[index % organismLevelColors.length]),
+                    hoverBorderColor: '#1e7e34',
+                    hoverBorderWidth: 2
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        right: 22
+                    }
+                },
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const level = sortedData[index].Level;
+                        if (level) {
+                            const url = '{% url "NPBioAct:organism" %}?search=' + encodeURIComponent(level);
+                            window.location.href = url;
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',  // 使用最近模式，更容易触发
+                    intersect: false,  // 不需要精确相交
+                    axis: 'y'  // 沿 y 轴触发
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                return `Count: ${context.parsed.x.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Number of Organisms',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            },
+                            font: axisTickFont
+                        },
+                        grid: {
+                            display: true,
+                            drawBorder: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Organism Level',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('organismLevelChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    function renderChemicalClassificationChart(data) {
+        const ctx = document.getElementById('chemicalClassificationChart').getContext('2d');
+        if (charts.chemicalClassification) charts.chemicalClassification.destroy();
+
+        const sortedData = [...data].sort((a, b) => b.count - a.count);
+        const colors = kingdomHarmoniousPalette;
+
+        charts.chemicalClassification = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: sortedData.map(item => item.chemical_super_class || 'Unknown'),
+                datasets: [{
+                    label: 'Number of Natural Products',
+                    data: sortedData.map(item => item.count),
+                    backgroundColor: sortedData.map((_, index) => colors[index % colors.length]),
+                    borderColor: sortedData.map((_, index) => colors[index % colors.length]),
+                    borderWidth: 0,
+                    barThickness: 34,
+                    hoverBackgroundColor: sortedData.map((_, index) => colors[index % colors.length])
+                }]
+            },
+            options: {
+                indexAxis: 'x',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Count: ${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Chemical Classification',
+                            font: axisTitleFont
+                        },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            font: { size: 14 }
+                        },
+                        grid: { display: false }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont
+                        },
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return value.toLocaleString(); }
+                        },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    }
+                }
+            }
+        });
+
+        const loadingOverlay = document.getElementById('chemicalClassificationChartLoading');
+        if (loadingOverlay) loadingOverlay.classList.remove('show');
+    }
+
+    function renderNPClassificationChart(data) {
+        const ctx = document.getElementById('npClassificationChart').getContext('2d');
+        if (charts.npClassification) charts.npClassification.destroy();
+
+        const sortedData = [...data].sort((a, b) => b.count - a.count);
+        const colors = kingdomHarmoniousPalette;
+
+        charts.npClassification = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: sortedData.map(item => item.np_classifier_pathway || 'Unknown'),
+                datasets: [{
+                    label: 'Number of Natural Products',
+                    data: sortedData.map(item => item.count),
+                    backgroundColor: sortedData.map((_, index) => colors[index % colors.length]),
+                    borderColor: sortedData.map((_, index) => colors[index % colors.length]),
+                    borderWidth: 0,
+                    barThickness: 34,
+                    hoverBackgroundColor: sortedData.map((_, index) => colors[index % colors.length])
+                }]
+            },
+            options: {
+                indexAxis: 'x',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Count: ${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'NP Classification',
+                            font: axisTitleFont
+                        },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            font: { size: 14 }
+                        },
+                        grid: { display: false }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont
+                        },
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return value.toLocaleString(); }
+                        },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    }
+                }
+            }
+        });
+
+        const loadingOverlay = document.getElementById('npClassificationChartLoading');
+        if (loadingOverlay) loadingOverlay.classList.remove('show');
+    }
+
+    // Taxonomy Distribution Chart (ECharts Sunburst)
+    let taxonomyChart = null;
+    function renderTaxonomyChart(data) {
+        const chartDom = document.getElementById('taxonomyChart');
+        
+        if (!chartDom) {
+            console.error('Taxonomy chart container not found');
+            return;
+        }
+
+        // Destroy existing chart if it exists
+        if (taxonomyChart) {
+            taxonomyChart.dispose();
+            taxonomyChart = null;
+        }
+
+        // Check if data is empty
+        if (!data || data.length === 0) {
+            chartDom.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">No taxonomy data available</div>';
+            const loadingOverlay = document.getElementById('taxonomyChartLoading');
+            if (loadingOverlay) {
+                loadingOverlay.classList.remove('show');
+            }
+            return;
+        }
+
+        // Initialize ECharts instance
+        taxonomyChart = echarts.init(chartDom);
+
+        // 定义配色方案，匹配图片中的sunburst图表配色
+        const taxonomyColorPalette = [
+            '#4CAF50',  // 绿色 - Rosales
+            '#9C27B0',  // 紫色 - Sapindales (浅蓝/紫色)
+            '#FF9800',  // 橙色 - Poales (浅棕/橙色)
+            '#E91E63',  // 粉色 - Malvales (粉/红色)
+            '#8BC34A',  // 浅绿色 - Lamiales
+            '#2E7D32',  // 深绿色 - Fabales
+            '#9C27B0',  // 紫色 - Ericales
+            '#BA68C8',  // 浅紫色 - Brassicales
+            '#1976D2',  // 深蓝色 - Asterales
+            '#FFC107',  // 黄色 - Apiales
+            '#F06292',  // 粉色 - Caryophyllales
+            '#66BB6A',  // 浅绿色 - Cucurbitales
+            '#1B5E20',  // 深绿色 - Dioscoreales
+            '#7B1FA2',  // 紫色 - Gentianales
+            '#6A1B9A',  // 深紫色 - Gnetales
+            '#5D4037',  // 深棕色 - Pinales
+            '#FF6F00',  // 橙色 - Piperales
+            '#AED581',  // 浅绿色 - Ranunculales
+            '#42A5F5',  // 浅蓝色 - Proteales
+            '#F48FB1',  // 浅粉色 - Myrtales
+            '#F44336',  // 红色 - Malpighiales
+            '#81C784',  // 浅绿色 - Laurales
+            '#26A69A',  // 青色 - Alismatales
+            '#FFB74D',  // 浅橙色 - Arecales
+            '#64B5F6',  // 蓝色 - Asparagales
+            '#AB47BC',  // 紫色 - Cornales
+            '#4DD0E1',  // 青色 - Liliales
+            '#26C6DA',  // 青色 - Marchantiales
+            '#009688',  // 青色 - Nymphaeales
+            '#4FC3F7',  // 浅蓝色 - Selaginellales
+            '#EC407A',  // 粉色 - Solana
+            '#9575CD',  // 紫色 - Trochodendraceae Pirates
+            '#7986CB',  // 蓝紫色 - Vitaceae
+            '#90CAF9',  // 浅蓝色 - Zosteraceae
+            '#A5D6A7',  // 浅绿色 - 其他绿色系
+            '#CE93D8',  // 浅紫色 - 其他紫色系
+            '#FFCC80',  // 浅橙色 - 其他橙色系
+            '#F8BBD0',  // 浅粉色 - 其他粉色系
+            '#B39DDB',  // 浅紫色 - 其他紫色系
+            '#80CBC4',  // 浅青色 - 其他青色系
+            '#FFAB91',  // 浅橙红色 - 其他橙红色系
+            '#C5E1A5'   // 浅黄绿色 - 其他黄绿色系
+        ];
+
+        // 递归移除数据中的 itemStyle.color，让 ECharts 使用全局配色方案
+        function removeColorsFromData(data) {
+            if (Array.isArray(data)) {
+                return data.map(item => removeColorsFromData(item));
+            } else if (data && typeof data === 'object') {
+                const newData = { ...data };
+                // 移除 itemStyle.color，但保留其他 itemStyle 属性（如 borderWidth, borderColor）
+                if (newData.itemStyle && newData.itemStyle.color) {
+                    const { color, ...restItemStyle } = newData.itemStyle;
+                    if (Object.keys(restItemStyle).length > 0) {
+                        newData.itemStyle = restItemStyle;
+                    } else {
+                        delete newData.itemStyle;
+                    }
+                }
+                // 递归处理 children
+                if (newData.children && Array.isArray(newData.children)) {
+                    newData.children = removeColorsFromData(newData.children);
+                }
+                return newData;
+            }
+            return data;
+        }
+
+        // 处理数据，移除硬编码的颜色
+        const processedData = removeColorsFromData(data);
+
+        const option = {
+            color: taxonomyColorPalette,
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: '#ddd',
+                borderWidth: 1,
+                textStyle: {
+                    color: '#333',
+                    fontSize: 13
+                },
+                formatter: function(params) {
+                    // 构建路径，不显示count，Kingdom前不需要箭头
+                    if (params.treePathInfo && params.treePathInfo.length > 0) {
+                        // 过滤掉可能的空中心节点，只保留有名称的节点
+                        const pathNames = params.treePathInfo
+                            .map(item => item.name)
+                            .filter(name => name && name.trim() !== '');
+                        // 使用箭头连接路径，第一个元素（Kingdom）前不会有箭头
+                        return pathNames.join(' → ');
+                    }
+                    // 如果没有treePathInfo，使用节点名称
+                    return params.name || 'Unknown';
+                }
+            },
+            series: {
+                type: 'sunburst',
+                data: processedData,
+                radius: [0, '95%'],
+                sort: undefined,
+                itemStyle: {
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                },
+                emphasis: {
+                    focus: 'ancestor',
+                    itemStyle: {
+                        shadowBlur: 8,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.2)',
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }
+                },
+                // Taxonomy clicks are handled via chart.on('click') below
+                onClick: function(params) {
+                    return params;
+                },
+                labelLayout: function(params) {
+                    // Hide labels for Kingdom level (level 1) if sector is too small to avoid overlap
+                    // Check depth to identify Kingdom level (depth 1 is the second level, 0 is center)
+                    if (params.depth === 1) {
+                        // Method 1: Check rect width as proxy for sector size (more aggressive threshold)
+                        if (params.rect && params.rect.width && params.rect.width < 80) {
+                            return {
+                                hide: true
+                            };
+                        }
+                        // Method 2: Check labelRect width (actual label bounding box)
+                        if (params.labelRect && params.labelRect.width && params.labelRect.width < 50) {
+                            return {
+                                hide: true
+                            };
+                        }
+                        // Method 3: Check if sector arc is too small by comparing rect dimensions
+                        // For tangential labels on small arcs, the rect will be narrow
+                        if (params.rect && params.rect.height && params.rect.width) {
+                            const aspectRatio = params.rect.width / params.rect.height;
+                            // Very narrow rects indicate small arcs - hide if aspect ratio is very small
+                            if (aspectRatio < 0.4 && params.rect.width < 100) {
+                                return {
+                                    hide: true
+                                };
+                            }
+                        }
+                        // Method 4: If text is very short (likely truncated), hide it
+                        if (params.text && params.text.length < 3) {
+                            return {
+                                hide: true
+                            };
+                        }
+                    }
+                    return null;
+                },
+                levels: [
+                    {
+                        // 中心节点 - 白色
+                        itemStyle: {
+                            color: '#ffffff',
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }
+                    },
+                    {
+                        // Kingdom层级 - 浅色系
+                        r0: '15%',
+                        r: '35%',
+                        itemStyle: {
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        },
+                        label: {
+                            rotate: 'tangential',
+                            fontSize: 12,
+                            minAngle: 30,
+                            color: '#333',
+                            fontWeight: '500'
+                        }
+                    },
+                    {
+                        // Phylum层级 - 浅色系
+                        r0: '35%',
+                        r: '70%',
+                        itemStyle: {
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        },
+                        label: {
+                            align: 'right',
+                            fontSize: 11,
+                            color: '#333'
+                        }
+                    },
+                    {
+                        // Class层级 - 浅色系
+                        r0: '70%',
+                        r: '72%',
+                        label: {
+                            position: 'outside',
+                            padding: 3,
+                            silent: false,
+                            fontSize: 10,
+                            color: '#333'
+                        },
+                        itemStyle: {
+                            borderWidth: 3,
+                            borderColor: '#fff'
+                        }
+                    }
+                ]
+            }
+        };
+
+        taxonomyChart.setOption(option);
+
+        taxonomyChart.off('click');
+        taxonomyChart.on('click', function(params) {
+            if (!params || !params.name) {
+                return;
+            }
+
+            selectedTaxonomyName = params.name;
+            if (window.updateTaxonomyBrowseButton) {
+                window.updateTaxonomyBrowseButton();
+            }
+        });
+
+        // Handle window resize (only add listener once)
+        if (!window.taxonomyChartResizeHandler) {
+            window.taxonomyChartResizeHandler = function() {
+                if (taxonomyChart) {
+                    taxonomyChart.resize();
+                }
+            };
+            window.addEventListener('resize', window.taxonomyChartResizeHandler);
+        }
+
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('taxonomyChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Differential Gene Count Distribution Chart (Bar Chart)
+    function renderDiffergeneCountChart(data) {
+        const ctx = document.getElementById('differgeneCountChart').getContext('2d');
+        
+        if (charts.differgeneCount) charts.differgeneCount.destroy();
+        
+        // Display all ranges (including those with 0 count)
+        const allData = data;
+        
+        const kingdomLikeColors = [
+            '#66BB6A',
+            '#4CAF50',
+            '#2E7D32',
+            '#26A69A',
+            '#42A5F5',
+            '#1976D2',
+            '#9C27B0',
+            '#FF9800'
+        ];
+
+        charts.differgeneCount = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: allData.map(item => item.range),
+                datasets: [{
+                    label: 'Number of Signatures',
+                    data: allData.map(item => item.count),
+                    backgroundColor: allData.map((_, index) => kingdomLikeColors[index % kingdomLikeColors.length]),
+                    borderColor: allData.map((_, index) => kingdomLikeColors[index % kingdomLikeColors.length]),
+                    borderWidth: 1,
+                    borderRadius: 0,
+                    hoverBackgroundColor: allData.map((_, index) => kingdomLikeColors[index % kingdomLikeColors.length]),
+                    hoverBorderColor: allData.map((_, index) => kingdomLikeColors[index % kingdomLikeColors.length]),
+                    hoverBorderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const range = allData[index].range;
+                        // Jump to molecular expression page with gene count range filter
+                        const url = '{% url "NPBioAct:molecular_expression" %}?gene_count_range=' + encodeURIComponent(range);
+                        window.location.href = url;
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const count = context.parsed.y;
+                                const total = allData.reduce((sum, item) => sum + item.count, 0);
+                                const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+                                return `Signatures: ${count.toLocaleString()} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            },
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            drawBorder: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Signatures',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            },
+                            color: '#666'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Differential Gene Count Range',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('differgeneCountChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Top Cell Lines by Expression Profiles Chart (Horizontal Bar Chart)
+    function renderCellLineChart(data) {
+        const ctx = document.getElementById('cellLineChart').getContext('2d');
+        
+        if (charts.cellLine) charts.cellLine.destroy();
+        
+        // Display all cell lines (top 15)
+        const allData = data;
+        
+        const referenceColors = [
+            '#4CAF50', '#1976D2', '#E91E63', '#FF9800', '#9C27B0',
+            '#8BC34A', '#26A69A', '#A1887F', '#D4E157', '#66BB6A',
+            '#FDD835', '#FFB74D', '#64B5F6', '#AB47BC', '#80CBC4'
+        ];
+
+        charts.cellLine = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: allData.map(item => item.Cell_Line),
+                datasets: [{
+                    label: 'Number of Expression Profiles',
+                    data: allData.map(item => item.count),
+                    backgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderWidth: 1,
+                    borderRadius: 0,
+                    hoverBackgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        right: 16
+                    }
+                },
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const cellLine = allData[index].Cell_Line;
+                        if (cellLine) {
+                            // Jump to molecular expression page with cell line filter
+                            const url = '{% url "NPBioAct:molecular_expression" %}?cell_line=' + encodeURIComponent(cellLine);
+                            window.location.href = url;
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    intersect: false,
+                    axis: 'y'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const count = context.parsed.x;
+                                const total = allData.reduce((sum, item) => sum + item.count, 0);
+                                const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+                                return `Profiles: ${count.toLocaleString()} (${percentage}%)`;
+                            }
+                        }
+                    },
+                    barValueLabelPlugin: {
+                        color: 'rgba(51, 51, 51, 0.72)',
+                        offset: 4,
+                        extraOffset: 20
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            },
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            drawBorder: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Expression Profiles',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Cell Line',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('cellLineChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Chart labels omit "Activity" except Cytotoxicity; URL filter needs full DB bioactivity name
+    function getBioactivityFilterValue(displayLabel) {
+        if (!displayLabel) return displayLabel;
+        if (displayLabel === 'Cytotoxicity' || displayLabel === 'Toxicity') return displayLabel;
+        if (displayLabel.endsWith(' Activity')) return displayLabel;
+        return displayLabel + ' Activity';
+    }
+
+    // Top Bioactivities Chart (stacked horizontal bar chart)
+    function renderBioactivityChart(data) {
+        const ctx = document.getElementById('bioactivityChart').getContext('2d');
+        
+        if (charts.bioactivity) charts.bioactivity.destroy();
+
+        const topData = [...data]
+            .sort((a, b) => b.total_count - a.total_count)
+            .slice(0, 10);
+        const referenceColors = [
+            '#A8D08D', '#5B9BD5', '#FF7C80', '#FFC000', '#AC88C7',
+            '#C5E0B4', '#44BCB1', '#8C564B', '#D99694', '#9BBB59'
+        ];
+
+        charts.bioactivity = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: topData.map(item => item.Bioactivity),
+                datasets: [
+                    {
+                        label: 'Total Natural Products',
+                        data: topData.map(item => item.total_count),
+                        backgroundColor: '#F3F3F3',
+                        borderColor: '#D0D0D0',
+                        borderWidth: 1,
+                        barThickness: 40,
+                        categoryPercentage: 0.98,
+                        barPercentage: 0.98,
+                    },
+                    {
+                        label: 'Bioactive Natural Products',
+                        data: topData.map(item => item.active_count),
+                        backgroundColor: referenceColors,
+                        borderColor: 'transparent',
+                        borderWidth: 0,
+                        barThickness: 40,
+                        categoryPercentage: 0.98,
+                        barPercentage: 0.98,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const datasetIndex = element.datasetIndex;
+                        const bioactivity = topData[index].Bioactivity;
+                        if (!bioactivity) return;
+                        const filterValue = getBioactivityFilterValue(bioactivity);
+                        if (datasetIndex === 1) {
+                            // Bioactive Natural Products bar -> natural products filtered to bioactive set
+                            const url = '{% url "NPBioAct:natural_products" %}?bioactive_bioactivity=' + encodeURIComponent(filterValue);
+                            window.location.href = url;
+                        } else {
+                            // Total Natural Products bar -> natural products filtered by bioactivity
+                            const url = '{% url "NPBioAct:natural_products" %}?bioactivity=' + encodeURIComponent(filterValue);
+                            window.location.href = url;
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: false,
+                            boxWidth: 18,
+                            boxHeight: 12,
+                            font: {
+                                size: 13,
+                                weight: 'normal'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const raw = context.raw || 0;
+                                return `${context.dataset.label}: ${raw.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont
+                        },
+                        grid: {
+                            display: true,
+                            color: 'rgba(204,204,204,0.3)',
+                            borderDash: [4, 4]
+                        }
+                    }
+                }
+            }
+        });
+        
+        const loadingOverlay = document.getElementById('bioactivityChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Compounds per Target Distribution Chart
+    function renderCompoundsPerTargetChart(data) {
+        const ctx = document.getElementById('compoundsPerTargetChart').getContext('2d');
+        
+        if (charts.compoundsPerTarget) charts.compoundsPerTarget.destroy();
+        
+        // Display all ranges (including those with 0 count)
+        const allData = data;
+        
+        const referenceColors = [
+            '#4CAF50', '#1976D2', '#E91E63', '#FF9800', '#9C27B0',
+            '#8BC34A', '#26A69A', '#A1887F'
+        ];
+
+        charts.compoundsPerTarget = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: allData.map(item => item.range),
+                datasets: [{
+                    label: 'Number of Natural Products',
+                    data: allData.map(item => item.count),
+                    backgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderWidth: 1,
+                    borderRadius: 0,
+                    hoverBackgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const range = allData[index].range;
+                        // Jump to natural products page with target count range filter
+                        const url = '{% url "NPBioAct:natural_products" %}?target_count_range=' + encodeURIComponent(range);
+                        window.location.href = url;
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const count = context.parsed.y;
+                                const total = allData.reduce((sum, item) => sum + item.count, 0);
+                                const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+                                return `Natural Products: ${count.toLocaleString()} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            },
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            drawBorder: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Target Count Range',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('compoundsPerTargetChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Bioactivities per Target Distribution Chart
+    function renderBioactivitiesPerTargetChart(data) {
+        const ctx = document.getElementById('bioactivitiesPerTargetChart').getContext('2d');
+        
+        if (charts.bioactivitiesPerTarget) charts.bioactivitiesPerTarget.destroy();
+        
+        // Display all ranges (including those with 0 count)
+        const allData = data;
+        
+        const referenceColors = [
+            '#4CAF50', '#1976D2', '#E91E63', '#FF9800', '#9C27B0',
+            '#8BC34A', '#26A69A', '#A1887F'
+        ];
+
+        charts.bioactivitiesPerTarget = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: allData.map(item => item.range),
+                datasets: [{
+                    label: 'Number of Natural Products',
+                    data: allData.map(item => item.count),
+                    backgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    borderWidth: 1,
+                    borderRadius: 0,
+                    hoverBackgroundColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderColor: allData.map((_, index) => referenceColors[index % referenceColors.length]),
+                    hoverBorderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                onClick: function(event, elements) {
+                    if (elements.length > 0) {
+                        const element = elements[0];
+                        const index = element.index;
+                        const range = allData[index].range;
+                        // Jump to natural products page with bioactivity count range filter
+                        const url = '{% url "NPBioAct:natural_products" %}?bioactivity_count_range=' + encodeURIComponent(range);
+                        window.location.href = url;
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                const count = context.parsed.y;
+                                const total = allData.reduce((sum, item) => sum + item.count, 0);
+                                const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0.0';
+                                return `Natural Products: ${count.toLocaleString()} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString();
+                            },
+                            font: {
+                                size: 13
+                            }
+                        },
+                        grid: {
+                            display: true,
+                            drawBorder: true,
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Natural Products',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Bioactivity Count Range',
+                            font: axisTitleFont,
+                            color: '#666'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Hide loading overlay
+        const loadingOverlay = document.getElementById('bioactivitiesPerTargetChartLoading');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+        }
+    }
+
+    // Navigate to page when clicking summary card
+    function navigateToPage(pageType) {
+        const urlMap = {
+            'natural_products': '{% url "NPBioAct:natural_products" %}',
+            'organism': '{% url "NPBioAct:organism" %}',
+            'target': '{% url "NPBioAct:target" %}',
+            'bioactivity': '{% url "NPBioAct:bioactivity" %}',
+            'molecular_expression': '{% url "NPBioAct:molecular_expression" %}'
+        };
+        
+        const url = urlMap[pageType];
+        if (url) {
+            window.location.href = url;
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadSummaryStats();
+        setupTaxonomyBrowseButton();
+        loadStatistics();
+        
+        // 全局响应式调整
+    });
+    </script>	
+{% endblock %}
+

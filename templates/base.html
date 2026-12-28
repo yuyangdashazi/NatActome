@@ -1,0 +1,794 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+	<head>
+		<link rel="shortcut icon" href="{% static 'logo.png' %}?v=2.0">
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<title>NatActome</title> 
+		<link rel="stylesheet" href="{% static 'dataTables/css/dataTables.bootstrap4.min.css' %}">
+		<link rel="stylesheet" href="{% static 'base/css/style.css' %}">
+		<link rel="stylesheet" href="{% static 'base/css/bootstrap.combined.min.css' %}">
+		<link rel="stylesheet" href="{% static 'base/css/unicons.css' %}">
+		<link rel="stylesheet" href="{% static 'base/css/fontawesome.min.css' %}">
+        <link rel="stylesheet" href="{% static 'base/css/solid.css' %}">
+		<link rel="stylesheet" href="{% static 'base/css/load.css' %}">
+		<!-- home/css/bootstrap.css（Bootstrap 3 主题）已合并进 base/css/bootstrap.combined.min.css，无需单独引入 -->
+		<style>
+			:root {
+				--site-navbar-height: 80px;
+			}
+
+			html {
+				overflow-x: auto;
+				/* 始终预留纵向滚动条槽位：避免页面之间「有/无滚动条」切换时视口宽度变化，
+				   让固定导航栏（width:100%）里的 Logo 与菜单发生横向抖动 */
+				scrollbar-gutter: stable;
+			}
+
+			/* 现代化导航栏样式 */
+			.modern-navbar {
+				background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%) !important;
+				box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+				padding: 0.5rem 0;
+				z-index: 1030;
+				position: fixed !important;
+				top: 0;
+				left: 0;
+				right: 0;
+				width: 100% !important;
+				max-height: none;
+				overflow: visible;
+			}
+
+			/* 导航栏字体显式固定：font-family 是可继承属性，
+			   若某个页面或第三方组件（如 NPchat 的聊天 SDK）给 body 设置了全局字体，
+			   导航项文字宽度/行高就会跟着变，导致导航栏出现细微的布局位移。
+			   这里把导航栏自身的字体钉死，保证各页面导航栏完全一致。
+			   （品牌文字的 Arial 规则在其后声明，仍会生效；图标字体由 .fas 自身规则决定，不受影响） */
+			.modern-navbar,
+			.modern-navbar .navbar-collapse,
+			.modern-navbar .nav-link,
+			.modern-navbar .nav-text,
+			.modern-navbar .dropdown-item {
+				font-family: "Source Sans Pro", sans-serif !important;
+			}
+
+			/* 导航栏左右两侧的装饰背景图（WebP，体积小） */
+			.modern-navbar::before,
+			.modern-navbar::after {
+				content: '';
+				position: absolute;
+				display: block;
+				top: 50%;
+				transform: translateY(-50%);
+				/* 必须给出明确宽度：绝对定位元素同时设置 left/right 且 width:auto 时，
+				   伪元素的收缩宽度会变成 0，导致背景图无处绘制 */
+				width: 150px;
+				height: 84px;
+				background-repeat: no-repeat;
+				background-position: center center;
+				background-size: contain;
+				pointer-events: none;
+				z-index: 0;
+				opacity: 0.85;
+				filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+			}
+
+			/* 左侧装饰：靠屏幕左缘实，向内容方向渐隐，避免压住 Logo */
+			.modern-navbar::before {
+				left: -20px;
+				background-image: url("{% static 'base/home_right.webp' %}");
+				-webkit-mask-image: linear-gradient(to right, #000 0%, #000 18%, transparent 64%);
+				mask-image: linear-gradient(to right, #000 0%, #000 18%, transparent 64%);
+			}
+
+			/* 右侧装饰：靠屏幕右缘实，向内容方向渐隐，避免压住 Help 等菜单项 */
+			.modern-navbar::after {
+				right: -20px;
+				background-image: url("{% static 'base/home_left.webp' %}");
+				-webkit-mask-image: linear-gradient(to right, transparent 44%, #000 76%, #000 100%);
+				mask-image: linear-gradient(to right, transparent 44%, #000 76%, #000 100%);
+			}
+
+			/* 内容层保持在装饰图之上 */
+			.modern-navbar > .container-fluid {
+				position: relative;
+				z-index: 1;
+			}
+
+			/* 小屏幕隐藏两侧装饰，避免与菜单挤压 */
+			@media (max-width: 767px) {
+				.modern-navbar::before,
+				.modern-navbar::after {
+					display: none;
+				}
+			}
+
+			.modern-navbar .container-fluid {
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: flex-start;
+				row-gap: 0.35rem;
+				max-width: 100%;
+			}
+
+			/* 放大页面时品牌始终贴左，不被挤压或挤到中间 */
+			.modern-navbar .navbar-brand {
+				flex: 0 0 auto;
+				flex-shrink: 0;
+				margin-right: auto;
+				align-self: flex-start;
+				max-width: calc(100% - 3.5rem);
+			}
+
+			.modern-navbar .navbar-collapse {
+				flex-basis: auto;
+				flex-grow: 1;
+				flex-shrink: 1;
+				min-width: 0;
+				max-width: 100%;
+				justify-content: flex-end;
+			}
+			
+			/* 桌面端：导航栏整体向右预留 5% 边距 */
+			@media (min-width: 992px) {
+				.modern-navbar .container,
+				.modern-navbar .container-fluid {
+					width: 100% !important;
+					max-width: 100% !important;
+					padding-right: 5% !important;
+					padding-left: 5% !important; /* 保证 Logo 与页面左侧 5% 间距 */
+				}
+			}
+			
+			/* 中等及更小尺寸/放大视图：压缩内边距并允许导航项换行 */
+			@media (max-width: 1199px) {
+				.modern-navbar .container,
+				.modern-navbar .container-fluid {
+					padding-left: 2% !important;
+					padding-right: 2% !important;
+				}
+				.navbar-nav {
+					flex-wrap: wrap;
+					justify-content: flex-end;
+				}
+				.navbar-nav .nav-link {
+					padding: 0.5rem 0.75rem !important;
+					margin: 0.15rem 0.15rem;
+				}
+			}
+
+			/* 浏览器页面放大时：略缩小品牌与菜单字号，减少横向溢出 */
+			@media (max-width: 1400px) {
+				.brand-text {
+					font-size: clamp(1.35rem, 2.2vw, 2.4rem);
+				}
+				.brand-subtitle {
+					font-size: clamp(0.72rem, 1.1vw, 0.9rem);
+				}
+				.nav-text {
+					font-size: clamp(0.95rem, 1.25vw, 1.25rem);
+				}
+				.nav-link {
+					padding: 0.45rem 0.65rem !important;
+					font-size: clamp(0.85rem, 1.1vw, 1rem);
+				}
+				.modern-navbar .navbar-brand img {
+					width: 52px;
+					height: 52px;
+				}
+			}
+			
+			/* 为固定导航栏预留空间，避免内容被遮挡 */
+			.header-area {
+				margin-top: 0;
+				padding-top: 0;
+			}
+			
+			/* 确保页面内容不被固定导航栏遮挡（高度由 JS 同步 --site-navbar-height） */
+			.antin-contain {
+				padding-top: var(--site-navbar-height, 80px);
+			}
+			
+			/* 对于 tutorial 页面，调整 padding */
+			.tutorial-wrapper {
+				padding-top: 0 !important;
+			}
+			
+			/* 确保 header-area 不占用空间（因为导航栏是固定的） */
+			.header-area {
+				height: 0;
+				overflow: visible;
+			}
+			
+			.brand-stack {
+				display: flex;
+				flex-direction: column;
+				align-items: flex-start;
+				line-height: 1;
+			}
+			.brand-text {
+				font-family: Arial, Helvetica, sans-serif !important;
+				font-weight: 600 !important;
+				font-size: 2.4rem;
+				color: white;
+				letter-spacing: 0.5px;
+				font-style: normal !important;
+				font-variant: normal !important;
+				text-transform: none !important;
+				line-height: 1;
+				position: relative;
+				top: -4px;
+			}
+			.brand-subtitle {
+				font-family: Arial, Helvetica, sans-serif !important;
+				font-size: 0.9rem;
+				font-weight: 400;
+				color: rgba(255, 255, 255, 0.9);
+				letter-spacing: 0.2px;
+				position: relative;
+				top: 2px;
+			}
+			
+			.navbar-brand {
+				transition: transform 0.3s ease;
+			}
+
+			.modern-navbar > .container-fluid > .navbar-brand {
+				margin-left: 0 !important;
+			}
+
+			.modern-navbar .navbar-toggler {
+				flex-shrink: 0;
+				margin-left: auto;
+			}
+			
+			.navbar-brand:hover {
+				transform: scale(1.05);
+			}
+			
+			.navbar-nav .nav-item {
+				display: flex;
+				align-items: center;
+			}
+
+			.nav-link {
+				position: relative;
+				display: inline-flex;
+				align-items: center;
+				padding: 0.6rem 1.0rem !important;
+				margin: 0 0.2rem;
+				border-radius: 6px;
+				transition: all 0.3s ease;
+				font-weight: 600;
+				font-size: 1rem;
+				white-space: nowrap;
+				text-decoration: none !important;
+			}
+
+			.modern-navbar .nav-link::after {
+				content: none !important;
+			}
+
+			.nav-link:hover,
+			.nav-link:focus,
+			.nav-link:active {
+				background-color: rgba(255,255,255,0.1);
+				transform: translateY(-2px);
+				text-decoration: none !important;
+			}
+			
+			/* 移除Browse和Help下拉菜单链接的下划线 */
+			.dropdown-toggle:hover {
+				text-decoration: none !important;
+			}
+			
+			.dropdown-toggle:focus {
+				text-decoration: none !important;
+			}
+			
+			.nav-link i {
+				margin-right: 0.5rem;
+				width: 16px;
+				text-align: center;
+			}
+			
+			.nav-text {
+				font-size: 1.25rem;
+				font-weight: 600;
+			}
+			
+			/* Dropdown styling - light + subtle */
+			.modern-dropdown {
+				background: #f5f9ff !important;
+				border: 1px solid rgba(15, 76, 129, 0.15);
+				border-radius: 10px;
+				box-shadow: 0 12px 30px rgba(15, 76, 129, 0.18);
+				padding: 0.2rem 0;
+				margin-top: 0.35rem;
+				min-width: 210px;
+				z-index: 2011;
+				position: absolute;
+			}
+			
+			.modern-dropdown .dropdown-item {
+				padding: 0.85rem 1.25rem;
+				color: #0f4c81 !important;
+				background: transparent !important;
+				font-weight: 500;
+				font-size: 0.95rem;
+				transition: all 0.2s ease;
+				border: none;
+				display: block;
+				width: 100%;
+				text-align: left;
+			}
+			
+			.modern-dropdown .dropdown-item:hover {
+				background-color: rgba(15, 76, 129, 0.08) !important;
+				color: #0f4c81 !important;
+				transform: none;
+			}
+			
+			/* 确保下拉菜单不被遮挡 */
+			.dropdown {
+				position: relative;
+			}
+			
+			.dropdown-menu {
+				z-index: 1050 !important;
+				position: absolute !important;
+				top: 100% !important;
+				left: 0 !important;
+				transform: none !important;
+			}
+			
+			.modern-dropdown .dropdown-item i {
+				margin-right: 0.75rem;
+				width: 16px;
+				text-align: center;
+			}
+			
+			/* 响应式设计 */
+			@media (max-width: 991px) {
+				.navbar-nav {
+					background: rgba(15, 76, 129, 0.95);
+					border-radius: 8px;
+					margin-top: 1rem;
+					padding: 1rem;
+				}
+				
+				.nav-link {
+					margin: 0.2rem 0;
+					border-radius: 4px;
+				}
+				
+				.modern-dropdown {
+					position: static !important;
+					transform: none !important;
+					box-shadow: none;
+					background: #f5f9ff !important;
+					margin: 0.5rem 0;
+					border: 1px solid rgba(15, 76, 129, 0.15);
+				}
+				
+				.modern-dropdown .dropdown-item {
+					color: #0f4c81 !important;
+					background: transparent !important;
+				}
+				
+				.modern-dropdown .dropdown-item:hover {
+					background-color: rgba(15, 76, 129, 0.1) !important;
+					color: #0f4c81 !important;
+					transform: none;
+				}
+			}
+			
+			/* 移动端汉堡菜单样式 */
+			.navbar-toggler {
+				border: none;
+				padding: 0.25rem 0.5rem;
+			}
+			
+			.menu-icon-bar {
+				background-color: white;
+				height: 3px;
+				width: 25px;
+				margin: 4px 0;
+				transition: all 0.3s ease;
+				border-radius: 2px;
+			}
+			
+			.navbar-toggler:not(.collapsed) .menu-icon-bar:nth-child(1) {
+				transform: rotate(45deg) translate(6px, 6px);
+			}
+			
+			.navbar-toggler:not(.collapsed) .menu-icon-bar:nth-child(2) {
+				opacity: 0;
+			}
+			
+			.navbar-toggler:not(.collapsed) .menu-icon-bar:nth-child(3) {
+				transform: rotate(-45deg) translate(6px, -6px);
+			}
+
+			/* 宽屏导航布局：在大屏上轻微向左“拉开” Logo，同时保证不同电脑上不溢出 */
+			@media (min-width: 1400px) {
+				.modern-navbar .container {
+					/* 让导航在超宽屏下占满可视宽度，Logo 靠左、菜单靠右 */
+					max-width: 100% !important;
+					padding-left: 40px !important;
+					padding-right: 40px !important;
+				}
+
+				.modern-navbar .navbar-brand {
+					/* 将 NatActome 整体向左移动一段距离，但不过度溢出屏幕 */
+				
+				}
+			}
+			
+			/* Footer Quick Links hover effects */
+			.site-footer ul li a {
+				position: relative;
+				display: inline-block;
+				transition: all 0.3s ease;
+			}
+			
+			.site-footer ul li a:hover {
+				opacity: 1 !important;
+				text-decoration: underline !important;
+				transform: translateY(-2px);
+			}
+
+			.site-footer .footer-brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 10px;
+			}
+
+			.site-footer .footer-brand-logo {
+				flex-shrink: 0;
+				width: 64px;
+				height: 64px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				overflow: visible;
+			}
+
+			.site-footer .footer-brand-logo img {
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+				display: block;
+			}
+
+			/* ===== 全站统一加载动画：与 differgene-expression 一致的「跳动条」 ===== */
+			.chart-loader-bars {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				height: 65px;
+			}
+			.chart-loader-bars span {
+				display: inline-block;
+				width: 12px;
+				height: 100%;
+				background: linear-gradient(180deg, #7db3e8 0%, #4a90e2 100%);
+				border-radius: 6px;
+				animation: chartBarPulse 1.2s ease-in-out infinite;
+			}
+			.chart-loader-bars span:nth-child(1) { animation-delay: 0s; }
+			.chart-loader-bars span:nth-child(2) { animation-delay: 0.1s; }
+			.chart-loader-bars span:nth-child(3) { animation-delay: 0.2s; }
+			.chart-loader-bars span:nth-child(4) { animation-delay: 0.3s; }
+			@keyframes chartBarPulse {
+				0%, 100% { height: 24px; }
+				50% { height: 65px; }
+			}
+			/* 紧凑内联版：用于“Loading …”文字旁的小号加载指示 */
+			.chart-loader-bars.is-inline {
+				display: inline-flex;
+				height: 16px;
+				gap: 3px;
+				vertical-align: middle;
+				margin-right: 6px;
+			}
+			.chart-loader-bars.is-inline span {
+				width: 4px;
+				border-radius: 2px;
+				animation: chartBarInline 1s ease-in-out infinite;
+			}
+			.chart-loader-bars.is-inline span:nth-child(1) { animation-delay: 0s; }
+			.chart-loader-bars.is-inline span:nth-child(2) { animation-delay: 0.1s; }
+			.chart-loader-bars.is-inline span:nth-child(3) { animation-delay: 0.2s; }
+			.chart-loader-bars.is-inline span:nth-child(4) { animation-delay: 0.3s; }
+			@keyframes chartBarInline {
+				0%, 100% { height: 5px; }
+				50% { height: 16px; }
+			}
+		</style>
+		{% block style %} 
+		{% endblock %}
+		<!-- ===== 全局分辨率适配层 =====
+		     放在各页面样式之后加载：同一选择器 + !important 时后者生效，
+		     可统一覆盖各页面里写死的 max-width:70vw 容器宽度，实现全站响应式 -->
+		<style>
+			/* 1) 容器宽度随屏幕自适应：中/小屏尽量占满视口，大屏保持留白 */
+			@media (max-width: 1500px) {
+				.antin-contain > .container {
+					max-width: 94vw !important;
+					padding-left: 2vw;
+					padding-right: 2vw;
+				}
+			}
+			@media (max-width: 1200px) {
+				.antin-contain > .container {
+					max-width: 96vw !important;
+					padding-left: 14px;
+					padding-right: 14px;
+				}
+			}
+			@media (max-width: 768px) {
+				.antin-contain > .container {
+					max-width: 100% !important;
+					padding-left: 10px;
+					padding-right: 10px;
+				}
+			}
+
+			/* 2) 内容图片/视频自适应，避免超宽溢出（不影响字体图标） */
+			.antin-contain img,
+			.antin-contain video {
+				max-width: 100%;
+			}
+
+			/* 3) 常见宽表格容器允许横向滚动，避免撑破整页 */
+			.antin-contain .table-responsive,
+			.antin-contain .el-table__body-wrapper,
+			.antin-contain .el-table__header-wrapper {
+				-webkit-overflow-scrolling: touch;
+			}
+
+			/* 4) 超长 ID / 单词自动换行，避免撑破卡片或表格 */
+			.antin-contain td,
+			.antin-contain .cell,
+			.antin-contain .info-text {
+				word-break: break-word;
+				overflow-wrap: anywhere;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="antin-container">
+			<header class="header-area overlay">
+				<nav class="navbar navbar-expand-md navbar-dark modern-navbar">
+					<div class="container-fluid">
+						<a href="{% url 'NPBioAct:home' %}" class="navbar-brand d-flex align-items-center">
+							<img src="{% static 'logo.png' %}?v=2.0" width="64" height="64"
+								class="d-inline-block align-items-center mr-3" alt="Logo">
+							<span class="brand-stack">
+								<span class="brand-text">NatActome</span>
+								<span class="brand-subtitle">Natural Product Bioactivity Database</span>
+							</span>
+						</a>
+						<button type="button" class="navbar-toggler collapsed" data-toggle="collapse"
+							data-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+							<span class="menu-icon-bar"></span>
+							<span class="menu-icon-bar"></span>
+							<span class="menu-icon-bar"></span>
+						</button>
+						<div id="main-nav" class="collapse navbar-collapse">
+							<ul class="navbar-nav ml-auto">
+								<li class="nav-item">
+									<a href="{% url 'NPBioAct:home' %}" class="nav-link" style="{{hoStyle}}">
+										<i class="fas fa-home"></i> <span class="nav-text">Home</span>
+									</a>
+								</li>
+							<li class="nav-item">
+								<a href="{% url 'NPBioAct:search' %}" class="nav-link" style="{{seStyle}}">
+									<i class="fas fa-search"></i> <span class="nav-text">Search</span>
+								</a>
+							</li>
+                                <li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle" data-toggle="dropdown" style="{{brStyle}}">
+										<i class="fas fa-tasks"></i> <span class="nav-text">Browse</span>
+									</a>
+                                    <div class="dropdown-menu modern-dropdown">
+                                        <a href="{% url 'NPBioAct:natural_products' %}" class="dropdown-item">
+											<i class="fas fa-leaf"></i> Natural Products
+										</a>
+                                        <a href="{% url 'NPBioAct:organism' %}" class="dropdown-item">
+											<i class="fas fa-seedling"></i> Organisms
+										</a>
+                                        <a href="{% url 'NPBioAct:target' %}" class="dropdown-item">
+											<i class="fas fa-bullseye"></i> Targets
+										</a>
+                                        <a href="{% url 'NPBioAct:bioactivity' %}" class="dropdown-item">
+											<i class="fas fa-flask"></i> Bioactivities
+										</a>
+                                    </div>
+								</li>
+								<li class="nav-item">
+                                    <a href="{% url 'NPBioAct:molecular_expression' %}" class="nav-link" style="{{smepStyle}}">
+                                        <i class="fas fa-chart-line"></i> <span class="nav-text">NPCPEP</span>
+                                    </a>
+                                </li>
+							
+							<li class="nav-item">
+								<a href="{% url 'NPBioAct:statistics' %}" class="nav-link" style="{{stStyle}}">
+									<i class="fas fa-chart-bar"></i> <span class="nav-text">Statistics</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="{% url 'NPBioAct:tools' %}" class="nav-link" style="{{toolStyle}}">
+									<i class="fas fa-tools"></i> <span class="nav-text">Tools</span>
+								</a>
+							</li>
+							<li class="nav-item">
+								<a href="{% url 'NPBioAct:npchat' %}" class="nav-link" style="{{npchatStyle}}">
+									<i class="fas fa-robot"></i> <span class="nav-text">NPchat</span>
+								</a>
+							</li>
+                                <li class="nav-item dropdown">
+									<a class="nav-link dropdown-toggle" data-toggle="dropdown" style="{{coStyle}}">
+										<i class="fas fa-question-circle"></i> <span class="nav-text">Help</span>
+									</a>
+                                    <div class="dropdown-menu modern-dropdown">
+                                        <a href="{% url 'NPBioAct:tutorial' %}" class="dropdown-item">
+											<i class="fas fa-book"></i> Tutorial
+										</a>
+                                        <a href="{% url 'NPBioAct:contact' %}" class="dropdown-item">
+											<i class="fas fa-envelope"></i> Contact
+										</a>
+										<a href="{% url 'NPBioAct:download' %}" class="dropdown-item">
+											<i class="fas fa-download"></i> Download
+										</a>
+                                    </div>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</nav>
+			</header>
+			{% block home %} 
+			{% endblock %}
+			<div class="antin-contain">
+				<div class="container">
+				{% block main %} 
+				{% endblock %}
+				</div>	
+			</div>
+			<div class="progress-wrap">
+				<svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+					<path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" />
+				</svg>
+			</div>
+			<!-- Site footer -->
+			<footer class="site-footer" style="background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%); color: #f8f9fa; padding: 40px 0 20px 0; margin-top: 40px; border-top: 4px solid rgba(255,255,255,0.15);">
+				<div class="container" id="footer-container">
+					<div class="row">
+						<div class="col-xs-12 col-md-4 mb-4">
+							<div class="footer-brand">
+								<div class="footer-brand-logo">
+									<img src="{% static 'logo.png' %}?v=2.0" width="64" height="64" alt="Logo">
+								</div>
+								<div>
+									<div style="font-size: 20px; font-weight: 700;">NatActome</div>
+									<div style="font-size: 14px; opacity: 0.85;">An Integrated Natural Product Bioactivity Database</div>
+								</div>
+							</div>
+							<p style="margin: 0; font-size: 15px; line-height: 1.6; opacity: 0.9;">
+								An integrated natural product bioactivity database for drug discovery and mechanistic investigation.
+							</p>
+						</div>
+						<div class="col-xs-12 col-md-4 mb-4">
+							<h6 style="font-size: 16px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 14px;">Quick Links</h6>
+							<ul style="list-style: none; padding: 0; margin: 0; font-size: 15px; line-height: 1.8; column-count: 2; column-gap: 20px;">
+								<li><a href="{% url 'NPBioAct:home' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Home</a></li>
+								<li><a href="{% url 'NPBioAct:search' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Search</a></li>
+								<li><a href="{% url 'NPBioAct:natural_products' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Browse</a></li>
+								<li><a href="{% url 'NPBioAct:molecular_expression' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">NPCPEP</a></li>
+								<li><a href="{% url 'NPBioAct:statistics' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Statistics</a></li>
+								<li><a href="{% url 'NPBioAct:tools' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Tools</a></li>
+								<li><a href="{% url 'NPBioAct:npchat' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">NPchat</a></li>
+								<li><a href="{% url 'NPBioAct:tutorial' %}" style="color: #f8f9fa; text-decoration: none; opacity: 0.9;">Help</a></li>
+							</ul>
+						</div>
+						<div class="col-xs-12 col-md-4 mb-4">
+							<h6 style="font-size: 16px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 14px;">Contact</h6>
+							<p style="margin: 0 0 4px 0; font-size: 15px; opacity: 0.95;"><i class="fas fa-envelope" style="margin-right: 8px;"></i> shli@mail.kib.ac.cn</p>
+							<p style="margin: 0 0 4px 0; font-size: 15px; opacity: 0.95;"><i class="fas fa-envelope" style="margin-right: 8px;"></i> liuyan@cdutcm.edu.cn</p>
+							<p style="margin: 0 0 6px 0; font-size: 15px; opacity: 0.95;"><i class="fas fa-envelope" style="margin-right: 8px;"></i> kangjuanjuan@cdutcm.edu.cn</p>
+							<p style="margin: 0 0 10px 0; font-size: 15px; opacity: 0.9;">We typically respond within 24–48 hours.</p>
+						</div>
+					</div>
+					<hr style="border-color: rgba(255,255,255,0.2); margin: 10px 0 16px 0;">
+					<div class="row">
+						<div class="col-12 text-center" style="font-size: 14px; opacity: 0.85;">
+							© 2025–2026 NatActome. All rights reserved.
+						</div>
+					</div>
+				</div>
+			</footer>
+		</div>
+	<script src="{% static 'base/js/jquery.min.js' %}"></script>
+	<script src="{% static 'base/js/popper.min.js' %}"></script>
+	<script src="{% static 'base/js/bootstrap.min.js' %}"></script>
+	<script src="{% static 'base/js/style.js' %}"></script>
+	<script src="{% static 'dataTables/js/jquery.dataTables.min.js' %}"></script>
+	<script src="{% static 'dataTables/js/dataTables.bootstrap4.min.js' %}"></script>	
+	<script>
+		(function () {
+			// 按需加载 echarts（默认不加载，为每页省下约 3.3MB）：
+			// 仅当页面声明 window.__needEcharts = true 且尚未自带 echarts 时才加载本地文件；
+			// 已在页面内自行引入 echarts 的图表页（statistics/differgene）会因 window.echarts 已存在而自动跳过，避免重复下载。
+			// 用 document.write 同步注入，保证依赖 echarts 的后续脚本仍能同步拿到。
+			if (!window.__needEcharts || window.echarts) return;
+			document.write('<script src="{% static 'base/js/echarts.js' %}"><\/script>');
+		})();
+	</script>
+		<script>
+			(function () {
+				function syncSiteNavbarHeight() {
+					var nav = document.querySelector('.modern-navbar');
+					if (!nav) return;
+					var h = Math.ceil(nav.getBoundingClientRect().height);
+					if (h < 1) h = 80;
+					document.documentElement.style.setProperty('--site-navbar-height', h + 'px');
+				}
+
+				function scheduleNavbarHeightSync() {
+					syncSiteNavbarHeight();
+					requestAnimationFrame(syncSiteNavbarHeight);
+				}
+
+				document.addEventListener('DOMContentLoaded', function () {
+					scheduleNavbarHeightSync();
+					var nav = document.querySelector('.modern-navbar');
+					if (nav && typeof ResizeObserver !== 'undefined') {
+						new ResizeObserver(scheduleNavbarHeightSync).observe(nav);
+					}
+					var collapse = document.getElementById('main-nav');
+					if (collapse) {
+						collapse.addEventListener('shown.bs.collapse', scheduleNavbarHeightSync);
+						collapse.addEventListener('hidden.bs.collapse', scheduleNavbarHeightSync);
+					}
+				});
+				window.addEventListener('load', scheduleNavbarHeightSync);
+				window.addEventListener('resize', scheduleNavbarHeightSync);
+				if (window.visualViewport) {
+					window.visualViewport.addEventListener('resize', scheduleNavbarHeightSync);
+				}
+			})();
+
+			(function () {
+				function isBackNavigation(event) {
+					if (event && event.persisted) {
+						return true;
+					}
+					if (window.performance && window.performance.getEntriesByType) {
+						var entries = window.performance.getEntriesByType('navigation');
+						if (entries && entries.length && entries[0].type === 'back_forward') {
+							return true;
+						}
+					} else if (window.performance && window.performance.navigation) {
+						if (window.performance.navigation.type === window.performance.navigation.TYPE_BACK_FORWARD) {
+							return true;
+						}
+					}
+					return false;
+				}
+
+				window.addEventListener('pageshow', function (event) {
+					if (isBackNavigation(event)) {
+						window.location.reload();
+					}
+				});
+			})();
+		</script>
+		{% block js %}
+		{% endblock %}
+	</body>
+</html>

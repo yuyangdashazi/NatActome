@@ -1,0 +1,2964 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: min(90vw, 100%) !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+    
+    /* Loading Animation Styles */
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Structure Loader Bars Animation (与 organism.html 完全一致) */
+    .structure-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 20px;
+    }
+
+    .structure-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #4a90e2 0%, #0f4c81 100%);
+        border-radius: 6px;
+        animation: structureBarPulse 1.2s ease-in-out infinite;
+    }
+
+    .structure-loader-bars span:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .structure-loader-bars span:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .structure-loader-bars span:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+
+    .structure-loader-bars span:nth-child(4) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes structureBarPulse {
+        0%, 100% {
+            height: 24px;
+        }
+        50% {
+            height: 65px;
+        }
+    }
+    
+    .loading-text {
+        color: #0f4c81;
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .loading-dots {
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .loading-dots::after {
+        content: '...';
+        display: inline-block;
+        animation: dots 1.5s infinite;
+        letter-spacing: 2px;
+    }
+    
+    @keyframes dots {
+        0%, 20% { opacity: 0; }
+        40% { opacity: 0.5; }
+        60%, 100% { opacity: 1; }
+    }
+    
+    .table-content {
+        display: none;
+    }
+    
+    .table-content.show {
+        display: block;
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    /* Query Filter Banner */
+    .query-filter-banner {
+        display: none;
+        margin-bottom: 15px;
+        padding: 12px 16px;
+        border-left: 4px solid #0f4c81;
+        border-radius: 8px;
+        background: #eef4fb;
+        color: #0d3d6b;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+    }
+
+    .query-filter-banner i {
+        font-size: 1rem;
+    }
+
+    .query-filter-details {
+        flex: 1;
+    }
+
+    .query-filter-details strong {
+        font-weight: 600;
+    }
+
+    .query-filter-clear {
+        border: none;
+        background: #0f4c81;
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: background 0.2s ease;
+    }
+
+    .query-filter-clear:hover {
+        background: #0d3d6b;
+    }
+    
+    /* Filter Item Styles */
+    .filter-item {
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        padding: 8px 5px;
+    }
+    
+    .filter-item:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-item.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-item.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    .filter-item.selected .el-progress-bar__inner {
+        background-color: #e91e63 !important;
+    }
+    
+    /* Page Header */
+    .page-header {
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 94% 6%, rgba(45, 123, 191, 0.10), transparent 32%),
+            radial-gradient(circle at 4% 100%, rgba(15, 157, 140, 0.06), transparent 30%),
+            linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 58%, #f8fcff 100%);
+        border: 1px solid #dbeaf8;
+        border-radius: 18px;
+        color: #123f63;
+        padding: clamp(22px, 3vw, 32px) clamp(22px, 4vw, 40px);
+        width: 100%;
+        max-width: 100%;
+        margin: 24px auto;
+        box-shadow: 0 12px 32px rgba(15, 76, 129, 0.07);
+        box-sizing: border-box;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #123f63;
+        font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+    }
+
+    .page-header h1 > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        margin-right: 12px;
+        border-radius: 14px;
+        background: #e2f0fb;
+        color: #0f4c81;
+        font-size: 1.15rem;
+        vertical-align: middle;
+    }
+
+    .page-header p {
+        margin: 10px 0 0 0;
+        max-width: 920px;
+        color: #526478;
+        font-size: 0.98rem;
+        line-height: 1.7;
+        opacity: 1;
+    }
+
+    .help-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin-left: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #d8e9f7;
+        color: #2d7bbf;
+        font-size: 0.88rem;
+        line-height: 1;
+        cursor: pointer;
+        text-decoration: none;
+        position: relative;
+        top: -1px;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        vertical-align: middle;
+    }
+
+    .help-icon:hover {
+        background: #eef7ff;
+        color: #0f4c81;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 76, 129, 0.10);
+        text-shadow: none;
+    }
+    
+    .compound-detail-container {
+        /* 主体内容容器：在大屏上限制最大宽度，小屏和不同分辨率下保持自适应 */
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-top: 20px;
+        margin-bottom: 40px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+        /* 内部表格过宽时允许横向滚动，而不是整体超出视口 */
+        position: relative;
+    }
+    
+    .filter-sidebar {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .filter-section {
+        margin-bottom: 20px;
+    }
+    
+    .filter-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        cursor: pointer;
+        color: #000;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-title:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        transform: translateY(-1px);
+    }
+    
+    .filter-title i {
+        font-size: 12px;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        margin-left: 10px;
+    }
+    
+    .filter-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        padding: 8px 5px;
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .filter-sidebar .filter-item .el-col-18 {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 75%;
+    }
+
+    .filter-sidebar .filter-item .el-col-6 {
+        flex: 0 0 auto;
+        min-width: 0;
+        margin-top: 20px;
+        text-align: right;
+        white-space: nowrap;
+    }
+    
+    .filter-item:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-item.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-item.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    .filter-item span {
+        font-size: 14px;
+    }
+    
+    .progress-bar {
+        height: 17px;
+        background-color: #f0f0f0;
+        border-radius: 3px;
+        margin: 5px 0;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background-color: #007bff;
+        transition: width 0.3s ease;
+    }
+    
+    /* Update progress bar color to dark blue */
+    .el-progress-bar__inner {
+        background-color: #1565c0 !important;
+    }
+    
+    .filter-item.selected .el-progress-bar__inner {
+        background-color: #e91e63 !important;
+    }
+    
+    /* Element UI Progress Bar Styles */
+    .el-progress {
+        position: relative;
+        line-height: 1;
+    }
+    
+    .el-progress--line {
+        width: 100%;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    
+    .el-progress--text-inside .el-progress-bar {
+        padding-right: 0;
+        margin-right: 0;
+    }
+    
+    .el-progress-bar {
+        padding-right: 50px;
+        display: inline-block;
+        vertical-align: middle;
+        width: 100%;
+        margin-right: -55px;
+        box-sizing: border-box;
+    }
+    
+    .el-progress-bar__outer {
+        height: 17px;
+        width: 100%;
+        max-width: 168px;
+        border-radius: 100px;
+        background-color: #cecfcf;
+        overflow: hidden;
+        position: relative;
+        vertical-align: middle;
+    }
+    
+    .el-progress-bar__inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background-color: #409eff;
+        text-align: right;
+        border-radius: 100px;
+        line-height: 1;
+        white-space: nowrap;
+        transition: width 0.6s ease;
+    }
+    
+    .el-progress-bar__innerText {
+        display: inline-block;
+        vertical-align: middle;
+        color: #fff;
+        font-size: 12px;
+        margin: 0 5px;
+    }
+    
+    .progress-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        font-size: 12px;
+        line-height: 17px;
+        color: #333;
+    }
+    
+    .compound-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .compound-card {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        text-align: center;
+        background: white;
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .compound-card:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .compound-image {
+        width: 100%;
+        height: 180px; /* 与 compound_detail 保持一致 */
+        background: white;
+        border: 1px solid #eee;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #666;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .compound-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+    
+    .compound-image img[src$=".svg"] {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .compound-id {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .compound-name {
+        font-size: 14px;
+        color: #666;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding: 10px 0;
+    }
+    
+    .pagination-info {
+        font-size: 14px;
+        color: #666;
+    }
+    
+    .pagination-buttons {
+        display: flex;
+        gap: 5px;
+    }
+    
+    .pagination-buttons a, .pagination-buttons span {
+        padding: 5px 10px;
+        border: 1px solid #ddd;
+        text-decoration: none;
+        color: #333;
+        border-radius: 3px;
+    }
+    
+    .pagination-buttons a:hover {
+        background-color: #f5f5f5;
+    }
+    
+    .pagination-buttons .current {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+    
+    .pagination-buttons .disabled {
+        color: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .filter-toggle {
+        background: #0f4c81;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .filter-content {
+        display: block;
+    }
+    
+    .filter-content.hidden {
+        display: none;
+    }
+    
+    .main-content {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        align-items: flex-start;
+    }
+    
+    .sidebar {
+        width: 300px;
+        max-width: 100%;
+        flex-shrink: 0;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+    
+    .content-area {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+    
+    .results-header {
+        background: #e3f2fd;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        min-width: 0;
+    }
+    
+    .results-count {
+        font-weight: bold;
+    }
+    
+    .export-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .export-btn {
+        background: #0f4c81;
+        color: white;
+        padding: 5px 15px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    
+    .export-btn:hover {
+        background: #0a3a6b;
+    }
+    
+    .export-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .el-checkbox {
+        display: inline-block;
+        position: relative;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1;
+        white-space: nowrap;
+        user-select: none;
+    }
+    
+    .el-checkbox__input {
+        white-space: nowrap;
+        cursor: pointer;
+        outline: none;
+        display: inline-block;
+        line-height: 1;
+        position: relative;
+        vertical-align: middle;
+    }
+    
+    .el-checkbox__inner {
+        display: inline-block;
+        position: relative;
+        border: 1px solid #dcdfe6;
+        border-radius: 3px;
+        box-sizing: border-box;
+        width: 18px;
+        height: 18px;
+        background-color: #fff;
+        z-index: 1;
+        transition: border-color .25s cubic-bezier(.71,-.46,.29,1.46),background-color .25s cubic-bezier(.71,-.46,.29,1.46);
+    }
+    
+    .el-checkbox__inner:hover {
+        border-color: #409eff;
+    }
+    
+    .el-checkbox__inner:after {
+        box-sizing: content-box;
+        content: "";
+        border: 2px solid #fff;
+        border-left: 0;
+        border-top: 0;
+        height: 8px;
+        left: 5px;
+        position: absolute;
+        top: 1px;
+        transform: rotate(45deg) scaleY(0);
+        width: 4px;
+        transition: transform .15s ease-in .05s;
+        transform-origin: center;
+    }
+    
+    .el-checkbox__original {
+        opacity: 0;
+        outline: none;
+        position: absolute;
+        margin: 0;
+        width: 0;
+        height: 0;
+        z-index: -1;
+    }
+    
+    .el-checkbox__input.is-checked .el-checkbox__inner {
+        background-color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-checkbox__input.is-checked .el-checkbox__inner:after {
+        transform: rotate(45deg) scaleY(1);
+    }
+    
+    .el-checkbox-group {
+        font-size: 0;
+    }
+    
+    .compound-card {
+        position: relative;
+    }
+    
+    /* 确保页面内容不会影响底部footer */
+    .antin-contain {
+        min-height: calc(100vh - 200px);
+        padding-bottom: 60px;
+    }
+    
+    /* 确保分页控件有足够的底部间距 */
+    .pagination-controls {
+        margin-bottom: 40px;
+    }
+    
+    /* Pagination Styles from organism.html */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    /* Pagination Styles - 与 organism.html 完全一致 */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-select {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .el-select .el-input {
+        width: 80px;
+        margin: 0;
+    }
+    
+    .el-select .el-input__inner {
+        padding: 0 8px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        background: #fff;
+        color: #606266;
+        font-size: 14px;
+        font-family: Arial, sans-serif;
+        cursor: pointer;
+    }
+    
+    .el-select .el-input__inner:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    /* 确保输入框有相对定位，以便箭头绝对定位 */
+    .el-input {
+        position: relative;
+    }
+    
+    /* 调整输入框内容区域，为箭头留出空间 */
+    .el-input__inner {
+        padding-right: 30px;
+    }
+    
+    .el-pagination__sizes .el-input {
+        width: 110px !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        position: relative;
+    }
+    
+    .el-pagination__sizes .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        font-size: 14px !important;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+        border: 1px solid #dcdfe6 !important;
+        border-radius: 4px !important;
+        background: #fff !important;
+        color: #606266 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:hover {
+        border-color: #409eff !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:focus {
+        outline: none !important;
+        border-color: #409eff !important;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+    }
+    
+    .el-pagination .btn-prev {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-next {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    /* Icon styles for pagination buttons */
+    .el-pagination .btn-prev i,
+    .el-pagination .btn-next i {
+        font-size: 14px;
+        line-height: 1;
+        display: inline-block;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        line-height: 30px;
+    }
+    
+    /* Fallback for missing icon fonts */
+    .el-pagination .btn-prev:before {
+        content: '‹';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-next:before {
+        content: '›';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-prev:hover:not(:disabled),
+    .el-pagination .btn-next:hover:not(:disabled) {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+        opacity: 0.6;
+        border-color: #e4e7ed;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0;
+        padding: 0 !important;
+    }
+    
+    .el-pager .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin: 0 8px;
+        transition: all 0.3s;
+    }
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    /* Ellipsis styles for pagination */
+    .el-pager .number:not(.active):not(:hover) {
+        pointer-events: auto;
+    }
+    
+    .el-pager .number[style*="pointer-events: none"] {
+        border: none;
+        background: transparent;
+        color: #606266;
+    }
+    
+    .el-pager .number[style*="pointer-events: none"]:hover {
+        color: #606266;
+        border: none;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+    }
+    
+    .el-pagination__editor input {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    /* Select Dropdown Styles */
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background: #fff !important;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        margin-top: 4px;
+    }
+    
+    .el-select-dropdown.show {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    .el-select-dropdown__list {
+        margin: 6px 0;
+        padding: 0;
+        list-style: none;
+        position: relative;
+        z-index: 9999999 !important;
+        background: #fff !important;
+    }
+    
+    .el-select-dropdown__item {
+        padding: 8px 16px;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+        color: #606266;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        position: relative;
+        z-index: 9999999 !important;
+        background: #fff !important;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #409eff !important;
+        color: #fff !important;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff !important;
+        font-weight: 500;
+        background-color: #f0f9ff !important;
+    }
+    
+    .el-select-dropdown__item.selected:hover {
+        background-color: #409eff !important;
+        color: #fff !important;
+    }
+    
+    /* 页面大小选择器箭头样式 */
+    .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: all 0.3s !important;
+        cursor: pointer !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 100 !important;
+        pointer-events: auto !important;
+    }
+    
+    /* 确保页面大小选择器的箭头容器可以点击 */
+    .el-pagination__sizes .el-input__suffix,
+    .el-pagination__sizes .el-input__suffix-inner,
+    .el-pagination__sizes .el-input__icon {
+        pointer-events: auto !important;
+        z-index: 100 !important;
+    }
+    
+    /* Element UI图标样式 - 使用Unicode字符确保显示 */
+    .el-icon-arrow-down:before {
+        content: "▼" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-icon-arrow-up:before {
+        content: "▲" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+
+    /* 页面放大（视口变窄）时：保持左右布局，内容可收缩/换行，避免被裁切 */
+    @media (max-width: 1400px) {
+        .compound-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .page-header {
+            padding: 24px clamp(18px, 3vw, 34px);
+        }
+        .page-header h1 {
+            font-size: clamp(1.5rem, 2.3vw, 2rem);
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .compound-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .sidebar {
+            width: min(300px, 32vw);
+        }
+        .main-content {
+            gap: 12px;
+        }
+        .el-pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+            row-gap: 10px;
+        }
+        .el-pagination__total {
+            margin-right: 8px;
+        }
+        .el-pagination__jump {
+            margin-left: 8px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .compound-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .sidebar {
+            width: min(280px, 38vw);
+        }
+        .filter-sidebar {
+            padding: 14px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .antin-contain > .container {
+            max-width: 100% !important;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+        .page-header {
+            margin: 18px auto;
+            padding: 20px 18px;
+            border-radius: 16px;
+        }
+        .page-header h1 {
+            font-size: 1.35rem;
+            line-height: 1.3;
+        }
+        .page-header h1 > i {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            border-radius: 11px;
+            font-size: 1rem;
+        }
+        .page-header p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .help-icon {
+            width: 26px;
+            height: 26px;
+            margin-left: 6px;
+            font-size: 0.78rem;
+            top: 0;
+        }
+        .compound-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .compound-image {
+            height: 140px;
+        }
+    }
+    
+</style>
+{% endblock %}
+
+{% block main %}
+{% csrf_token %}
+<!-- Browse Natural Products 标题 -->
+<div class="page-header">
+    <h1><i class="fas fa-leaf"></i> Browse Natural Products
+        <a href="{% url 'NPBioAct:tutorial' %}#browse-natural-products" class="help-icon" title="Learn how to browse natural products">
+            <i class="fas fa-question-circle"></i>
+        </a>
+    </h1>
+    <p>Explore comprehensive natural product data including chemical properties, biological activities, and taxonomy information</p>
+</div>
+
+<!-- Main Content -->
+<div id="main-content" class="compound-detail-container">
+    <div class="row">
+        <div class="col-12">
+    
+    <div class="main-content">
+        <!-- Sidebar with filters -->
+        <div class="sidebar">
+            <div class="filter-sidebar">
+                <div class="filter-toggle" onclick="toggleFilters()">
+                    <span>
+                        <i class="fas fa-filter"></i> Filter Options
+                        <span class="selected-count" style="display: none; margin-left: 10px; font-size: 12px; color: #0f4c81; font-weight: 600;"></span>
+                    </span>
+                    <i class="fas fa-chevron-up" id="filter-icon"></i>
+                </div>
+                
+                <div class="filter-content" id="filter-content" style="display: block;">
+                    <!-- Taxonomy (Kingdom) Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('taxonomy')">
+                            <span>Taxonomy (Kingdom)</span>
+                            <i class="fas fa-chevron-up" id="taxonomy-icon"></i>
+                        </div>
+                        <div class="filter-items" id="taxonomy-items" style="display: block;">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Loading filter options...
+                                                </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Molecular Weight Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('molecular')">
+                            <span>Molecular Weight</span>
+                            <i class="fas fa-chevron-up" id="molecular-icon"></i>
+                        </div>
+                        <div class="filter-items" id="molecular-items" style="display: block;">
+                            <div style="padding: 15px; text-align: center; color: #999;">
+                                <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span> Loading filter options...
+                                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content area -->
+        <div class="content-area">
+            <!-- Loading Animation -->
+            <div id="loading-container" class="loading-container">
+                <div class="structure-loader-bars" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="loading-text">
+                    Loading Natural Products Data
+                </div>
+            </div>
+            
+            <!-- Main Content (initially hidden) -->
+            <div id="table-content" class="table-content">
+            <!-- Query Filter Banner -->
+            <div id="query-filter-banner" class="query-filter-banner" role="status" aria-live="polite" style="display: none;"></div>
+            <!-- Results header -->
+            <div class="results-header">
+                <div class="results-count">
+                    <label class="el-checkbox">
+                        <span class="el-checkbox__input">
+                            <span class="el-checkbox__inner"></span>
+                            <input type="checkbox" id="select-all" class="el-checkbox__original" value="">
+                        </span>
+                        <span class="el-checkbox__label"></span>
+                    </label>
+                    <b id="selected-count">0</b> Selected -
+                    <a href="#" id="select-all-link">Select All</a>
+                    <span id="total-count-display">{{ page_obj.paginator.count }}</span> Natural Products Found
+                        <span id="filter-status" style="margin-left: 10px; color: #0f4c81; font-weight: 600;"></span>
+                </div>
+                <div class="export-buttons">
+                    <button class="export-btn" id="download-sdf" disabled>
+                        <i class="fas fa-download"></i> SDF
+                    </button>
+                    <button class="export-btn" id="download-tsv" disabled>
+                        <i class="fas fa-download"></i> TSV
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Natural Products Grid -->
+                <div class="compound-grid" id="compound-grid">
+                    <!-- 数据将通过 AJAX 动态加载 -->
+            </div>
+            
+            <!-- Pagination -->
+            <div class="block" style="margin-top: 15px;">
+                <div class="el-pagination" align="right" id="naturalProductsPagination">
+                    <span class="el-pagination__total" id="totalCount">Total 0</span>
+                    <div class="el-pagination__sizes">
+                        <div class="el-select el-select--mini">
+                            <div class="el-input el-input--mini">
+                                <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="naturalProductsPageSizeSelect">
+                                <span class="el-input__suffix">
+                                    <span class="el-input__suffix-inner">
+                                        <i class="el-select__caret el-input__icon el-icon-arrow-down" id="naturalProductsArrow"></i>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-prev" id="naturalProductsPrevBtn">
+                        <i class="el-icon-arrow-left"></i>
+                    </button>
+                    <ul class="el-pager" id="naturalProductsPageNumbers">
+                        <!-- 页码将通过JavaScript动态生成 -->
+                    </ul>
+                    <button type="button" class="btn-next" id="naturalProductsNextBtn">
+                        <i class="el-icon-arrow-right"></i>
+                    </button>
+                    <span class="el-pagination__jump">Go to
+                        <div class="el-input el-pagination__editor is-in-pagination">
+                            <input type="number" autocomplete="off" min="1" class="el-input__inner" id="naturalProductsJumpInput">
+                        </div>
+                    </span>
+                </div>
+            </div>
+            </div> <!-- 关闭 table-content -->
+        </div>
+    </div>
+    </div> <!-- 关闭 col-12 -->
+    </div> <!-- 关闭 row -->
+</div> <!-- 关闭 compound-detail-container -->
+{% endblock %}
+
+{% block js %}
+<script>
+// Static data for Natural Products Filter Options (using real API data)
+// Initial filter options (no filters applied)
+const staticNaturalProductsFilters = {
+    kingdom_stats: [
+        { Kingdom: 'Viridiplantae', count: 113582, percentage: 43.746 },
+        { Kingdom: 'Fungi', count: 48788, percentage: 18.791 },
+        { Kingdom: 'Metazoa', count: 47885, percentage: 18.443 },
+        { Kingdom: 'Bacillati', count: 25932, percentage: 9.988 },
+        { Kingdom: 'Pseudomonadati', count: 8713, percentage: 3.356 },
+        { Kingdom: 'Plantae', count: 6919, percentage: 2.665 },
+        { Kingdom: 'Chromista', count: 6894, percentage: 2.655 },
+        { Kingdom: 'Others', count: 899, percentage: 0.346 },
+    ],
+    mw_stats: [
+        { range: '[0 to 100)', count: 788, percentage: 0.353 },
+        { range: '[100 to 200)', count: 13722, percentage: 6.148 },
+        { range: '[200 to 300)', count: 41265, percentage: 18.49 },
+        { range: '[300 to 400)', count: 55920, percentage: 25.056 },
+        { range: '[400 to 500)', count: 43376, percentage: 19.436 },
+        { range: '[500 to 600)', count: 24351, percentage: 10.911 },
+        { range: '[600 to 700)', count: 14319, percentage: 6.416 },
+        { range: '[700 to 800)', count: 9051, percentage: 4.056 },
+        { range: '[800 to 900)', count: 5923, percentage: 2.654 },
+        { range: '[900 to 1000)', count: 3935, percentage: 1.763 },
+        { range: '[1000 to ∞)', count: 10528, percentage: 4.717 },
+    ],
+    total_count: 223178
+};
+
+// Global variables
+let allProductsData = []; // All data loaded from server
+let filteredData = []; // Filtered data based on current filters
+let displayedData = []; // Data to display on current page
+let currentPage = 1;
+let pageSize = 20;
+let totalRecords = 0;
+let totalPages = 0;
+let currentRequestId = 0; // Request ID to handle concurrent requests
+let filterDebounceTimer = null; // Debounce timer for filter operations
+
+// Loading animation management (与 molecular_expression.html 一致)
+function showLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'flex';
+    document.getElementById('table-content').classList.remove('show');
+}
+
+function hideLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'none';
+    document.getElementById('table-content').classList.add('show');
+}
+
+// Load products data for a specific page (server-side pagination)
+function loadProductsData(page = 1) {
+    showLoadingAnimation();
+    
+    // Get parameters from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Build URL with only parameters that have values
+    const params = new URLSearchParams();
+    params.set('page', page.toString());
+    params.set('per_page', pageSize.toString());
+    
+    // Copy only URL parameters that have non-empty values
+    // Use append() instead of set() to preserve multiple values for the same parameter
+    for (const [key, value] of urlParams.entries()) {
+        // Skip page and per_page as we set them explicitly
+        // Only add parameters that have actual values (not empty strings)
+        if (key !== 'page' && key !== 'per_page' && value && value.trim() !== '') {
+            params.append(key, value);
+        }
+    }
+    
+    const url = '/natactome/api/natural-products-data/?' + params.toString();
+    
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => {
+                    throw new Error('Network response was not ok: ' + response.status);
+                });
+            }
+            return response.json();
+        })
+        .then(jsonData => {
+            // Store only current page data (not all data)
+            displayedData = jsonData.data || [];
+            totalRecords = jsonData.total || 0;
+            totalPages = jsonData.total_pages || 1;
+            currentPage = jsonData.page || page;
+            
+            // Show query banner if URL parameters exist
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetCountRange = urlParams.get('target_count_range');
+            const bioactivityCountRange = urlParams.get('bioactivity_count_range');
+            const bioactiveBioactivity = urlParams.get('bioactive_bioactivity');
+            const bioactivityName = urlParams.get('bioactivity');
+            if (bioactiveBioactivity) {
+                showQueryBanner('Bioactive Natural Products', decodeURIComponent(bioactiveBioactivity), totalRecords);
+            } else if (bioactivityName) {
+                showQueryBanner('Bioactivity', decodeURIComponent(bioactivityName), totalRecords);
+            } else if (targetCountRange) {
+                showQueryBanner('Target Count Range', targetCountRange, totalRecords);
+            } else if (bioactivityCountRange) {
+                showQueryBanner('Bioactivity Count Range', bioactivityCountRange, totalRecords);
+            } else {
+                hideQueryBanner();
+            }
+            
+            // Render current page
+            renderProductsGrid();
+            
+            // Update pagination
+            updatePaginationInfo();
+            
+            // Update selected count and filter status
+            updateSelectedCount();
+            
+            // Hide loading animation after minimum display time (reduced for faster response)
+            setTimeout(function() {
+                hideLoadingAnimation();
+                // Initialize page functionality after loading
+                initializePageFunctionality();
+            }, 300);
+        })
+        .catch(error => {
+            console.error('Error loading data:', error);
+            hideLoadingAnimation();
+            document.getElementById('compound-grid').innerHTML = 
+                '<div class="col-12 text-center" style="padding: 50px;">' +
+                '<h4>Error loading data</h4>' +
+                '<p>' + error.message + '</p>' +
+                '<p>Please check the console for more details.</p>' +
+                '</div>';
+        });
+}
+
+// Note: Filtering is now handled server-side, so we don't need applyFiltersLocally anymore
+// When filters change, we reload data from server with the new filters
+
+// Render current page data (now just renders the already loaded displayedData)
+function renderCurrentPage() {
+    renderProductsGrid();
+}
+
+// Render products grid
+function renderProductsGrid() {
+    const grid = document.getElementById('compound-grid');
+    
+    if (displayedData.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center" style="padding: 50px;">' +
+            '<h4>No natural products found</h4>' +
+            '<p>Try adjusting your filters or search criteria.</p>' +
+            '</div>';
+        return;
+    }
+    
+    let html = '';
+    displayedData.forEach(np => {
+        html += `
+            <div class="compound-card">
+                <div role="group" aria-label="checkbox-group" class="el-checkbox-group" style="position: absolute; top: 9px;">
+                    <label class="el-checkbox">
+                        <span class="el-checkbox__input">
+                            <span class="el-checkbox__inner"></span>
+                            <input type="checkbox" class="el-checkbox__original compound-checkbox" value="${np.NP_Id}" data-np-id="${np.NP_Id}">
+                        </span>
+                        <span class="el-checkbox__label"></span>
+                    </label>
+                </div>
+                <div class="compound-image">
+                    <img src="/natactome/structure-image/${np.NP_Id}/" 
+                         alt="2D Structure for ${np.NP_Id}" 
+                         style="width: 100%; height: 100%; object-fit: contain; opacity: 0;"
+                         onload="this.style.opacity='1'; this.nextElementSibling.style.display='none';"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.nextElementSibling.textContent='No Structure';"
+                         crossorigin="anonymous">
+                    <div style="font-size: 10px; color: #999; display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa;">Loading...</div>
+                </div>
+                <div class="compound-id" style="cursor: pointer;">
+                    <a href="/natactome/compound-detail/${np.NP_Id}/" style="color: #0f4c81; text-decoration: none;">${np.NP_Id}</a>
+                </div>
+                <div class="compound-name" title="${np.NP_Name}">
+                    ${np.NP_Name.length > 20 ? np.NP_Name.substring(0, 17) + '...' : np.NP_Name}
+                </div>
+                ${np.Molecular_Weight ? `<div style="font-size: 14px; color: #666; margin-top: 5px;">MW: ${parseFloat(np.Molecular_Weight).toFixed(1)}</div>` : ''}
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+    
+    // Re-bind checkbox events after rendering
+    bindCompoundCheckboxes();
+}
+
+// Update pagination info and controls
+function updatePaginationInfo() {
+    // Update total count in pagination
+    document.getElementById('totalCount').textContent = 'Total ' + totalRecords;
+    
+    // Update total count display in results header
+    const totalCountDisplay = document.getElementById('total-count-display');
+    if (totalCountDisplay) {
+        totalCountDisplay.textContent = totalRecords;
+    }
+    
+    // Update page size selector
+    const pageSizeSelect = document.getElementById('naturalProductsPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = pageSize + ' / page';
+    }
+    
+    // Initialize page size dropdown
+    initializePageSizeDropdown();
+    
+    // Update prev/next buttons
+    const prevBtn = document.getElementById('naturalProductsPrevBtn');
+    const nextBtn = document.getElementById('naturalProductsNextBtn');
+    
+    if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+        prevBtn.onclick = function() {
+            if (currentPage > 1) {
+                loadProductsData(currentPage - 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+    }
+    
+    if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.onclick = function() {
+            if (currentPage < totalPages) {
+                loadProductsData(currentPage + 1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+    }
+    
+    // Update page numbers (with ellipsis for many pages - 借鉴 organism.html)
+    const pageNumbers = document.getElementById('naturalProductsPageNumbers');
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        // 计算可见页码范围
+        const maxVisible = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+        
+        if (endPage - startPage < maxVisible - 1) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+        
+        // 显示第一页
+        if (startPage > 1) {
+            var firstPageBtn = document.createElement('li');
+            firstPageBtn.className = 'number';
+            firstPageBtn.textContent = '1';
+            firstPageBtn.style.cursor = 'pointer';
+            firstPageBtn.onclick = function() {
+                loadProductsData(1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            pageNumbers.appendChild(firstPageBtn);
+            
+            // 如果startPage > 2，显示省略号
+            if (startPage > 2) {
+                var ellipsis1 = document.createElement('li');
+                ellipsis1.className = 'number';
+                ellipsis1.textContent = '...';
+                ellipsis1.style.cursor = 'default';
+                ellipsis1.style.pointerEvents = 'none';
+                pageNumbers.appendChild(ellipsis1);
+            }
+        }
+        
+        // 显示中间的页码
+        for (let i = startPage; i <= endPage; i++) {
+            const pageBtn = document.createElement('li');
+            pageBtn.className = 'number' + (i === currentPage ? ' active' : '');
+            pageBtn.textContent = i;
+            pageBtn.style.cursor = 'pointer';
+            const pageNum = i; // Capture in closure
+            pageBtn.onclick = function() {
+                loadProductsData(pageNum);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            pageNumbers.appendChild(pageBtn);
+        }
+        
+        // 显示最后一页
+        if (endPage < totalPages) {
+            // 如果endPage < totalPages - 1，显示省略号
+            if (endPage < totalPages - 1) {
+                var ellipsis2 = document.createElement('li');
+                ellipsis2.className = 'number';
+                ellipsis2.textContent = '...';
+                ellipsis2.style.cursor = 'default';
+                ellipsis2.style.pointerEvents = 'none';
+                pageNumbers.appendChild(ellipsis2);
+            }
+            
+            var lastPageBtn = document.createElement('li');
+            lastPageBtn.className = 'number';
+            lastPageBtn.textContent = totalPages;
+            lastPageBtn.style.cursor = 'pointer';
+            lastPageBtn.onclick = function() {
+                loadProductsData(totalPages);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            pageNumbers.appendChild(lastPageBtn);
+        }
+    }
+    
+    // Update jump input
+    const jumpInput = document.getElementById('naturalProductsJumpInput');
+    if (jumpInput) {
+        jumpInput.max = totalPages;
+        jumpInput.value = currentPage;
+        jumpInput.placeholder = '1';
+        
+        // Remove old event listeners by cloning
+        const newJumpInput = jumpInput.cloneNode(true);
+        jumpInput.parentNode.replaceChild(newJumpInput, jumpInput);
+        
+        newJumpInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                let page = parseInt(this.value);
+                if (isNaN(page) || page < 1) page = 1;
+                if (page > totalPages) page = totalPages;
+                if (page >= 1 && page <= totalPages) {
+                    loadProductsData(page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+        });
+        
+        newJumpInput.addEventListener('click', function() {
+            this.select();
+        });
+    }
+}
+
+// Initialize page size dropdown
+function initializePageSizeDropdown() {
+    const pageSizeSelect = document.getElementById('naturalProductsPageSizeSelect');
+    if (!pageSizeSelect) return;
+    
+    // Check if dropdown already exists
+    let dropdown = document.getElementById('pageSize-dropdown');
+    if (!dropdown) {
+        dropdown = document.createElement('div');
+        dropdown.id = 'pageSize-dropdown';
+        dropdown.className = 'el-select-dropdown';
+        dropdown.style.display = 'none';
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.style.backgroundColor = 'white';
+        dropdown.style.border = '1px solid #e4e7ed';
+        dropdown.style.borderRadius = '4px';
+        dropdown.style.boxShadow = '0 2px 12px 0 rgba(0, 0, 0, 0.1)';
+        dropdown.style.minWidth = '100px';
+        
+        const options = [10, 20, 50, 100];
+        dropdown.innerHTML = options.map(size => 
+            `<div class="el-select-dropdown__item" data-value="${size}" style="padding: 8px 15px; cursor: pointer;">${size} / page</div>`
+        ).join('');
+        
+        document.body.appendChild(dropdown);
+        
+        // 下拉位置更新
+        function updateDropdownPosition() {
+            const rect = pageSizeSelect.getBoundingClientRect();
+            dropdown.style.left = rect.left + 'px';
+            dropdown.style.top = (rect.bottom + 5) + 'px';
+        }
+
+        // 处理下拉项点击
+        dropdown.addEventListener('click', function(e) {
+            if (e.target.classList.contains('el-select-dropdown__item')) {
+                const newPageSize = parseInt(e.target.getAttribute('data-value'));
+                pageSize = newPageSize;
+                currentPage = 1;
+                dropdown.style.display = 'none';
+                const arrow = document.getElementById('naturalProductsArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+                // Reload data from server with new page size
+                loadProductsData(1);
+            }
+        });
+        
+        // 输入框点击显示/隐藏（避免拦截箭头点击）
+        pageSizeSelect.addEventListener('click', function(e) {
+            if (e.target.closest('.el-select__caret') || e.target.closest('.el-input__suffix') || e.target.closest('.el-input__icon')) {
+                return;
+            }
+            e.stopPropagation();
+            const isVisible = dropdown.style.display === 'block';
+            dropdown.style.display = isVisible ? 'none' : 'block';
+            
+            const arrow = document.getElementById('naturalProductsArrow');
+            if (arrow) {
+            if (!isVisible) {
+                    arrow.classList.remove('el-icon-arrow-down');
+                    arrow.classList.add('el-icon-arrow-up');
+                } else {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+            
+            if (!isVisible) {
+                updateDropdownPosition();
+            }
+        });
+
+        // 箭头点击显示/隐藏（捕获阶段，优先于输入框）
+        const naturalProductsArrow = document.getElementById('naturalProductsArrow');
+        if (naturalProductsArrow) {
+            naturalProductsArrow.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                
+                if (!isVisible) {
+                    naturalProductsArrow.classList.remove('el-icon-arrow-down');
+                    naturalProductsArrow.classList.add('el-icon-arrow-up');
+                    updateDropdownPosition();
+                } else {
+                    naturalProductsArrow.classList.remove('el-icon-arrow-up');
+                    naturalProductsArrow.classList.add('el-icon-arrow-down');
+                }
+            }, true);
+        }
+        
+        // 点击外部关闭
+        document.addEventListener('click', function(e) {
+            if (!pageSizeSelect.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+                const arrow = document.getElementById('naturalProductsArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+        });
+
+        // 滚动和窗口变化时更新位置
+        window.addEventListener('scroll', updateDropdownPosition);
+        window.addEventListener('resize', updateDropdownPosition);
+    }
+}
+
+// Load filter options
+function loadFilterOptions() {
+    // Get parameters from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Initialize selectedFilters from URL parameters
+    initializeSelectedFiltersFromURL(urlParams);
+    
+    // Check if there are any filter parameters in URL
+    const hasFilters = Array.from(urlParams.entries()).some(([key, value]) => {
+        return value && value.trim() !== '';
+    });
+    
+    // If no filters, use static data for initial display
+    if (!hasFilters) {
+        // Use static data for initial display
+        const data = staticNaturalProductsFilters;
+        
+        renderTaxonomyFilters(data.kingdom_stats || []);
+        renderMolecularWeightFilters(data.mw_stats || []);
+        // Re-bind filter click events after rendering
+        bindFilterEvents();
+        return;
+    }
+    
+    // Build API URL with only parameters that have values
+    let apiUrl = '/natactome/api/natural-products-filters/';
+    const params = new URLSearchParams();
+    
+    // Copy only URL parameters that have non-empty values
+    // Use append() instead of set() to preserve multiple values for the same parameter
+    for (const [key, value] of urlParams.entries()) {
+        // Only add parameters that have actual values (not empty strings)
+        if (value && value.trim() !== '') {
+            params.append(key, value);
+        }
+    }
+    
+    if (params.toString()) {
+        apiUrl += '?' + params.toString();
+    }
+    
+    fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+            // Match molecular weight ranges from URL before rendering
+            if (data.mw_stats && (window.urlMwMin || window.urlMwMax)) {
+                matchMwRangesFromURL(data.mw_stats);
+            }
+            
+            renderTaxonomyFilters(data.kingdom_stats || []);
+            renderMolecularWeightFilters(data.mw_stats || []);
+            // Re-bind filter click events after rendering
+            bindFilterEvents();
+        })
+        .catch(error => {
+            console.error('Error loading filter options:', error);
+            // Fallback to static data on error
+            const data = staticNaturalProductsFilters;
+            renderTaxonomyFilters(data.kingdom_stats || []);
+            renderMolecularWeightFilters(data.mw_stats || []);
+            bindFilterEvents();
+        });
+}
+
+// Initialize selectedFilters from URL parameters
+function initializeSelectedFiltersFromURL(urlParams) {
+    // Clear existing selections
+    selectedFilters.kingdoms.clear();
+    selectedFilters.mwRanges.clear();
+    
+    // Initialize kingdom filters from URL
+    const kingdomParam = urlParams.get('kingdom');
+    if (kingdomParam) {
+        // kingdom can be comma-separated list
+        const kingdoms = kingdomParam.split(',').map(k => k.trim()).filter(k => k);
+        kingdoms.forEach(kingdom => {
+            selectedFilters.kingdoms.add(kingdom);
+        });
+    }
+    
+    // Initialize molecular weight filters from URL
+    // Note: We'll match the range after loading filter options from API
+    // Store URL parameters for later matching
+    window.urlMwMin = urlParams.get('mw_min');
+    window.urlMwMax = urlParams.get('mw_max');
+    
+    // Store target_count_range and bioactivity_count_range from URL
+    window.urlTargetCountRange = urlParams.get('target_count_range');
+    window.urlBioactivityCountRange = urlParams.get('bioactivity_count_range');
+}
+
+// Match molecular weight URL parameters to filter ranges after loading filter options
+function matchMwRangesFromURL(mwStats) {
+    if (!window.urlMwMin && !window.urlMwMax) {
+        return;
+    }
+    
+    const minValue = window.urlMwMin ? parseFloat(window.urlMwMin) : 0;
+    const maxValue = window.urlMwMax ? parseFloat(window.urlMwMax) : Infinity;
+    
+    // Parse each range from the API response and check if it overlaps with URL parameters
+    mwStats.forEach(stat => {
+        const rangeStr = stat.range;
+        
+        // Parse range format: "[0 to 100)", "[100 to 200)", "[1000 to ∞)"
+        const match = rangeStr.match(/\[(\d+)\s+to\s+(\d+|∞)\)/);
+        if (match) {
+            const rangeMin = parseFloat(match[1]);
+            const rangeMax = match[2] === '∞' ? Infinity : parseFloat(match[2]);
+            
+            // Check if the URL range overlaps with this predefined range
+            // URL range: [minValue, maxValue)
+            // Filter range: [rangeMin, rangeMax)
+            if (minValue < rangeMax && maxValue > rangeMin) {
+                selectedFilters.mwRanges.add(rangeStr);
+            }
+        }
+    });
+    
+    // Clear URL parameters after matching
+    window.urlMwMin = null;
+    window.urlMwMax = null;
+}
+
+// Render taxonomy (kingdom) filters
+function renderTaxonomyFilters(kingdomStats) {
+    const container = document.getElementById('taxonomy-items');
+    if (!container) return;
+    
+    if (kingdomStats.length === 0) {
+        container.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No taxonomy data available</div>';
+        container.style.display = 'none';
+        return;
+    }
+    
+    let html = '';
+    kingdomStats.forEach(stat => {
+        if (stat.count > 0) {
+            const kingdomDisplay = stat.Kingdom.length > 15 ? stat.Kingdom.substring(0, 12) + '...' : stat.Kingdom;
+            const isSelected = selectedFilters.kingdoms.has(stat.Kingdom);
+            html += `
+                <div class="filter-item ${isSelected ? 'selected' : ''}" data-kingdom="${stat.Kingdom}" style="cursor: pointer;">
+                    <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                        <span title="${stat.Kingdom}">${kingdomDisplay}</span>
+                        <div role="progressbar" aria-valuenow="${stat.percentage}" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                            <div class="el-progress-bar">
+                                <div class="el-progress-bar__outer" style="height: 17px;">
+                                    <div class="el-progress-bar__inner" style="width: ${stat.percentage}%">
+                                        <div class="el-progress-bar__innerText">${stat.percentage}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                        <span>${stat.count}</span>
+                    </div>
+                </div>
+            `;
+        }
+    });
+    
+    container.innerHTML = html;
+    container.style.display = 'block';
+    
+    // Update icon to show expanded state
+    const icon = document.getElementById('taxonomy-icon');
+    if (icon) {
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    }
+}
+
+// Render molecular weight filters
+function renderMolecularWeightFilters(mwStats) {
+    const container = document.getElementById('molecular-items');
+    if (!container) return;
+    
+    if (mwStats.length === 0) {
+        container.innerHTML = '<div style="padding: 15px; text-align: center; color: #999; font-size: 14px;">No molecular weight data available</div>';
+        container.style.display = 'none';
+        return;
+    }
+    
+    let html = '';
+    mwStats.forEach(stat => {
+        if (stat.count > 0) {
+            const isSelected = selectedFilters.mwRanges.has(stat.range);
+            html += `
+                <div class="filter-item ${isSelected ? 'selected' : ''}" data-mw-range="${stat.range}" style="cursor: pointer;">
+                    <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                        <span title="${stat.range}">${stat.range}</span>
+                        <div role="progressbar" aria-valuenow="${stat.percentage}" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                            <div class="el-progress-bar">
+                                <div class="el-progress-bar__outer" style="height: 17px;">
+                                    <div class="el-progress-bar__inner" style="width: ${stat.percentage}%">
+                                        <div class="el-progress-bar__innerText">${stat.percentage}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                        <span>${stat.count}</span>
+                    </div>
+                </div>
+            `;
+        }
+    });
+    
+    container.innerHTML = html;
+    container.style.display = 'block';
+    
+    // Update icon to show expanded state
+    const icon = document.getElementById('molecular-icon');
+    if (icon) {
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    }
+}
+
+// Global variable to store selected filters
+let selectedFilters = {
+    kingdoms: new Set(),
+    mwRanges: new Set()
+};
+
+// Bind filter events - make filters interactive
+function bindFilterEvents() {
+    // Bind taxonomy (kingdom) filter clicks
+    const taxonomyItems = document.querySelectorAll('#taxonomy-items .filter-item');
+    taxonomyItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const kingdom = this.getAttribute('data-kingdom');
+            
+            // Toggle selected state
+            if (selectedFilters.kingdoms.has(kingdom)) {
+                selectedFilters.kingdoms.delete(kingdom);
+                this.classList.remove('selected');
+            } else {
+                selectedFilters.kingdoms.add(kingdom);
+                this.classList.add('selected');
+            }
+            
+            // Apply filters
+            applyFilters();
+        });
+    });
+    
+    // Bind molecular weight filter clicks
+    const mwItems = document.querySelectorAll('#molecular-items .filter-item');
+    mwItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const range = this.getAttribute('data-mw-range');
+            
+            // Toggle selected state
+            if (selectedFilters.mwRanges.has(range)) {
+                selectedFilters.mwRanges.delete(range);
+                this.classList.remove('selected');
+            } else {
+                selectedFilters.mwRanges.add(range);
+                this.classList.add('selected');
+            }
+            
+            // Apply filters
+            applyFilters();
+        });
+    });
+    
+    console.log('Filter options loaded and interactive');
+}
+
+// Apply selected filters (frontend filtering)
+function applyFilters() {
+    // Clear existing debounce timer
+    if (filterDebounceTimer) {
+        clearTimeout(filterDebounceTimer);
+    }
+    
+    // Debounce filter application - wait 300ms after last click before applying
+    filterDebounceTimer = setTimeout(function() {
+        // Reset to page 1 when filters change
+        currentPage = 1;
+        
+        // Check if we need server-side filtering (kingdom filters or no filters at all after having filters)
+        const hasKingdomFilters = selectedFilters.kingdoms.size > 0;
+        const hasMwFilters = selectedFilters.mwRanges.size > 0;
+        const hasAnyFilters = hasKingdomFilters || hasMwFilters;
+        
+        // Sync selected kingdoms to URL (if any selected)
+        syncKingdomFilterToURL();
+        
+        // All filtering is now handled server-side
+        // Reset to first page when filters change
+        currentPage = 1;
+        loadProductsDataWithFilters();
+        
+        filterDebounceTimer = null;
+    }, 300); // 300ms debounce delay
+}
+
+// Sync kingdom filter selections to URL without page reload
+function syncKingdomFilterToURL() {
+    const params = new URLSearchParams(window.location.search);
+    
+    // Clear existing kingdom parameter
+    params.delete('kingdom');
+    
+    // Add selected kingdoms (comma-separated for multiple selections)
+    if (selectedFilters.kingdoms.size > 0) {
+        const kingdomsArray = Array.from(selectedFilters.kingdoms);
+        params.set('kingdom', kingdomsArray.join(','));
+    }
+    
+    // Sync MW filter to URL as well
+    syncMwFilterToURL(params);
+    
+    // Update URL with new parameters (without page reload)
+    const newURL = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    window.history.replaceState({}, '', newURL);
+}
+
+// Sync molecular weight filter selections to URL
+function syncMwFilterToURL(params) {
+    if (!params) {
+        params = new URLSearchParams(window.location.search);
+    }
+    
+    // Clear existing MW parameters
+    params.delete('mw_min');
+    params.delete('mw_max');
+    
+    // Parse selected molecular weight ranges
+    if (selectedFilters.mwRanges.size > 0) {
+        const ranges = Array.from(selectedFilters.mwRanges).map(range => {
+            const match = range.match(/\[(\d+)\s+to\s+(\d+|∞)\)/);
+            if (match) {
+                const rangeMin = parseInt(match[1]);
+                const rangeMax = match[2] === '∞' ? null : parseInt(match[2]);
+                return [rangeMin, rangeMax];
+            }
+            return [null, null];
+        });
+        
+        // Filter out invalid ranges
+        const validRanges = ranges.filter(r => r[0] !== null);
+        
+        if (validRanges.length > 0) {
+            // Get min and max from all selected ranges
+            const minMW = Math.min(...validRanges.map(r => r[0]));
+            const maxMWList = validRanges.filter(r => r[1] !== null).map(r => r[1]);
+            const maxMW = maxMWList.length > 0 ? Math.max(...maxMWList) : null;
+            
+            // Set mw_min if there's a lower bound (including 0)
+            if (minMW !== null && minMW >= 0) {
+                params.set('mw_min', minMW);
+            }
+            
+            // Set mw_max if there's an upper bound (not infinity)
+            if (maxMW !== null && maxMW !== Infinity && !isNaN(maxMW)) {
+                params.set('mw_max', maxMW);
+            }
+        }
+    }
+}
+
+// Load products data with filters from server
+function loadProductsDataWithFilters() {
+    // Reset to first page when filters change
+    currentPage = 1;
+    // Use the main loadProductsData function with filters from URL/selectedFilters
+    // The filters are already applied via URL parameters or selectedFilters
+    loadProductsData(1);
+}
+
+// Parse molecular weight ranges to get min and max values
+function parseMWRanges(ranges) {
+    let minMW = null;
+    let maxMW = null;
+    
+    ranges.forEach(range => {
+        const match = range.match(/\[(\d+)\s+to\s+(\d+|∞)\)/);
+        if (match) {
+            const rangeMin = parseInt(match[1]);
+            const rangeMax = match[2] === '∞' ? 999999 : parseInt(match[2]);
+            
+            if (minMW === null || rangeMin < minMW) {
+                minMW = rangeMin;
+            }
+            if (maxMW === null || rangeMax > maxMW) {
+                maxMW = rangeMax;
+            }
+        }
+    });
+    
+    if (maxMW === 999999) maxMW = null; // Don't set upper limit for infinity
+    
+    return { minMW, maxMW };
+}
+
+// Load products data with custom parameters
+function loadProductsDataWithParams(params) {
+    showLoadingAnimation();
+    
+    const url = '/natactome/api/natural-products-data/?' + params.toString();
+    
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => {
+                    throw new Error('Network response was not ok: ' + response.status);
+                });
+            }
+            return response.json();
+        })
+        .then(jsonData => {
+            allProductsData = jsonData.data || [];
+            totalRecords = jsonData.total || 0;
+            
+            // Render products grid
+            renderProductsGrid();
+            
+            // Update pagination
+            updatePaginationInfo();
+            
+            // Update selected count
+            updateSelectedCount();
+            
+            // Hide loading animation after minimum display time
+            setTimeout(function() {
+                hideLoadingAnimation();
+            }, 200);
+        })
+        .catch(error => {
+            console.error('Error loading data:', error);
+            hideLoadingAnimation();
+            document.getElementById('compound-grid').innerHTML = 
+                '<div class="col-12 text-center" style="padding: 50px;">' +
+                '<h4>Error loading data</h4>' +
+                '<p>' + error.message + '</p>' +
+                '</div>';
+        });
+}
+
+// Update selected count display
+function updateSelectedCount() {
+    const totalFilters = selectedFilters.kingdoms.size + selectedFilters.mwRanges.size;
+    const selectedCountEl = document.querySelector('.selected-count');
+    const filterStatus = document.getElementById('filter-status');
+    
+    if (selectedCountEl) {
+        if (totalFilters > 0) {
+            selectedCountEl.textContent = totalFilters + ' Filter' + (totalFilters > 1 ? 's' : '');
+            selectedCountEl.style.display = 'inline-block';
+        } else {
+            selectedCountEl.style.display = 'none';
+        }
+    }
+    
+    // Update filter status in results header
+    if (filterStatus) {
+        // Get parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bioactivityParam = urlParams.get('bioactivity');
+        const searchParam = urlParams.get('search');
+        
+        let statusText = '';
+        const statusParts = [];
+        
+        // Add search filter status if present
+        if (searchParam) {
+            statusParts.push('<i class="fas fa-search"></i> Search: ' + decodeURIComponent(searchParam));
+        }
+        
+        // Add bioactivity filter status if present
+        if (bioactivityParam) {
+            statusParts.push('<i class="fas fa-filter"></i> Bioactivity: ' + decodeURIComponent(bioactivityParam));
+        }
+        
+        // Add other filters status if present
+        if (totalFilters > 0) {
+            statusParts.push('<i class="fas fa-filter"></i> ' + totalFilters + ' Filter' + (totalFilters > 1 ? 's' : ''));
+        }
+        
+        if (statusParts.length > 0) {
+            statusText = statusParts.join(' | ');
+        }
+        
+        filterStatus.innerHTML = statusText;
+    }
+}
+
+// Clear all filters
+function clearAllFilters() {
+    // Clear selected filters
+    selectedFilters.kingdoms.clear();
+    selectedFilters.mwRanges.clear();
+    
+    // Remove selected class from all filter items
+    document.querySelectorAll('.filter-item.selected').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    // Reload data without filters
+    currentPage = 1;
+    
+    // Always reload from server (server-side filtering)
+    loadProductsData(1);
+    
+    // Update UI
+    updateSelectedCount();
+}
+
+// Toggle entire filter section
+function toggleFilters() {
+    const filterContent = document.getElementById('filter-content');
+    const icon = document.getElementById('filter-icon');
+    
+    if (!filterContent || !icon) return;
+    
+    // Get computed display style
+    const currentDisplay = window.getComputedStyle(filterContent).display;
+    
+    if (currentDisplay === 'none') {
+        filterContent.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        filterContent.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Toggle individual filter section (taxonomy or molecular)
+function toggleSection(sectionName) {
+    const items = document.getElementById(sectionName + '-items');
+    const icon = document.getElementById(sectionName + '-icon');
+    
+    if (!items || !icon) return;
+    
+    // Get computed display style
+    const currentDisplay = window.getComputedStyle(items).display;
+    
+    if (currentDisplay === 'none') {
+        items.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        items.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Show content after loading animation
+document.addEventListener('DOMContentLoaded', function() {
+    // Load data via AJAX
+    loadProductsData();
+    // Load filter options
+    loadFilterOptions();
+});
+
+// Initialize page functionality
+function initializePageFunctionality() {
+    // Page functionality initialization (filters displayed but not interactive yet)
+    console.log('Page functionality initialized');
+    
+    // Initialize button event bindings
+    initializeButtonEvents();
+}
+
+// Initialize button event bindings (Select All, SDF, TSV)
+function initializeButtonEvents() {
+    // Selection functionality
+    const selectAllCheckbox = document.getElementById('select-all');
+    const selectAllLink = document.getElementById('select-all-link');
+    const downloadSdfBtn = document.getElementById('download-sdf');
+    const downloadTsvBtn = document.getElementById('download-tsv');
+    
+    if (!selectAllCheckbox || !selectAllLink || !downloadSdfBtn || !downloadTsvBtn) {
+        console.warn('Some button elements not found, retrying...');
+        // Retry after a short delay in case DOM is not fully ready
+        setTimeout(initializeButtonEvents, 100);
+        return;
+    }
+    
+    // Remove old event listeners by cloning elements (prevents duplicate listeners)
+    if (selectAllCheckbox.dataset.eventsBound !== 'true') {
+        // Select all checkbox
+        selectAllCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                selectAll();
+            } else {
+                deselectAll();
+            }
+        });
+        selectAllCheckbox.dataset.eventsBound = 'true';
+    }
+    
+    if (selectAllLink.dataset.eventsBound !== 'true') {
+        // Select all link
+        selectAllLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            selectAll();
+        });
+        selectAllLink.dataset.eventsBound = 'true';
+    }
+    
+    if (downloadSdfBtn.dataset.eventsBound !== 'true') {
+        // Download SDF button
+        downloadSdfBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            downloadSDF();
+        });
+        downloadSdfBtn.dataset.eventsBound = 'true';
+    }
+    
+    if (downloadTsvBtn.dataset.eventsBound !== 'true') {
+        // Download TSV button
+        downloadTsvBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            downloadTSV();
+        });
+        downloadTsvBtn.dataset.eventsBound = 'true';
+    }
+    
+    // Bind compound checkboxes using event delegation
+    bindCompoundCheckboxes();
+    
+    // Initialize selection count
+    updateSelectionCount();
+    
+    console.log('Button events initialized successfully');
+}
+
+// Update filter URL with selected items
+function updateFilterURL() {
+    const selectedKingdoms = Array.from(document.querySelectorAll('#taxonomy-items .filter-item.selected'))
+        .map(item => item.getAttribute('data-kingdom'))
+        .filter(kingdom => kingdom);
+    
+    const selectedMWRanges = Array.from(document.querySelectorAll('#molecular-items .filter-item.selected'))
+        .map(item => item.getAttribute('data-mw-range'))
+        .filter(range => range);
+    
+    const params = new URLSearchParams(window.location.search);
+    
+    // Clear existing filter parameters
+    params.delete('kingdom');
+    params.delete('mw_min');
+    params.delete('mw_max');
+    
+    // Add selected kingdoms
+    if (selectedKingdoms.length > 0) {
+        params.set('kingdom', selectedKingdoms.join(','));
+    }
+    
+    // Add selected molecular weight ranges
+    if (selectedMWRanges.length > 0) {
+        // Parse ranges and set min/max
+        const ranges = selectedMWRanges.map(range => {
+            if (range === '1') return [1, 1];
+            if (range === '[2 to 3]') return [2, 3];
+            if (range === '[4 to 6]') return [4, 6];
+            if (range === '[7 to 10]') return [7, 10];
+            if (range === '[11 to 50]') return [11, 50];
+            if (range === '[51 to 200]') return [51, 200];
+            if (range === '[201 to ∞)') return [201, 999999];
+            return [0, 0];
+        });
+        
+        const minMW = Math.min(...ranges.map(r => r[0]));
+        const maxMW = Math.max(...ranges.map(r => r[1]));
+        
+        if (minMW > 0) params.set('mw_min', minMW);
+        if (maxMW < 999999) params.set('mw_max', maxMW);
+    }
+    
+    // Update URL
+    const newURL = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+    window.history.pushState({}, '', newURL);
+    
+    // Reload page with new filters
+    window.location.reload();
+}
+
+// Initialize selected states from URL parameters
+function initializeSelectedStates() {
+    const params = new URLSearchParams(window.location.search);
+    
+    // Initialize kingdom selections
+    const kingdomParam = params.get('kingdom');
+    if (kingdomParam) {
+        const selectedKingdoms = kingdomParam.split(',');
+        selectedKingdoms.forEach(kingdom => {
+            const item = document.querySelector(`[data-kingdom="${kingdom}"]`);
+            if (item) {
+                item.classList.add('selected');
+            }
+        });
+    }
+    
+    // Initialize molecular weight selections
+    const mwMin = params.get('mw_min');
+    const mwMax = params.get('mw_max');
+    if (mwMin || mwMax) {
+        const min = parseInt(mwMin) || 0;
+        const max = parseInt(mwMax) || 999999;
+        
+        // Determine which ranges are selected
+        const allItems = document.querySelectorAll('#molecular-items .filter-item');
+        allItems.forEach(item => {
+            const range = item.getAttribute('data-mw-range');
+            let isSelected = false;
+            
+            if (range === '1' && min <= 1 && max >= 1) isSelected = true;
+            else if (range === '[2 to 3]' && min <= 3 && max >= 2) isSelected = true;
+            else if (range === '[4 to 6]' && min <= 6 && max >= 4) isSelected = true;
+            else if (range === '[7 to 10]' && min <= 10 && max >= 7) isSelected = true;
+            else if (range === '[11 to 50]' && min <= 50 && max >= 11) isSelected = true;
+            else if (range === '[51 to 200]' && min <= 200 && max >= 51) isSelected = true;
+            else if (range === '[201 to ∞)' && min <= 999999 && max >= 201) isSelected = true;
+            
+            if (isSelected) {
+                item.classList.add('selected');
+            }
+        });
+    }
+    
+    // Add click handlers for molecular weight filter items
+    const mwItems = document.querySelectorAll('#molecular-items .filter-item');
+    mwItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const range = this.querySelector('span').getAttribute('title');
+            if (range) {
+                // Parse the range to get min and max values
+                const match = range.match(/\[(\d+) to (\d+)\)/);
+                if (match) {
+                    const min = match[1];
+                    const max = match[2];
+                    window.location.href = '?mw_min=' + min + '&mw_max=' + max;
+                } else if (range.includes('∞')) {
+                    const match = range.match(/\[(\d+) to ∞\)/);
+                    if (match) {
+                        const min = match[1];
+                        window.location.href = '?mw_min=' + min;
+                    }
+                }
+            }
+        });
+    });
+    
+    // Add comprehensive image loading handling
+    const images = document.querySelectorAll('.compound-image img');
+    console.log('Found', images.length, 'compound images');
+    
+    images.forEach(function(img, index) {
+        const npId = img.alt.replace('2D Structure for ', '');
+        console.log('Setting up image', index, 'for NP_Id:', npId, 'src:', img.src);
+        
+        // Add load event handler
+        img.addEventListener('load', function() {
+            console.log('✓ Image loaded successfully for', npId, ':', this.src);
+            this.style.opacity = '1';
+            this.nextElementSibling.style.display = 'none';
+        });
+        
+        // Add error event handler
+        img.addEventListener('error', function() {
+            console.log('✗ Image failed to load for', npId, ':', this.src);
+            this.style.display = 'none';
+            this.nextElementSibling.style.display = 'flex';
+            this.nextElementSibling.textContent = 'No Structure';
+            
+            // Try to fetch the image directly to debug
+            fetch(this.src)
+                .then(response => {
+                    console.log('Fetch response for', npId, ':', response.status, response.statusText);
+                    console.log('Content-Type:', response.headers.get('content-type'));
+                    return response.text();
+                })
+                .then(data => {
+                    console.log('Fetch data length for', npId, ':', data.length);
+                    console.log('Fetch data preview for', npId, ':', data.substring(0, 200));
+                    if (data.includes('<svg')) {
+                        console.log('✓ SVG content detected in fetch response for', npId);
+                    } else {
+                        console.log('✗ No SVG content in fetch response for', npId);
+                    }
+                })
+                .catch(error => {
+                    console.log('Fetch error for', npId, ':', error);
+                });
+        });
+        
+        // Add timeout to show image even if onload doesn't fire
+        setTimeout(function() {
+            if (img.style.opacity === '0' || img.style.opacity === '') {
+                console.log('⚠ Image timeout for', npId, '- forcing display');
+                img.style.opacity = '1';
+                img.nextElementSibling.style.display = 'none';
+            }
+        }, 3000);
+    });
+    
+    // Force reload images after a short delay to bypass any caching issues
+    setTimeout(function() {
+        console.log('Forcing image reload...');
+        images.forEach(function(img, index) {
+            const originalSrc = img.src;
+            const npId = img.alt.replace('2D Structure for ', '');
+            console.log('Reloading image', index, 'for NP_Id:', npId, ':', originalSrc);
+            
+            // Add timestamp to bypass cache
+            img.src = originalSrc + '?t=' + Date.now();
+        });
+    }, 1000);
+}
+
+function toggleFilters() {
+    const taxonomyItems = document.getElementById('taxonomy-items');
+    const molecularItems = document.getElementById('molecular-items');
+    const icon = document.getElementById('filter-icon');
+    
+    // 检查当前状态 - 如果两个部分都隐藏，则显示；否则隐藏
+    const isTaxonomyHidden = taxonomyItems.style.display === 'none';
+    const isMolecularHidden = molecularItems.style.display === 'none';
+    
+    if (isTaxonomyHidden && isMolecularHidden) {
+        // 显示两个部分
+        taxonomyItems.style.display = 'block';
+        molecularItems.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        // 隐藏两个部分
+        taxonomyItems.style.display = 'none';
+        molecularItems.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+function toggleSection(sectionName) {
+    const items = document.getElementById(sectionName + '-items');
+    const icon = document.getElementById(sectionName + '-icon');
+    
+    if (items.style.display === 'none') {
+        items.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        items.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// Selection management
+let selectedCompounds = new Set();
+
+function updateSelectionCount() {
+    const count = selectedCompounds.size;
+    document.getElementById('selected-count').textContent = count;
+    
+    const downloadSdfBtn = document.getElementById('download-sdf');
+    const downloadTsvBtn = document.getElementById('download-tsv');
+    
+    if (count > 0) {
+        downloadSdfBtn.disabled = false;
+        downloadTsvBtn.disabled = false;
+    } else {
+        downloadSdfBtn.disabled = true;
+        downloadTsvBtn.disabled = true;
+    }
+}
+
+// Bind compound checkbox events
+let checkboxEventsBound = false;
+
+function bindCompoundCheckboxes() {
+    // Use event delegation on the compound grid container
+    const grid = document.getElementById('compound-grid');
+    if (!grid) return;
+    
+    // Bind event listener only once using event delegation
+    if (!checkboxEventsBound) {
+        grid.addEventListener('change', function(e) {
+            // Check if the changed element is a compound checkbox
+            if (e.target && e.target.classList.contains('compound-checkbox')) {
+                const checkbox = e.target;
+                const npId = checkbox.value;
+                const isChecked = checkbox.checked;
+                
+                if (isChecked) {
+                    selectedCompounds.add(npId);
+                } else {
+                    selectedCompounds.delete(npId);
+                }
+                
+                updateCheckboxState(checkbox.closest('.el-checkbox'), isChecked);
+                updateSelectionCount();
+                
+                // Update select all checkbox state - check if all checkboxes on current page are selected
+                const selectAllCheckbox = document.getElementById('select-all');
+                if (selectAllCheckbox) {
+                    const currentPageCheckboxes = document.querySelectorAll('.compound-checkbox');
+                    let allSelected = true;
+                    let hasCheckboxes = currentPageCheckboxes.length > 0;
+                    
+                    currentPageCheckboxes.forEach(cb => {
+                        if (!cb.checked) {
+                            allSelected = false;
+                        }
+                    });
+                    
+                    if (allSelected && hasCheckboxes) {
+                        selectAllCheckbox.checked = true;
+                        updateCheckboxState(selectAllCheckbox.closest('.el-checkbox'), true);
+                    } else {
+                        selectAllCheckbox.checked = false;
+                        updateCheckboxState(selectAllCheckbox.closest('.el-checkbox'), false);
+                    }
+                }
+            }
+        });
+        checkboxEventsBound = true;
+    }
+    
+    // Restore checkbox states for already selected compounds
+    const checkboxes = grid.querySelectorAll('.compound-checkbox');
+    checkboxes.forEach(checkbox => {
+        const npId = checkbox.value;
+        if (selectedCompounds.has(npId)) {
+            checkbox.checked = true;
+            updateCheckboxState(checkbox.closest('.el-checkbox'), true);
+        } else {
+            checkbox.checked = false;
+            updateCheckboxState(checkbox.closest('.el-checkbox'), false);
+        }
+    });
+}
+
+function updateCheckboxState(checkbox, isChecked) {
+    if (!checkbox) return;
+    const input = checkbox.querySelector('.el-checkbox__input');
+    if (!input) return;
+    
+    if (isChecked) {
+        input.classList.add('is-checked');
+    } else {
+        input.classList.remove('is-checked');
+    }
+}
+
+function selectAll() {
+    const checkboxes = document.querySelectorAll('.compound-checkbox');
+    checkboxes.forEach(checkbox => {
+        const npId = checkbox.value;
+        selectedCompounds.add(npId);
+        updateCheckboxState(checkbox.closest('.el-checkbox'), true);
+        checkbox.checked = true;
+    });
+    
+    // Update "Select All" checkbox state
+    const selectAllCheckbox = document.getElementById('select-all');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = true;
+        updateCheckboxState(selectAllCheckbox.closest('.el-checkbox'), true);
+    }
+    
+    updateSelectionCount();
+}
+
+function deselectAll() {
+    const checkboxes = document.querySelectorAll('.compound-checkbox');
+    checkboxes.forEach(checkbox => {
+        const npId = checkbox.value;
+        selectedCompounds.delete(npId);
+        updateCheckboxState(checkbox.closest('.el-checkbox'), false);
+        checkbox.checked = false;
+    });
+    
+    // Update "Select All" checkbox state
+    const selectAllCheckbox = document.getElementById('select-all');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = false;
+        updateCheckboxState(selectAllCheckbox.closest('.el-checkbox'), false);
+    }
+    
+    updateSelectionCount();
+}
+
+function downloadTSV() {
+    if (selectedCompounds.size === 0) return;
+    
+    const npIds = Array.from(selectedCompounds);
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/natactome/download-tsv/';
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+        form.appendChild(csrfToken.cloneNode(true));
+    } else {
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+    }
+    
+    // Add selected NP IDs
+    npIds.forEach(npId => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'np_ids';
+        input.value = npId;
+        form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Show query filter banner
+function showQueryBanner(filterType, filterValue, matchCount) {
+    const banner = document.getElementById('query-filter-banner');
+    if (!banner) {
+        return;
+    }
+    
+    const summary = `${filterType}: <strong>${escapeHtml(filterValue)}</strong> • Matches: <strong>${matchCount}</strong>`;
+    banner.innerHTML = `
+        <i class="fas fa-filter"></i>
+        <div class="query-filter-details">${summary}</div>
+        <button type="button" class="query-filter-clear" onclick="clearQueryFilter()">Clear</button>
+    `;
+    banner.style.display = 'flex';
+}
+
+// Hide query filter banner
+function hideQueryBanner() {
+    const banner = document.getElementById('query-filter-banner');
+    if (banner) {
+        banner.style.display = 'none';
+    }
+}
+
+// Clear query filter
+function clearQueryFilter() {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.delete('target_count_range');
+    urlParams.delete('bioactivity_count_range');
+    
+    const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+    window.location.href = newUrl;
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function downloadSDF() {
+    if (selectedCompounds.size === 0) return;
+    
+    const npIds = Array.from(selectedCompounds);
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/natactome/download-sdf/';
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+        form.appendChild(csrfToken.cloneNode(true));
+    } else {
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        form.appendChild(csrfInput);
+    }
+    
+    // Add selected NP IDs
+    npIds.forEach(npId => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'np_ids';
+        input.value = npId;
+        form.appendChild(input);
+    });
+    
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+// Show query filter banner
+function showQueryBanner(filterType, filterValue, matchCount) {
+    const banner = document.getElementById('query-filter-banner');
+    if (!banner) {
+        return;
+    }
+    
+    const summary = `${filterType}: <strong>${escapeHtml(filterValue)}</strong> • Matches: <strong>${matchCount}</strong>`;
+    banner.innerHTML = `
+        <i class="fas fa-filter"></i>
+        <div class="query-filter-details">${summary}</div>
+        <button type="button" class="query-filter-clear" onclick="clearQueryFilter()">Clear</button>
+    `;
+    banner.style.display = 'flex';
+}
+
+// Hide query filter banner
+function hideQueryBanner() {
+    const banner = document.getElementById('query-filter-banner');
+    if (banner) {
+        banner.style.display = 'none';
+    }
+}
+
+// Clear query filter
+function clearQueryFilter() {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.delete('target_count_range');
+    urlParams.delete('bioactivity_count_range');
+    
+    const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+    window.location.href = newUrl;
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Note: DOMContentLoaded event listener is already defined above (line 1759)
+// This duplicate listener has been removed to avoid conflicts
+
+</script>
+{% endblock %}

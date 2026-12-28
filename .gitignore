@@ -1,0 +1,52 @@
+# IDE
+.idea/
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Python environment
+venv/
+.venv/
+env/
+
+# Private configuration
+.env
+.env.*
+!.env.example
+local_settings.py
+
+# Temporary results
+temp_results/
+logs/
+*.log
+*.tmp
+
+# Database files
+*.sql
+*.sqlite3
+*.dump
+*.bak
+
+# Sensitive files
+*.pem
+*.key
+*.pfx
+
+# Data and model files: review before publishing
+/data/
+/BACPI-master/
+/DeepDTAGen/
+*.pth
+*.pt
+*.ckpt
+*.h5
+
+# System files
+Thumbs.db
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints/

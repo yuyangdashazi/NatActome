@@ -1,0 +1,655 @@
+{% extends "./base.html" %}
+{% load static %}
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Contact Page Container - 与search和statistics页面保持一致 */
+    .contact-container {
+        padding: 40px 20px;
+        /* 自适应宽度，兼顾大屏显示效果 */
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        position: relative;
+        /* 去掉横向偏移，避免页面看起来没铺满 */
+        left: 0;
+        transform: none;
+    }
+    
+    /* Page Header - 与statistics页面标题样式一致 */
+    .contact-header {
+        margin-bottom: 36px;
+        padding: 8px 0 0;
+    }
+
+    .contact-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        color: #0f4c81;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        margin-bottom: 12px;
+    }
+
+    .contact-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+        margin-right: 0;
+        font-size: 1.4rem;
+        color: #fff;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        border-radius: 14px;
+        box-shadow: 0 8px 18px rgba(15, 76, 129, 0.25);
+    }
+
+    .contact-subtitle {
+        color: #5b6b7b;
+        font-size: 16px;
+        line-height: 1.65;
+        margin-left: 66px;
+        max-width: 720px;
+    }
+    
+    /* Cards - 使用系统配色 */
+    .contact-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        box-shadow: 0 10px 30px rgba(15, 76, 129, 0.10);
+        overflow: hidden;
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 36px rgba(15, 76, 129, 0.16);
+        border-color: rgba(15, 76, 129, 0.18);
+    }
+
+    .card-header-custom {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: #fff;
+        padding: 18px 25px;
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        margin-top: 0;
+    }
+
+    .card-header-custom i {
+        font-size: 1.05rem;
+        opacity: 0.95;
+    }
+    
+    .card-body-custom {
+        padding: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 600;
+        color: #37475a;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .form-group label i {
+        color: #1a5fa8;
+        font-size: 0.9rem;
+    }
+
+    .form-group label .required {
+        color: #dc3545;
+        margin-left: 2px;
+    }
+
+    .form-control {
+        border: 1px solid #dfe6ee;
+        background: #fbfcfe;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        transition: all 0.25s ease;
+    }
+
+    .form-control:hover {
+        border-color: #c4d6e8;
+    }
+
+    .form-control:focus {
+        border-color: #0f4c81;
+        background: #ffffff;
+        box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.15);
+        outline: none;
+    }
+    
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    .btn-custom-reset {
+        background: white;
+        border: 2px solid #dc3545;
+        color: #dc3545;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-custom-reset:hover {
+        background: #dc3545;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+    
+    .btn-custom-submit {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-custom-submit:hover {
+        background: linear-gradient(135deg, #1a5fa8 0%, #2d7bbf 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 76, 129, 0.4);
+    }
+    
+    .info-card {
+        background: #f7faff;
+        border: 1px solid #e7eef7;
+        border-radius: 14px;
+        padding: 10px 22px;
+        height: 100%;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 18px 0;
+        border-bottom: 1px solid rgba(15, 76, 129, 0.08);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-icon {
+        width: 46px;
+        height: 46px;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.25rem;
+        margin-right: 15px;
+        flex-shrink: 0;
+        box-shadow: 0 6px 14px rgba(15, 76, 129, 0.22);
+    }
+    
+    .info-content {
+        flex: 1;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #2c4a66;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .info-text {
+        color: #5b6b7b;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        word-break: break-word;
+    }
+    
+    .info-link {
+        display: inline-flex;
+        align-items: center;
+        color: #0f4c81;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .info-link:hover {
+        color: #1a5fa8;
+        transform: translateX(5px);
+    }
+    
+    .info-link i {
+        margin-left: 8px;
+    }
+    
+    .form-text {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+    
+    .button-group {
+        margin-top: 30px;
+        display: flex;
+        gap: 15px;
+    }
+    
+    @media (max-width: 1500px) {
+        .contact-container {
+            width: 100%;
+            left: 0;
+            padding: 40px 30px;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .contact-container {
+            padding: 20px 15px;
+        }
+        
+        .contact-title {
+            font-size: 24px;
+        }
+        
+        .contact-subtitle {
+            font-size: 14px;
+            margin-left: 0;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+    }
+
+    /* ===== 分辨率适配：中小屏放宽容器宽度，避免 70vw 导致内容过窄 ===== */
+    @media (max-width: 1500px) {
+        .antin-contain > .container {
+            max-width: 94vw !important;
+            padding-left: 2vw;
+            padding-right: 2vw;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .antin-contain > .container {
+            max-width: 96vw !important;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .contact-container {
+            padding: 24px 12px;
+        }
+
+        .card-body-custom {
+            padding: 24px;
+        }
+
+        /* 双栏在平板上改为上下堆叠后，信息卡与表单不再强挤 */
+        .row > [class*="col-"] {
+            margin-bottom: 20px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .contact-container {
+            padding: 16px 10px;
+        }
+
+        .contact-header {
+            margin-bottom: 22px;
+            padding: 12px 0;
+        }
+
+        .card-header-custom {
+            padding: 16px 18px;
+            font-size: 1.05rem;
+        }
+
+        .card-body-custom {
+            padding: 18px;
+        }
+
+        .info-card {
+            padding: 16px;
+        }
+
+        .info-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 1.1rem;
+            margin-right: 12px;
+        }
+
+        .btn-custom-reset,
+        .btn-custom-submit {
+            padding: 12px 18px;
+        }
+
+        .button-group {
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="contact-container">
+    <!-- 页面标题 - 与statistics页面一致 -->
+    <div class="contact-header">
+        <div class="contact-title">
+            <i class="fas fa-envelope-open-text"></i> Contact Us
+        </div>
+        <div class="contact-subtitle">
+            We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 联系表单 -->
+        <div class="col-lg-8 col-md-7 mb-4">
+            <div class="contact-card">
+                <div class="card-header-custom">
+                    <i class="fas fa-paper-plane"></i> Send us a Message
+                </div>
+                <div class="card-body-custom">
+                    <form action="{% url 'NPBioAct:contact' %}" method="post" enctype="multipart/form-data" id="form">
+                    {% csrf_token %}
+                        <div class="form-group">
+                            <label for="inputName">
+                                <i class="fas fa-user"></i> Your Name <span class="required">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="inputName" 
+                                   id="inputName" 
+                                   required 
+                                   oninvalid="setCustomValidity('Please enter your name');" 
+                                   oninput="setCustomValidity('');">
+                        </div>
+                
+                        <div class="form-group">
+                            <label for="inputEmail">
+                                <i class="fas fa-envelope"></i> Email Address <span class="required">*</span>
+                            </label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="inputEmail" 
+                                   name="inputEmail" 
+                                   placeholder="your.email@example.com"
+                                   required 
+                                   oninvalid="setCustomValidity('Please enter a valid email address');" 
+                                   oninput="setCustomValidity('');">
+                            <small class="form-text">We'll never share your email with anyone else.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputInstitution">
+                                Institution/Company <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="inputInstitution"
+                                   id="inputInstitution"
+                                   required
+                                   oninvalid="setCustomValidity('Please enter your institution or company');"
+                                   oninput="setCustomValidity('');">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputDepartment">
+                                Department/Group <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="inputDepartment"
+                                   id="inputDepartment"
+                                   required
+                                   oninvalid="setCustomValidity('Please enter your department or group');"
+                                   oninput="setCustomValidity('');">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputPosition">
+                                Position <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="inputPosition"
+                                   id="inputPosition"
+                                   placeholder="e.g., Professor, Student, Researcher"
+                                   required
+                                   oninvalid="setCustomValidity('Please enter your position');"
+                                   oninput="setCustomValidity('');">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputResearchArea">
+                                Research Area <span class="required">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="inputResearchArea"
+                                   id="inputResearchArea"
+                                   required
+                                   oninvalid="setCustomValidity('Please enter your research area');"
+                                   oninput="setCustomValidity('');">
+                        </div>
+                
+                        <div class="form-group">
+                            <label for="msg">
+                                <i class="fas fa-comment-alt"></i> Your Message <span class="required">*</span>
+                            </label>
+                            <textarea id='msg' 
+                                      class="form-control" 
+                                      name="inputMessage" 
+                                      placeholder="Tell us what's on your mind..."
+                                      rows="6" 
+                                      required 
+                                      oninvalid="setCustomValidity('Please enter your message');" 
+                                      oninput="setCustomValidity('');"></textarea>
+                        </div>
+                        
+                        <div class="button-group">
+                            <div style="flex: 1;">
+                                <button class="btn btn-custom-reset" 
+                                        type="button" 
+                                        aria-label="Reset" 
+                                        onclick="resetForm()">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div style="flex: 1;">
+                                <button class="btn btn-custom-submit" 
+                                        type="button" 
+                                        aria-label="Submit" 
+                                        onclick="submit1()">
+                                    <i class="fas fa-paper-plane"></i> Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 联系信息 -->
+        <div class="col-lg-4 col-md-5 mb-4">
+            <div class="contact-card">
+                <div class="card-header-custom">
+                    <i class="fas fa-info-circle"></i> Contact Information
+                </div>
+                <div class="card-body-custom">
+                    <div class="info-card">
+                        <div class="info-item" style="align-items: flex-start;">
+                            <div class="info-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-label">Email Us</div>
+                                <div class="info-text">
+                                    <div style="margin-bottom: 4px;"><i class="fas fa-envelope" style="margin-right: 8px;"></i> shli@mail.kib.ac.cn</div>
+                                    <div style="margin-bottom: 4px;"><i class="fas fa-envelope" style="margin-right: 8px;"></i> liuyan@cdutcm.edu.cn</div>
+                                    <div><i class="fas fa-envelope" style="margin-right: 8px;"></i> kangjuanjuan@cdutcm.edu.cn</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-label">Response Time</div>
+                                <div class="info-text">We typically respond within 24-48 hours</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="loading-btn" tabindex="-1" role="dialog" aria-labelledby="loadingModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0" style="background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 20px;">
+            <div class="modal-body text-center">
+                <div class="chart-loader-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <h4 style="margin-top: 20px; color: #333; font-weight: 600;">Sending your message...</h4>
+                <p style="color: #666; margin-top: 10px;">Please wait a moment</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+<script src="{% static 'home/js/bootstrap-select.js' %}"></script>
+<script src="{% static 'home/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'base/js/popper.min.js' %}"></script>
+<script src="{% static 'base/js/bootbox.min.js' %}"></script>
+<script>
+    // 表单提交函数
+    function submit1() {
+        var textarea = document.getElementById('msg');
+        var inputName = document.getElementById('inputName');
+        var inputEmail = document.getElementById('inputEmail');
+        var inputInstitution = document.getElementById('inputInstitution');
+        var inputDepartment = document.getElementById('inputDepartment');
+        var inputPosition = document.getElementById('inputPosition');
+        var inputResearchArea = document.getElementById('inputResearchArea');
+        var fields = [inputName, inputEmail, inputInstitution, inputDepartment, inputPosition, inputResearchArea, textarea];
+        
+        // 去除首尾空格
+        fields.forEach(function(field) {
+            field.value = field.value.trim();
+        });
+        
+        // 验证表单
+        for (var i = 0; i < fields.length; i++) {
+            if (fields[i].checkValidity() == false) {
+                fields[i].reportValidity();
+                return;
+            }
+        }
+        
+        // 提交表单并显示加载动画
+        document.getElementById("form").submit();
+        $('#loading-btn').modal({
+            backdrop: 'static',
+            keyboard: false,
+            show: true
+        });
+    }
+    
+    // 重置表单函数
+    function resetForm() {
+        document.getElementById('form').reset();
+        
+        // 添加重置动画效果
+        var formGroups = document.querySelectorAll('.form-group');
+        formGroups.forEach(function(group) {
+            group.style.transition = 'all 0.3s ease';
+            group.style.opacity = '0.5';
+            setTimeout(function() {
+                group.style.opacity = '1';
+            }, 200);
+        });
+    }
+    
+    // 检查是否有成功或错误消息
+    var msg = '{{msg|safe}}';
+    if (msg == 'OK') {
+        bootbox.alert({
+            message: "<div style='text-align: center; padding: 20px;'>" +
+                     "<i class='fas fa-check-circle' style='font-size: 3rem; color: #28a745; margin-bottom: 15px;'></i>" +
+                     "<h5 style='margin-bottom: 10px; font-size: 1.4rem; font-weight: 700;'>Message Sent Successfully!</h5>" +
+                     "<p style='color: #666; font-size: 1.05rem;'>Thank you for contacting us. We will reply as soon as possible.</p>" +
+                     "</div>",
+            size: 'medium',
+            centerVertical: true
+        });
+    } else if (msg == 'ERROR') {
+        bootbox.alert({
+            message: "<div style='text-align: center; padding: 20px;'>" +
+                     "<i class='fas fa-exclamation-circle' style='font-size: 3rem; color: #dc3545; margin-bottom: 15px;'></i>" +
+                     "<h5 style='margin-bottom: 10px; font-size: 1.4rem; font-weight: 700;'>Failed to Send Message</h5>" +
+                     "<p style='color: #666; font-size: 1.05rem;'>Sorry, there was an error sending your message. Please try again later or contact us directly.</p>" +
+                     "</div>",
+            size: 'medium',
+            centerVertical: true
+        });
+    }
+    
+    // 添加输入框焦点动画效果
+    document.addEventListener('DOMContentLoaded', function() {
+        var formControls = document.querySelectorAll('.form-control');
+        formControls.forEach(function(control) {
+            control.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateX(5px)';
+                this.parentElement.style.transition = 'transform 0.3s ease';
+            });
+            control.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateX(0)';
+            });
+        });
+    });
+</script>
+{% endblock %}

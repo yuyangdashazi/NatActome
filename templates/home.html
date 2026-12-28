@@ -1,0 +1,1656 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<!-- Preload critical image for fast loading - use smallest size for immediate display -->
+<!-- Bump ?v= when static/home/overview.png changes so browsers fetch the regenerated WebP files. -->
+<link rel="preload" as="image" href="{% static 'home/overview-768.webp' %}?v=69ea5584" type="image/webp" fetchpriority="high"
+      imagesrcset="{% static 'home/overview-768.webp' %}?v=69ea5584 768w, {% static 'home/overview-1200.webp' %}?v=69ea5584 1200w, {% static 'home/overview-2048.webp' %}?v=69ea5584 2048w"
+      imagesizes="(max-width: 768px) 90vw, (max-width: 1200px) 750px, 750px">
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif !important;
+    }
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* 主容器样式 */
+    .containerFiex {
+        position: relative;
+        /* 自适应宽度，兼顾大屏显示效果 */
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 40px 20px 10px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(100vh - 200px);
+        /* 去掉横向偏移，避免页面看起来没铺满 */
+        left: 0;
+        transform: none;
+        box-sizing: border-box;
+    }
+    
+    /* 标题样式 */
+    .home-brand-row {
+        position: relative;
+        z-index: 100;
+        width: fit-content;
+        max-width: 100%;
+        margin: -26px auto 10px auto;
+    }
+
+    .home-brand-row .main-title {
+        text-align: center;
+        font-size: 30px;
+        font-weight: 600;
+        color: #333;
+        margin: -75px 0 10px 0;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-right: 96px;
+        display: inline-block;
+    }
+
+    a.home-chat-launcher {
+        display: block;
+        text-decoration: none;
+    }
+
+    .home-chat-launcher {
+        position: absolute;
+        z-index: 101;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-55%);
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 50%;
+        background-color: transparent;
+        background-image: url('https://lf-coze-web-cdn.coze.cn/obj/eden-cn/lm-lgvj/ljhwZthlaukjlkulzlp/coze/coze-logo.png');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        box-shadow: 0 6px 18px rgba(15, 76, 129, 0.22);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        cursor: pointer;
+        padding: 0;
+        font-size: 0;
+        text-indent: -9999px;
+        overflow: hidden;
+    }
+
+    .home-chat-launcher:hover {
+        transform: translateY(-55%) translateY(-2px);
+        box-shadow: 0 10px 24px rgba(15, 76, 129, 0.28);
+    }
+
+    .home-chat-launcher:active {
+        transform: translateY(-55%);
+    }
+
+    .home-chat-launcher:focus {
+        outline: none;
+    }
+    
+    .main-description {
+        text-align: justify;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #666;
+        margin: 20px auto 10px auto;
+        padding: 0;
+        max-width: 1200px;
+    }
+    
+    /* 概览图片样式 */
+    .overview-image-container {
+        text-align: center;
+        margin: 0 auto 10px auto;
+        max-width: 750px;
+        width: 100%;
+        position: relative;
+        min-height: 350px;
+        background: transparent;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: zoom-in;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .overview-image-container picture {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        max-width: 85%;
+    }
+    
+    /* 加载占位符动画 */
+    .overview-image-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: transparent;
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease-in-out infinite;
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    @keyframes shimmer {
+        0% {
+            background-position: -200% 0;
+        }
+        100% {
+            background-position: 200% 0;
+        }
+    }
+    
+    .overview-image {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+        /* 去掉背景效果：无圆角、无阴影，仅显示原始图片 */
+        border-radius: 0;
+        box-shadow: none;
+        display: block;
+        position: relative;
+        z-index: 1;
+        /* 防止布局偏移 */
+        aspect-ratio: 3175 / 2685;
+        object-fit: contain;
+    }
+    
+    .overview-image.loaded {
+        opacity: 1 !important;
+    }
+    
+    .overview-image-container::before {
+        opacity: 1;
+        transition: opacity 0.3s ease;
+    }
+    
+    .overview-image-container:has(.overview-image.loaded)::before {
+        opacity: 0;
+    }
+    
+    /* 搜索框样式 */
+    .search-container {
+        position: relative;
+        max-width: 1200px;
+        margin: -10px auto 40px auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: visible;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 15px 100px 15px 20px;
+        border: none;
+        font-size: 18px;
+        outline: none;
+        background: white;
+        border-radius: 8px 0 0 8px;
+        box-sizing: border-box;
+    }
+    
+    .search-input::placeholder {
+        color: #999;
+    }
+    
+    .clear-button {
+        position: absolute;
+        right: 65px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #c0c4cc;
+        font-size: 18px;
+        cursor: pointer;
+        padding: 8px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.3s;
+        z-index: 10;
+        width: 32px;
+        height: 32px;
+    }
+    
+    .clear-button:hover {
+        color: #909399;
+    }
+    
+    .clear-button i {
+        pointer-events: none;
+    }
+    
+    .search-button {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        background: #0f4c81;
+        color: white;
+        border: none;
+        padding: 0 20px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: background 0.3s;
+        min-width: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .search-button:hover {
+        background: #0d3f6a;
+    }
+    
+    /* Element UI 风格搜索结果下拉框样式 */
+    .search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        box-shadow: 0 2px 12px 0 rgba(0,0,0,.1);
+        z-index: 9999;
+        max-height: 400px;
+        overflow-y: auto;
+        margin-top: 4px;
+    }
+    
+    .search-results-content {
+        padding: 0;
+    }
+    
+    .search-loading {
+        text-align: center;
+        padding: 20px;
+        color: #909399;
+        font-size: 16px;
+    }
+    
+    .search-results-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    /* 搜索类别组 */
+    .search-category {
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .search-category:last-child {
+        border-bottom: none;
+    }
+    
+    .category-header {
+        padding: 10px 15px;
+        background: white;
+        font-size: 15px;
+        color: #606266;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .category-title {
+        font-weight: normal;
+    }
+    
+    .category-title b {
+        font-weight: 600;
+        color: #303133;
+    }
+    
+    .category-browse-btn {
+        background: #409eff;
+        color: white;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 0px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.3s;
+        text-transform: lowercase;
+    }
+    
+    .category-browse-btn:hover {
+        background: #66b1ff;
+    }
+    
+    .category-items {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .search-result-item {
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: none;
+        position: relative;
+    }
+    
+    .search-result-item:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .search-result-item::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 15px;
+        right: 15px;
+        height: 1px;
+        background-color: #f0f0f0;
+    }
+    
+    .search-result-item:last-child::after {
+        display: none;
+    }
+    
+    .search-result-left {
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+    
+    .search-result-content {
+        flex: 1;
+    }
+    
+    .search-result-name {
+        font-size: 15px;
+        color: #303133;
+        line-height: 1.5;
+    }
+    
+    .search-result-name mark {
+        background-color: transparent;
+        color: #409eff;
+        font-weight: 600;
+    }
+    
+    .go-to-btn {
+        background: white;
+        color: #409eff;
+        border: 1px solid #409eff;
+        padding: 5px 12px;
+        border-radius: 0px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        white-space: nowrap;
+        margin-left: 10px;
+        text-transform: capitalize;
+    }
+    
+    .go-to-btn:hover {
+        background: #ecf5ff;
+        border-color: #66b1ff;
+        color: #66b1ff;
+    }
+    
+    .go-to-btn:active {
+        background: #409eff;
+        color: white;
+    }
+    
+    .no-results {
+        padding: 30px 20px;
+        text-align: center;
+        color: #909399;
+        font-size: 16px;
+    }
+    
+    /* 统计卡片样式 */
+    .stats-container {
+        width: 70%;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 10px 0;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .stat-card {
+        /* 每张卡片的柔和配色，由下方 nth-child 分别覆盖；默认走品牌蓝 */
+        --accent: #0f4c81;
+        --accent-2: #1a5fa8;
+        --tint-1: #fafdff;
+        --tint-2: #f2f8fe;
+        background: linear-gradient(160deg, var(--tint-1) 0%, var(--tint-2) 100%);
+        border: 1px solid rgba(15, 76, 129, 0.07);
+        border-radius: 14px;
+        padding: 14px 18px;
+        text-align: center;
+        box-shadow: 0 6px 18px rgba(15, 76, 129, 0.06);
+        transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        flex: 1;
+        min-width: 20%;
+        max-width: 180px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 14px 30px rgba(15, 76, 129, 0.20);
+        border-color: rgba(15, 76, 129, 0.28);
+    }
+    
+    .stat-card a {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        margin: 6px auto 15px auto;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+        background: linear-gradient(135deg,
+            color-mix(in srgb, var(--accent) 72%, #ffffff) 0%,
+            color-mix(in srgb, var(--accent-2) 72%, #ffffff) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 24px;
+        box-shadow: 0 6px 14px rgba(15, 76, 129, 0.28);
+        box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    
+    .stat-number {
+        font-size: 30px; /* Reduced from 36px */
+        font-weight: bold;
+        color: var(--accent);
+        color: color-mix(in srgb, var(--accent) 80%, #ffffff);
+        margin: 10px 0;
+    }
+    
+    .stat-label {
+        font-size: 18px;
+        color: #7f8f9e;
+        font-weight: 500;
+    }
+
+    /* 六张统计卡片各自的柔和配色（背景淡色 + 同色系图标/数值/顶栏） */
+    .stat-card:nth-child(1) { --accent:#2E7D32; --accent-2:#43A047; --tint-1:#f9fdf9; --tint-2:#f1f9f1; }
+    .stat-card:nth-child(2) { --accent:#0f4c81; --accent-2:#2d7bbf; --tint-1:#f9fcff; --tint-2:#f0f7fe; }
+    .stat-card:nth-child(3) { --accent:#0f9d8c; --accent-2:#14b8a6; --tint-1:#f8fdfc; --tint-2:#f0faf7; }
+    .stat-card:nth-child(4) { --accent:#5b5fce; --accent-2:#6366f1; --tint-1:#f9f9fe; --tint-2:#f3f3fd; }
+    .stat-card:nth-child(5) { --accent:#b26a00; --accent-2:#f59e0b; --tint-1:#fffbf5; --tint-2:#fef6e8; }
+    .stat-card:nth-child(6) { --accent:#c2185b; --accent-2:#ec4899; --tint-1:#fef8fb; --tint-2:#fdf4f8; }
+    
+    /* 示例文本样式 */
+    .example-text {
+        text-align: center;
+        margin: 30px 0;
+        color: #666;
+        font-size: 16px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .example-text a {
+        color: #0f4c81;
+        text-decoration: none;
+    }
+    
+    .example-text a:hover {
+        text-decoration: underline;
+    }
+    
+    /* 版本信息样式 */
+    .version-info {
+        text-align: center;
+        margin: 5px auto 40px auto;
+        color: #999;
+        font-size: 16px;
+        max-width: 1200px;
+    }
+    
+    /* 许可证信息样式 */
+    .license-info {
+        text-align: center;
+        margin: 40px auto 10px auto;
+        color: #666;
+        font-size: 16px;
+        max-width: 1200px;
+    }
+    
+    .license-info a {
+        color: #0f4c81;
+        text-decoration: none;
+    }
+    
+    .license-info a:hover {
+        text-decoration: underline;
+    }
+    
+    /* 页面放大（视口变窄）时：减弱负边距，避免标题被固定导航栏遮挡 */
+    @media (max-width: 1400px) {
+        .home-brand-row {
+            margin-top: -12px;
+        }
+        .home-brand-row .main-title {
+            margin-top: -35px;
+            padding-right: 72px;
+        }
+    }
+
+    @media (max-width: 1100px) {
+        .home-brand-row .main-title {
+            margin-top: -10px;
+            font-size: clamp(22px, 2.8vw, 30px);
+        }
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+        .stats-container {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .stat-card {
+            min-width: 160px;
+            max-width: 180px;
+            padding: 25px 10px;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .stats-container {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-card {
+            max-width: 100%;
+            width: 100%;
+            min-width: auto;
+        }
+        
+        .search-container {
+            flex-direction: column;
+        }
+        
+        .search-button {
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .main-title {
+            font-size: 30px;
+        }
+        
+        .main-description {
+            font-size: 16px;
+            padding: 0 10px;
+        }
+    }
+    
+    /* z-index 层级规划：
+     * 9999 - 模态层（加载动画、搜索结果等）
+     * 100+ - 页面导航和关键UI元素
+     * 50   - NPchat聊天窗口
+     * 10   - 次要交互元素
+     */
+    
+    /* 加载动画样式 */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-content {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .image-viewer-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        padding: 24px;
+    }
+
+    .image-viewer-modal.open {
+        display: flex;
+    }
+
+    .image-viewer-dialog {
+        position: relative;
+        max-width: 96vw;
+        max-height: 96vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .image-viewer-dialog img {
+        max-width: 96vw;
+        max-height: 90vh;
+        object-fit: contain;
+        transform-origin: center center;
+        transition: transform 0.15s ease;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        cursor: zoom-in;
+        user-select: none;
+        touch-action: none;
+    }
+
+    .image-viewer-dialog img.is-zoomed {
+        cursor: grab;
+    }
+
+    .image-viewer-dialog img.is-dragging {
+        cursor: grabbing;
+        transition: none;
+    }
+
+    .image-viewer-close {
+        position: absolute;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.92);
+        color: #0f4c81;
+        font-size: 24px;
+        line-height: 40px;
+        text-align: center;
+        cursor: pointer;
+        z-index: 1;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        top: -12px;
+        right: -12px;
+    }
+
+    .image-viewer-hint {
+        position: absolute;
+        left: 50%;
+        bottom: -42px;
+        transform: translateX(-50%);
+        color: #fff;
+        font-size: 14px;
+        white-space: nowrap;
+        opacity: 0.9;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #0f4c81;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px auto;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="containerFiex" style="top: 18px;">
+    <div style="width: 100%;">
+        <div style="width: 100%; max-width: 100%;">
+            <div class="home-brand-row">
+                <h2 class="main-title">
+                    NatActome: An Integrated Natural Product Bioactivity Database
+                </h2>
+                <a href="{% url 'NPBioAct:npchat' %}" id="home-chat-launcher" class="home-chat-launcher" aria-label="Go to NPchat" title="NPchat"></a>
+            </div>
+            <p class="main-description">
+                NatActome is an activity-centered knowledge resource that integrates, standardizes, and organizes
+                experimentally reported natural product (NP) bioactivities. It harmonizes quantitative measurements
+                and activity terminology while preserving experimental provenance, linking standardized annotations
+                to chemical structures, biological sources, and molecular targets. With transcriptomic perturbation
+                profiles, an LLM-assisted interface (NPchat), and a configurable benchmark dataset, NatActome enables
+                systematic bioactivity exploration, predictive modeling, and mechanism-oriented drug discovery.
+            </p>
+            <div class="overview-image-container" id="overview-image-trigger" role="button" tabindex="0" aria-label="Open overview image preview">
+                <picture>
+                    <!-- WebP format - good compression, wide support -->
+                    <source srcset="{% static 'home/overview-768.webp' %}?v=69ea5584 768w,
+                                    {% static 'home/overview-1200.webp' %}?v=69ea5584 1200w,
+                                    {% static 'home/overview-2048.webp' %}?v=69ea5584 2048w"
+                            type="image/webp"
+                            sizes="(max-width: 768px) 90vw, (max-width: 1200px) 750px, 750px">
+                    <img
+                        src="{% static 'home/overview-768.webp' %}?v=69ea5584"
+                        srcset="{% static 'home/overview-768.webp' %}?v=69ea5584 768w,
+                                {% static 'home/overview-1200.webp' %}?v=69ea5584 1200w,
+                                {% static 'home/overview-2048.webp' %}?v=69ea5584 2048w"
+                        sizes="(max-width: 768px) 90vw, (max-width: 1200px) 750px, 750px"
+                        alt="NatActome Overview"
+                        class="overview-image"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="sync"
+                        width="768"
+                        height="649"
+                        data-full-src="{% static 'home/overview-full.webp' %}?v=69ea5584"
+                        onload="this.classList.add('loaded'); this.style.opacity='1';"
+                        onerror="this.onerror=null; this.classList.add('loaded'); this.style.opacity='1';"
+                        style="opacity:0; transition:opacity 0.2s ease-in-out;"
+                    >
+                </picture>
+            </div>
+            <br>
+            
+            <!-- 搜索框 -->
+            <div class="search-container">
+                <form id="search-form">
+			{% csrf_token %}
+                    <input type="text" name="searchTerm" class="search-input" 
+                           placeholder="Search by compound, target, taxon, bioactivity..." 
+                           autocomplete="off" id="search-input">
+                    <input type="hidden" name="searchType" value="nps_search">
+                    <button type="button" class="clear-button" id="clear-button" style="display: none;">
+                        <i class="fas fa-times-circle"></i>
+                    </button>
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i> 
+                    </button>
+        </form>
+                <!-- 搜索结果下拉框 -->
+                <div id="search-results" class="search-results" style="display: none;">
+                <div class="search-results-content">
+                    <div class="search-loading" style="display: none;">
+                        <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Searching...
+                    </div>
+                    <div class="search-results-list"></div>
+                </div>
+                </div>
+            </div>
+            
+            <!-- 示例文本 -->
+            <p class="example-text">
+                e.g. ID: <a href="{% url 'NPBioAct:compound_detail' 'NPC000194' %}">NPC000194</a>, 
+                compound name: <a href="{% url 'NPBioAct:compound_detail' 'NPC000194' %}">Paclitaxel</a>, 
+                organism name: <a href="{% url 'NPBioAct:organism_detail' 'NPO00001' %}" style="font-style: italic;">Absidia caerulea</a>, 
+                target name: <a href="{% url 'NPBioAct:protein_detail' 'TP0001' %}">MRC5</a>
+            </p>
+            <br><br>
+            
+            <!-- 统计卡片 -->
+            <div class="stats-container" id="stats-container">
+                <div class="stat-card">
+                    <a href="{% url 'NPBioAct:natural_products' %}">
+                        <div class="stat-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="stat-number" id="natural-products-count">224.3K</div>
+                        <div class="stat-label">Natural Products</div>
+                    </a>
+                </div>
+
+                <div class="stat-card">
+                    <a href="{% url 'NPBioAct:target' %}">
+                        <div class="stat-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="stat-number" id="targets-count">12.0K</div>
+                        <div class="stat-label">Targets</div>
+                    </a>
+                </div>
+                
+                <div class="stat-card">
+                    <a href="{% url 'NPBioAct:organism' %}">
+                        <div class="stat-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <div class="stat-number" id="organisms-count">57.9K</div>
+                        <div class="stat-label">Organisms</div>
+                    </a>
+                </div>
+                
+                <div class="stat-card" style="cursor: default;">
+                    <div>
+                        <div class="stat-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-number" id="activities-records-count">2750.4K</div>
+                        <div class="stat-label">Activities Records</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <a href="{% url 'NPBioAct:bioactivity' %}">
+                        <div class="stat-icon">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <div class="stat-number" id="bioactivities-count">543.4K</div>
+                        <div class="stat-label">Bioactivities</div>
+                    </a>
+                </div>
+                
+                <div class="stat-card">
+                    <a href="{% url 'NPBioAct:molecular_expression' %}">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-number" id="expression-count">20.4K</div>
+                        <div class="stat-label">Expression Profiles</div>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="overviewImageModal" class="image-viewer-modal" aria-hidden="true">
+    <div class="image-viewer-dialog" role="dialog" aria-modal="true" aria-label="Overview image viewer">
+        <button type="button" class="image-viewer-close" id="overviewCloseBtn" aria-label="Close viewer">&times;</button>
+        <img id="overviewViewerImg" alt="NatActome Overview preview">
+        <div class="image-viewer-hint">点击图片查看全貌，滚轮缩放，放大后可拖动，按 Esc 关闭</div>
+    </div>
+</div>
+
+<!-- 加载动画 -->
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-content">
+        <div class="chart-loader-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+        </div>
+        <h3>Please Wait...</h3>
+        <p>Searching the database...</p>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+// 搜索功能和页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 统计数据已改为静态显示，不再需要动态加载
+    // loadHomeData();
+    
+    // 优化图片加载显示并支持点击预览/缩放
+    const overviewImage = document.querySelector('.overview-image');
+    const overviewTrigger = document.getElementById('overview-image-trigger');
+    const overviewModal = document.getElementById('overviewImageModal');
+    const overviewViewerImg = document.getElementById('overviewViewerImg');
+    const overviewCloseBtn = document.getElementById('overviewCloseBtn');
+    let overviewScale = 1;
+    let overviewPanX = 0;
+    let overviewPanY = 0;
+    let isOverviewDragging = false;
+    let overviewDragStartX = 0;
+    let overviewDragStartY = 0;
+    let overviewPanStartX = 0;
+    let overviewPanStartY = 0;
+
+    function applyOverviewTransform() {
+        if (!overviewViewerImg) return;
+        overviewViewerImg.style.transform = 'translate(' + overviewPanX + 'px, ' + overviewPanY + 'px) scale(' + overviewScale + ')';
+        overviewViewerImg.classList.toggle('is-zoomed', overviewScale > 1);
+    }
+
+    function resetOverviewViewer() {
+        overviewScale = 1;
+        overviewPanX = 0;
+        overviewPanY = 0;
+        isOverviewDragging = false;
+        if (overviewViewerImg) {
+            overviewViewerImg.classList.remove('is-dragging', 'is-zoomed');
+            applyOverviewTransform();
+        }
+    }
+
+    function updateOverviewZoom(newScale) {
+        overviewScale = newScale;
+        if (overviewScale <= 1) {
+            overviewPanX = 0;
+            overviewPanY = 0;
+        }
+        applyOverviewTransform();
+    }
+
+    function startOverviewDrag(clientX, clientY) {
+        if (!overviewViewerImg || overviewScale <= 1) return;
+        isOverviewDragging = true;
+        overviewDragStartX = clientX;
+        overviewDragStartY = clientY;
+        overviewPanStartX = overviewPanX;
+        overviewPanStartY = overviewPanY;
+        overviewViewerImg.classList.add('is-dragging');
+    }
+
+    function moveOverviewDrag(clientX, clientY) {
+        if (!isOverviewDragging) return;
+        overviewPanX = overviewPanStartX + (clientX - overviewDragStartX);
+        overviewPanY = overviewPanStartY + (clientY - overviewDragStartY);
+        applyOverviewTransform();
+    }
+
+    function endOverviewDrag() {
+        if (!isOverviewDragging) return;
+        isOverviewDragging = false;
+        if (overviewViewerImg) {
+            overviewViewerImg.classList.remove('is-dragging');
+        }
+    }
+
+    function openOverviewViewer() {
+        if (!overviewModal || !overviewViewerImg || !overviewImage) return;
+        const fullSrc = overviewImage.dataset.fullSrc;
+        overviewViewerImg.src = fullSrc || overviewImage.currentSrc || overviewImage.src;
+        overviewViewerImg.alt = overviewImage.alt || 'NatActome Overview';
+        overviewModal.classList.add('open');
+        overviewModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        resetOverviewViewer();
+    }
+
+    function closeOverviewViewer() {
+        if (!overviewModal) return;
+        overviewModal.classList.remove('open');
+        overviewModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (overviewViewerImg) overviewViewerImg.src = '';
+        resetOverviewViewer();
+    }
+
+    function toggleOverviewZoom() {
+        if (!overviewViewerImg) return;
+        updateOverviewZoom(overviewScale >= 2.5 ? 1 : Math.min(overviewScale + 0.5, 3));
+    }
+
+    if (overviewImage) {
+        // 如果图片已经加载完成（从缓存或预加载）
+        if (overviewImage.complete && overviewImage.naturalHeight !== 0) {
+            overviewImage.classList.add('loaded');
+            if (overviewImage.style) {
+                overviewImage.style.opacity = '1';
+            }
+        } else {
+            // 监听图片加载完成
+            overviewImage.addEventListener('load', function() {
+                this.classList.add('loaded');
+                if (this.style) {
+                    this.style.opacity = '1';
+                }
+            }, { once: true });
+            
+            // 监听图片加载错误
+            overviewImage.addEventListener('error', function() {
+                if (this.style) {
+                    this.style.opacity = '1';
+                }
+                console.error('Failed to load overview image');
+            }, { once: true });
+            
+            // 如果图片加载超时（5秒），强制显示
+            setTimeout(function() {
+                if (overviewImage && !overviewImage.classList.contains('loaded')) {
+                    if (overviewImage.style) {
+                        overviewImage.style.opacity = '1';
+                    }
+                    overviewImage.classList.add('loaded');
+                }
+            }, 5000);
+        }
+
+        overviewImage.addEventListener('click', openOverviewViewer);
+    }
+
+    if (overviewTrigger) {
+        overviewTrigger.addEventListener('click', openOverviewViewer);
+        overviewTrigger.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openOverviewViewer();
+            }
+        });
+    }
+
+    if (overviewCloseBtn) overviewCloseBtn.addEventListener('click', closeOverviewViewer);
+    if (overviewModal) {
+        overviewModal.addEventListener('click', function(e) {
+            if (e.target === overviewModal) closeOverviewViewer();
+        });
+    }
+    if (overviewViewerImg) {
+        overviewViewerImg.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            const nextScale = e.deltaY < 0 ? Math.min(overviewScale + 0.2, 3) : Math.max(overviewScale - 0.2, 1);
+            updateOverviewZoom(nextScale);
+            if (overviewZoomBtn) overviewZoomBtn.textContent = overviewScale > 1 ? '−' : '+';
+        }, { passive: false });
+        overviewViewerImg.addEventListener('dblclick', toggleOverviewZoom);
+
+        overviewViewerImg.addEventListener('mousedown', function(e) {
+            if (overviewScale <= 1 || e.button !== 0) return;
+            e.preventDefault();
+            startOverviewDrag(e.clientX, e.clientY);
+        });
+
+        overviewViewerImg.addEventListener('touchstart', function(e) {
+            if (overviewScale <= 1 || e.touches.length !== 1) return;
+            startOverviewDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        overviewViewerImg.addEventListener('touchmove', function(e) {
+            if (!isOverviewDragging || e.touches.length !== 1) return;
+            e.preventDefault();
+            moveOverviewDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        overviewViewerImg.addEventListener('touchend', endOverviewDrag);
+        overviewViewerImg.addEventListener('touchcancel', endOverviewDrag);
+    }
+
+    document.addEventListener('mousemove', function(e) {
+        moveOverviewDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener('mouseup', endOverviewDrag);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeOverviewViewer();
+    });
+    
+    const searchInput = document.getElementById('search-input');
+    const searchForm = document.getElementById('search-form');
+    const searchResults = document.getElementById('search-results');
+    const searchResultsList = document.querySelector('.search-results-list');
+    const searchLoading = document.querySelector('.search-loading');
+    const searchContainer = document.querySelector('.search-container');
+    
+    let searchTimeout;
+    let currentSearchTerm = '';
+    
+    // 清除按钮
+    const clearButton = document.getElementById('clear-button');
+    
+    // 搜索输入事件
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.trim();
+            
+            // 显示/隐藏清除按钮
+            if (this.value.length > 0) {
+                clearButton.style.display = 'flex';
+            } else {
+                clearButton.style.display = 'none';
+            }
+            
+            // 清除之前的定时器
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+            
+            // 如果搜索词为空，隐藏结果
+            if (searchTerm === '') {
+                hideSearchResults();
+                return;
+            }
+            
+            // 如果搜索词没有变化，不重复搜索
+            if (searchTerm === currentSearchTerm) {
+                return;
+            }
+            
+            currentSearchTerm = searchTerm;
+            
+            // 延迟搜索，避免频繁请求
+            searchTimeout = setTimeout(() => {
+                performSearch(searchTerm);
+            }, 300);
+        });
+        // 输入框重新聚焦时，如果已有结果则重新展示
+        searchInput.addEventListener('focus', function() {
+            if (searchInput.value.trim() !== '' && searchResultsList && searchResultsList.children.length > 0) {
+                showSearchResults();
+            }
+        });
+    }
+    
+    // 清除按钮点击事件
+    if (clearButton) {
+        clearButton.addEventListener('click', function() {
+            searchInput.value = '';
+            clearButton.style.display = 'none';
+            hideSearchResults();
+            currentSearchTerm = '';
+            searchInput.focus();
+        });
+    }
+    
+    // 表单提交事件（点击搜索按钮）
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const searchTerm = searchInput.value.trim();
+            if (searchTerm === '') {
+                alert('Please enter a search term');
+                return;
+            }
+            
+            // 点击搜索按钮时，执行搜索并根据结果跳转
+            performSearchAndRedirect(searchTerm);
+        });
+    }
+    
+    // 执行搜索并跳转到浏览页面
+    function performSearchAndRedirect(searchTerm) {
+        // 显示加载动画
+        const loadingOverlay = document.getElementById('loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'flex';
+        }
+        
+        // 获取CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        // 发送AJAX请求
+        fetch('{% url "NPBioAct:search" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: `searchType=nps_search&searchTerm=${encodeURIComponent(searchTerm)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (loadingOverlay) {
+                loadingOverlay.style.display = 'none';
+            }
+            
+            if (data.success && data.results.length > 0) {
+                // 按类型分组
+                const groupedResults = groupResultsByType(data.results);
+                
+                // 确定主要类型（结果最多的类型）
+                let primaryType = null;
+                let maxCount = 0;
+                
+                for (const [type, results] of Object.entries(groupedResults)) {
+                    if (results.length > maxCount) {
+                        maxCount = results.length;
+                        primaryType = type;
+                    }
+                }
+                
+                // 跳转到对应的浏览页面
+                if (primaryType) {
+                    const browseUrl = getBrowsePageUrl(primaryType, searchTerm);
+                    window.location.href = browseUrl;
+                } else {
+                    alert('未找到相关结果');
+                }
+            } else {
+                alert('未找到相关结果');
+            }
+        })
+        .catch(error => {
+            if (loadingOverlay) {
+                loadingOverlay.style.display = 'none';
+            }
+            console.error('搜索错误:', error);
+            alert('搜索出错，请稍后重试');
+        });
+    }
+    
+    // 点击输入区域外部隐藏搜索结果
+    document.addEventListener('click', function(e) {
+        if (searchContainer && !searchContainer.contains(e.target)) {
+            hideSearchResults();
+        }
+    });
+    
+    // 执行搜索
+    function performSearch(searchTerm) {
+        showSearchLoading();
+        
+        // 获取CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        // 发送AJAX请求
+        fetch('{% url "NPBioAct:search" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: `searchType=nps_search&searchTerm=${encodeURIComponent(searchTerm)}`
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Search response data:', data);
+            hideSearchLoading();
+            hideGlobalLoading();
+            if (data.success) {
+                console.log('Displaying results:', data.results.length);
+                displaySearchResults(data.results, searchTerm);
+            } else {
+                console.log('Search failed:', data.error);
+                showNoResults();
+            }
+        })
+        .catch(error => {
+            hideSearchLoading();
+            hideGlobalLoading();
+            console.error('搜索错误:', error);
+            showNoResults();
+        });
+    }
+    
+    // 显示搜索结果
+    function displaySearchResults(results, searchTerm) {
+        console.log('displaySearchResults called with:', results.length, 'results');
+        if (results.length === 0) {
+            console.log('No results, showing no results message');
+            showNoResults();
+            return;
+        }
+        
+        console.log('Clearing search results list');
+        searchResultsList.innerHTML = '';
+        
+        // 按类型分组结果
+        const groupedResults = groupResultsByType(results);
+        
+        // 为每个类型创建一个分类
+        for (const [type, typeResults] of Object.entries(groupedResults)) {
+            if (typeResults.length > 0) {
+                const categoryDiv = createCategorySection(type, typeResults, searchTerm);
+                searchResultsList.appendChild(categoryDiv);
+            }
+        }
+        
+        console.log('Showing search results');
+        showSearchResults();
+    }
+    
+    // 按类型分组结果
+    function groupResultsByType(results) {
+        const grouped = {
+            'natural_product': [],
+            'organism': [],
+            'target_cellline': [],
+            'target_organism': [],
+            'target_protein': [],
+            'target_other': [],
+            'bioactivity': [],
+            'sig_id': []
+        };
+        
+        results.forEach(result => {
+            if (grouped[result.type]) {
+                grouped[result.type].push(result);
+            }
+        });
+        
+        return grouped;
+    }
+    
+    // 创建分类区域
+    function createCategorySection(type, results, searchTerm) {
+        const categoryDiv = document.createElement('div');
+        categoryDiv.className = 'search-category';
+        
+        const typeName = getTypeName(type);
+        const browsePage = getBrowsePageUrl(type, searchTerm);
+        const pluralName = getTypePluralName(type);
+        
+        // 创建分类头部
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'category-header';
+        headerDiv.innerHTML = `
+            <div class="category-title">
+                Search for <b>${escapeHtml(searchTerm)}</b> in all <b>${pluralName}</b>
+            </div>
+            <button class="category-browse-btn" data-url="${browsePage}">
+                Browse all
+            </button>
+        `;
+        categoryDiv.appendChild(headerDiv);
+        
+        // 添加按钮点击事件
+        const browseBtn = headerDiv.querySelector('.category-browse-btn');
+        browseBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            window.location.href = this.getAttribute('data-url');
+        });
+        
+        // 创建结果列表
+        const itemsUl = document.createElement('ul');
+        itemsUl.className = 'category-items';
+        
+        // 限制显示数量（最多显示3个）
+        const displayResults = results.slice(0, 3);
+        
+        displayResults.forEach(result => {
+            const itemLi = createResultItem(result, searchTerm);
+            itemsUl.appendChild(itemLi);
+        });
+        
+        categoryDiv.appendChild(itemsUl);
+        
+        return categoryDiv;
+    }
+    
+    // 获取Browse页面URL
+    function getBrowsePageUrl(type, searchTerm) {
+        const baseUrls = {
+            'natural_product': '{% url "NPBioAct:natural_products" %}',
+            'organism': '{% url "NPBioAct:organism" %}',
+            'target_cellline': '{% url "NPBioAct:target" %}',
+            'target_organism': '{% url "NPBioAct:target" %}',
+            'target_protein': '{% url "NPBioAct:target" %}',
+            'target_other': '{% url "NPBioAct:target" %}',
+            'bioactivity': '{% url "NPBioAct:bioactivity" %}',
+            'sig_id': '{% url "NPBioAct:molecular_expression" %}'
+        };
+
+        const queryParams = {
+            'natural_product': 'search',
+            'organism': 'search',
+            'target_cellline': 'search',
+            'target_organism': 'search',
+            'target_protein': 'search',
+            'target_other': 'search',
+            'bioactivity': 'bioactivity',
+            'sig_id': 'search'
+        };
+        
+        const baseUrl = baseUrls[type] || '{% url "NPBioAct:browse" %}';
+        const param = queryParams[type] || 'search';
+        return baseUrl + '?' + param + '=' + encodeURIComponent(searchTerm);
+    }
+    
+    // 获取类型复数名称
+    function getTypePluralName(type) {
+        const pluralNames = {
+            'natural_product': 'compounds',
+            'organism': 'organisms',
+            'target_cellline': 'cell lines',
+            'target_organism': 'target organisms',
+            'target_protein': 'proteins',
+            'target_other': 'other targets',
+            'bioactivity': 'bioactivities',
+            'sig_id': 'expression signatures'
+        };
+        return pluralNames[type] || 'items';
+    }
+    
+    // HTML转义
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // 创建结果项
+    function createResultItem(result, searchTerm) {
+        console.log('createResultItem called with:', result);
+        const item = document.createElement('li');
+        item.className = 'search-result-item';
+        
+        const iconClass = getIconClass(result.type);
+        const typeName = getTypeName(result.type);
+        
+        const targetIdentifier = result.id ? result.id : result.name;
+
+        item.innerHTML = `
+            <div class="search-result-left">
+                <div class="search-result-content">
+                    <div class="search-result-name">
+                        ${highlightSearchTerm(result.name, searchTerm)}
+                    </div>
+                </div>
+            </div>
+            <button class="go-to-btn" data-url="${result.url}">
+                Go to ${typeName.toLowerCase()} ${targetIdentifier}
+            </button>
+        `;
+        
+        // 为"Go to"按钮添加点击事件
+        const goToBtn = item.querySelector('.go-to-btn');
+        goToBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('Go to button clicked, navigating to:', result.url);
+            window.location.href = result.url;
+        });
+        
+        // 整个列表项也可以点击（可选）
+        item.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('go-to-btn')) {
+                window.location.href = result.url;
+            }
+        });
+        
+        return item;
+    }
+    
+    // 获取图标类
+    function getIconClass(type) {
+        const iconMap = {
+            'natural_product': 'fas fa-leaf',
+            'organism': 'fas fa-seedling',
+            'target_cellline': 'fas fa-vial',
+            'target_organism': 'fas fa-dna',
+            'target_other': 'fas fa-cube',
+            'target_protein': 'fas fa-bullseye',
+            'bioactivity': 'fas fa-flask',
+            'sig_id': 'fas fa-chart-line'
+        };
+        return iconMap[type] || 'fas fa-question';
+    }
+    
+    // 获取类型名称
+    function getTypeName(type) {
+        const nameMap = {
+            'natural_product': 'Natural Product',
+            'organism': 'Organism',
+            'target_cellline': 'Cell Line',
+            'target_organism': 'Target Organism',
+            'target_other': 'Other Target',
+            'target_protein': 'Protein',
+            'bioactivity': 'Bioactivity',
+            'sig_id': 'Expression Signature'
+        };
+        return nameMap[type] || 'Unknown';
+    }
+    
+    // 高亮搜索词
+    function highlightSearchTerm(text, searchTerm) {
+        if (!searchTerm) return escapeHtml(text);
+        const escapedText = escapeHtml(text);
+        const escapedTerm = escapeHtml(searchTerm);
+        const regex = new RegExp(`(${escapedTerm})`, 'gi');
+        return escapedText.replace(regex, '<mark>$1</mark>');
+    }
+    
+    // 显示搜索结果
+    function showSearchResults() {
+        if (searchResults) {
+            searchResults.style.display = 'block';
+        }
+    }
+    
+    // 隐藏搜索结果
+    function hideSearchResults() {
+        if (searchResults) {
+            searchResults.style.display = 'none';
+        }
+        currentSearchTerm = '';
+    }
+    
+    // 显示加载状态
+    function showSearchLoading() {
+        if (searchLoading) {
+            searchLoading.style.display = 'block';
+        }
+        if (searchResultsList) {
+            searchResultsList.innerHTML = '';
+        }
+        showSearchResults();
+    }
+    
+    // 隐藏加载状态
+    function hideSearchLoading() {
+        if (searchLoading) {
+            searchLoading.style.display = 'none';
+        }
+    }
+    
+    // 隐藏全局加载覆盖层
+    function hideGlobalLoading() {
+        const loadingOverlay = document.getElementById('loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'none';
+        }
+    }
+    
+    // 显示无结果
+    function showNoResults() {
+        console.log('showNoResults called');
+        if (searchResultsList) {
+            searchResultsList.innerHTML = '<div class="no-results"><i class="fas fa-search"></i><br>No results found</div>';
+        }
+        showSearchResults();
+    }
+});
+
+// 统计数字格式化
+function formatNumber(num) {
+    if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
+}
+
+// 加载统计数据
+function loadHomeData() {
+    // 发送 AJAX 请求获取数据
+    fetch('/natactome/api/home-data/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.data) {
+                // 更新统计数据
+                updateStats(data.data);
+            } else {
+                console.error('Error loading home data:', data.error || 'Unknown error');
+                // 显示默认值
+                updateStats({
+                    natural_products_count: 0,
+                    targets_count: 0,
+                    organisms_count: 0,
+                    bioactivities_count: 0,
+                    expression_count: 0
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching home data:', error);
+            // 显示默认值
+            updateStats({
+                natural_products_count: 0,
+                targets_count: 0,
+                organisms_count: 0,
+                bioactivities_count: 0,
+                expression_count: 0
+            });
+        });
+}
+
+// 更新统计数据
+function updateStats(data) {
+    const naturalProductsEl = document.getElementById('natural-products-count');
+    const targetsEl = document.getElementById('targets-count');
+    const organismsEl = document.getElementById('organisms-count');
+    const bioactivitiesEl = document.getElementById('bioactivities-count');
+    const expressionEl = document.getElementById('expression-count');
+    
+    if (naturalProductsEl) {
+        naturalProductsEl.textContent = formatNumber(data.natural_products_count);
+    }
+    if (targetsEl) {
+        targetsEl.textContent = formatNumber(data.targets_count);
+    }
+    if (organismsEl) {
+        organismsEl.textContent = formatNumber(data.organisms_count);
+    }
+    if (bioactivitiesEl) {
+        bioactivitiesEl.textContent = formatNumber(data.bioactivities_count);
+    }
+    if (expressionEl) {
+        expressionEl.textContent = formatNumber(data.expression_count);
+    }
+}
+
+
+// 点击统计卡片时的处理
+document.querySelectorAll('.stat-card a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+        // 可以在这里添加点击统计逻辑
+        console.log('Navigating to:', this.href);
+    });
+});
+</script>
+{% endblock %}

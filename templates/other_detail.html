@@ -1,0 +1,5496 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 90vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    .other-detail-container {
+        /* 自适应全宽，与其他详情页保持一致 */
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0;
+        margin-top: 20px;
+        margin-right: auto;
+        margin-left: auto;
+        box-sizing: border-box;
+        /* 主内容 + 侧边导航并排显示 */
+        display: flex;
+        align-items: flex-start;
+        gap: 24px;
+        overflow: visible;
+        position: relative;
+    }
+    
+    .main-content {
+        flex: 1;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+    
+    /* 侧边导航栏样式 - 与 Report Card 相对定位 */
+    .navigation-sidebar {
+        position: sticky;
+        top: 110px;
+        align-self: flex-start;
+        width: 260px;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        z-index: 1000;
+        padding: 18px 20px 20px;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 18px;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        box-shadow: 0 18px 35px rgba(15, 76, 129, 0.10), 0 6px 20px rgba(15, 76, 129, 0.08);
+        backdrop-filter: blur(6px);
+        transition: box-shadow 0.35s ease, transform 0.35s ease;
+        flex-shrink: 0;
+    }
+    
+    /* 美化滚动条 */
+    .navigation-sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .navigation-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 10px;
+    }
+    
+    .navigation-sidebar::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #0f4c81 0%, #1a5fa8 100%);
+        border-radius: 10px;
+        transition: background 0.3s ease;
+    }
+    
+    .navigation-sidebar::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #1a5fa8 0%, #0f4c81 100%);
+    }
+    
+    /* 当侧边栏固定时的样式（仅增强阴影） */
+    .navigation-sidebar.fixed {
+        box-shadow: 0 22px 40px rgba(15, 76, 129, 0.14), 0 10px 18px rgba(15, 76, 129, 0.12);
+        border: 1px solid rgba(15, 76, 129, 0.16);
+        transform: translateY(-6px);
+    }
+    
+    .navigation-anchor {
+        background: transparent;
+        border: none;
+        border-radius: 16px;
+        padding: 6px 4px 12px;
+    }
+    
+    /* 添加标题样式 */
+    .navigation-anchor::before {
+        content: 'CONTENTS';
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1px;  
+        color: #0f4c81;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(15, 76, 129, 0.15);
+    }
+    
+    .navigation-anchor .ivu-anchor {
+        background: none;
+    }
+    
+    .navigation-anchor .ivu-anchor-ink,
+    .navigation-anchor .ivu-anchor-ink-ball {
+        display: none;
+    }
+    
+    .navigation-anchor .ivu-anchor-link {
+        position: relative;
+        padding: 9px 0 9px 26px;
+        line-height: 1.5;
+        margin-bottom: 2px;
+        border-radius: 10px;
+        transition: all 0.25s ease;
+    }
+    
+    .navigation-anchor .ivu-anchor-link:hover {
+        background: rgba(15, 76, 129, 0.06);
+        transform: translateX(4px);
+    }
+    
+    /* 优化指示器样式 */
+    .navigation-anchor .ivu-anchor-link::before {
+        content: '';
+        position: absolute;
+        left: 3px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 10px;
+        height: 10px;
+        background: transparent;
+        border: 2px solid rgba(15, 76, 129, 0.2);
+        border-radius: 50%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .navigation-anchor .ivu-anchor-link:hover::before {
+        border-color: rgba(15, 76, 129, 0.55);
+        transform: translateY(-50%) scale(1.2);
+    }
+    
+    .navigation-anchor .ivu-anchor-link.ivu-anchor-link-active::before {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        border-color: #0f4c81;
+        box-shadow: 0 0 8px rgba(15, 76, 129, 0.35);
+        transform: translateY(-50%) scale(1.25);
+    }
+    
+    .navigation-anchor .ivu-anchor-link-title {
+        color: #2f3a4a;
+        text-decoration: none;
+        font-size: 17px;
+        font-weight: 500;
+        display: block;
+        transition: color 0.2s ease, transform 0.2s ease;
+        line-height: 1.6;
+    }
+    
+    .navigation-anchor .ivu-anchor-link:hover .ivu-anchor-link-title {
+        color: #0055aa;
+        transform: translateX(2px);
+        text-decoration: underline;
+    }
+    
+    .navigation-anchor .ivu-anchor-link.ivu-anchor-link-active .ivu-anchor-link-title {
+        color: #0055aa;
+        font-weight: 600;
+        transform: translateX(3px);
+    }
+    
+    .section {
+        margin-bottom: 40px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    html {
+        scroll-behavior: smooth;
+    }
+    
+    /* Target Report Card 标题样式 - 与 organism-report-card-header 风格一致 */
+    .target-report-card-header {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        width: 100%;
+        max-width: 1720px;
+        margin: 30px auto;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .target-report-card-header h2 {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 600;
+        color: white;
+    }
+    
+    .target-report-card-header h2 i {
+        margin-right: 12px;
+    }
+    
+    .help-icon {
+        margin-left: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-block;
+        position: relative;
+        top: -3px;
+        left: -2px;
+    }
+
+    .help-icon:hover {
+        color: white;
+        transform: scale(1.2);
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+    
+    .other-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .other-title {
+        color: #0f4c81;
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .other-title i {
+        margin-right: 10px;
+        color: #0f4c81;
+    }
+    
+    .other-subtitle {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #1f2a37;
+        font-size: 17px;
+        font-weight: 500;
+        background: #f5f7fb;
+        border-radius: 999px;
+        padding: 8px 18px;
+        box-shadow: inset 0 0 0 1px rgba(15, 76, 129, 0.1);
+    }
+    
+    .other-subtitle-label,
+    .other-subtitle-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f4c81;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    
+    .other-subtitle-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(15, 76, 129, 0.4);
+        display: inline-flex;
+    }
+    
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 0 16px;
+        border-bottom: 1px solid #e4ecf5;
+        margin-bottom: 12px;
+    }
+    
+    .section-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0f4c81;
+        letter-spacing: 0.2px;
+    }
+    
+    .section-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #edf4fb;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #0f4c81;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(15, 76, 129, 0.08);
+    }
+    
+    .section-header.accent-blue .section-icon {
+        background: #e6f0ff;
+        color: #1d4ed8;
+    }
+    
+    .section-header.accent-indigo .section-icon {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+    
+    .section-header.accent-teal .section-icon {
+        background: #e6fffa;
+        color: #0f766e;
+    }
+    
+    .section-header.accent-purple .section-icon {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+    
+    .section-header.accent-orange .section-icon {
+        background: #fff4e6;
+        color: #c2410c;
+    }
+    
+    .section-header.accent-green .section-icon {
+        background: #ecfdf5;
+        color: #047857;
+    }
+    
+    .section-header.accent-pink .section-icon {
+        background: #fdf2f8;
+        color: #be185d;
+    }
+    
+    .section-header.accent-slate .section-icon {
+        background: #edf2f7;
+        color: #1f2937;
+    }
+    
+    .section-content {
+        padding: 0 20px 20px;
+    }
+    
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #eee;
+    }
+    
+    .info-table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+        border-right: 1px solid #eee;
+        vertical-align: top;
+    }
+    
+    .info-table td:first-child {
+        font-weight: bold;
+        width: 350px;
+        background: #f9f9f9;
+        border-left: 1px solid #eee;
+        vertical-align: middle;
+    }
+    
+    .info-table td:last-child {
+        border-right: 1px solid #eee;
+    }
+    
+    .info-table tr:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+    
+    .info-table tr:hover td {
+        background-color: #f8f9fa;
+    }
+    
+    /* 天然产物卡片样式 */
+    .compound-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .compound-card {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 10px;
+        text-align: center;
+        background: white;
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .compound-card:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .compound-image {
+        width: 100%;
+        height: 180px; /* 与 cellline_detail 相同高度 */
+        background: white;
+        border: 1px solid #eee;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #666;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .compound-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+    
+    .compound-image img[src$=".svg"] {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .compound-id {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .compound-name {
+        font-size: 12px;
+        color: #666;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .stats-summary {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    /* Table search controls */
+    .table-search-bar {
+        width: 100%;
+        margin: 10px 0 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+    }
+
+    .search-bar--spaced {
+        margin-bottom: 16px;
+        margin-top: 16px;
+    }
+
+    .table-filter-controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .table-filter-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #606266;
+    }
+
+    .table-filter-control label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #4c4f57;
+        white-space: nowrap;
+    }
+
+    .filter-select {
+        width: 180px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 16px;
+        padding: 0 14px;
+        font-size: 14px;
+        color: #606266;
+        background: #fff;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23606666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 12px;
+        padding-right: 32px;
+    }
+
+    .filter-select:focus {
+        border-color: #409eff;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    }
+
+    .filter-select:hover {
+        border-color: #c0c4cc;
+    }
+
+    .value-range-inputs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .value-input {
+        width: 100px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 16px;
+        padding: 0 14px;
+        font-size: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        background: #fff;
+    }
+
+    .value-input:focus {
+        border-color: #409eff;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    }
+
+    .value-separator {
+        color: #909399;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .table-search-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #606266;
+    }
+
+    .table-search-control label {
+        font-weight: 600;
+        font-size: 16px;
+        color: #4c4f57;
+    }
+
+    .table-search-control input {
+        width: 230px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 16px;
+        padding: 0 14px;
+        font-size: 14px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        background: #fff;
+    }
+
+    .table-search-control input:focus {
+        border-color: #409eff;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+    }
+
+    .table-search-results {
+        font-size: 12px;
+        color: #909399;
+    }
+
+    .bioactivity-table-wrapper {
+        margin-top: 12px;
+    }
+
+    /* 加载状态样式 */
+    .table-loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        border-radius: 4px;
+    }
+
+    .table-loading-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .table-loading-dialog {
+        background: transparent;
+        border: none;
+        border-radius: 16px;
+        padding: 35px 45px;
+        text-align: center;
+        box-shadow: none;
+        max-width: 420px;
+        width: 90%;
+    }
+
+    .table-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 20px;
+    }
+
+    .table-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #7db3e8 0%, #4a90e2 100%);
+        border-radius: 6px;
+        animation: tableBarPulse 1.2s ease-in-out infinite;
+    }
+
+    .table-loader-bars span:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .table-loader-bars span:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+
+    .table-loader-bars span:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+
+    .table-loader-bars span:nth-child(4) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes tableBarPulse {
+        0%, 100% {
+            height: 24px;
+        }
+        50% {
+            height: 65px;
+        }
+    }
+
+    /* Target NPs 模块加载时的高度设置 */
+    #target-nps .section-content.loading {
+        min-height: 400px;
+    }
+    
+    .stat-item {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        min-width: 120px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #0f4c81;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    .back-button {
+        background: #0f4c81;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 20px;
+        transition: background-color 0.3s ease;
+    }
+    
+    .back-button:hover {
+        background: #0a3a6b;
+        color: white;
+        text-decoration: none;
+    }
+    
+    /* 嵌套表格样式 */
+    .el-table {
+        border: 1px solid #ebeef5;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .el-table--striped .el-table__body tr.el-table__row--striped td {
+        background: #fafafa;
+    }
+    
+    .el-table__body tr:hover > td {
+        background-color: #f5f7fa;
+    }
+    
+    .el-table__body td {
+        border-bottom: 1px solid #ebeef5;
+        padding: 12px 0;
+    }
+    
+    .el-table__body td:first-child {
+        border-right: 1px solid #ebeef5;
+    }
+    
+    .cell {
+        padding: 0 15px;
+        word-break: break-all;
+        line-height: 23px;
+    }
+    
+    .cell p {
+        margin: 0;
+        padding: 0;
+    }
+    
+    /* 统一所有链接的颜色和hover效果，与cellline-detail页面一致 */
+    /* 使用更通用的选择器确保覆盖所有链接 */
+    .other-detail-container a,
+    #main-content a,
+    .section-content a,
+    .info-table a,
+    .cell a,
+    table a {
+        color: #0055aa !important;
+        text-decoration: none !important;
+    }
+    
+    .other-detail-container a:hover,
+    #main-content a:hover,
+    .section-content a:hover,
+    .info-table a:hover,
+    .cell a:hover,
+    table a:hover {
+        color: #0055aa !important;
+        text-decoration: underline !important;
+    }
+    
+    /* 确保所有内联样式的链接也有hover下划线效果 */
+    a[style*="text-decoration: none"]:hover,
+    a[style*="text-decoration:none"]:hover {
+        text-decoration: underline !important;
+    }
+    
+    /* Pagination Styles - 与organism.html完全一致 */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__sizes .el-input {
+        width: 110px !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    
+    .el-pagination__sizes .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        cursor: pointer !important;
+        border: 1px solid #dcdfe6 !important;
+        border-radius: 4px !important;
+        background: #fff !important;
+        color: #606266 !important;
+        font-size: 14px !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:hover {
+        border-color: #409eff !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:focus {
+        outline: none !important;
+        border-color: #409eff !important;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+    }
+    
+    .el-input--mini .el-input__inner {
+        height: 28px;
+        line-height: 28px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+    
+    /* 页面大小选择器使用标准高度，不受mini样式影响 */
+    .el-pagination__sizes .el-input--mini .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        font-size: 14px !important;
+    }
+    
+    .el-input__inner {
+        -webkit-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-image: none;
+        border-radius: 4px;
+        border: 1px solid #dcdfe6;
+        box-sizing: border-box;
+        color: #606266;
+        display: inline-block;
+        font-size: inherit;
+        height: 40px;
+        line-height: 40px;
+        outline: none;
+        padding: 0 15px;
+        transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+        width: 100%;
+    }
+    
+    /* 搜索框样式 */
+    .dataTables_filter .el-input {
+        position: relative;
+        display: inline-block;
+        width: 350px;
+    }
+    
+    .dataTables_filter .el-input--small .el-input__inner {
+        height: 40px;
+        line-height: 40px;
+        padding: 0 40px 0 20px;
+        font-size: 16px;
+    }
+    
+    .dataTables_filter .el-input__suffix {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    
+    .dataTables_filter .el-input__icon {
+        color: #c0c4cc;
+        font-size: 18px;
+    }
+    
+    .dataTables_filter .el-input__inner:focus {
+        border-color: #409eff;
+        outline: none;
+    }
+    
+    .dataTables_filter .el-input__inner:focus + .el-input__suffix .el-input__icon {
+        color: #409eff;
+    }
+    
+    /* 页面大小选择器箭头样式 */
+    .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: all 0.3s !important;
+        cursor: pointer !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 10 !important;
+    }
+    
+    /* Element UI图标样式 - 使用Unicode字符确保显示 */
+    .el-icon-arrow-down:before {
+        content: "▼" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-icon-arrow-up:before {
+        content: "▲" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-pagination .btn-prev {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-next {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    /* Icon styles for pagination buttons */
+    .el-pagination .btn-prev i,
+    .el-pagination .btn-next i {
+        font-size: 14px;
+        line-height: 1;
+        display: inline-block;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        line-height: 30px;
+    }
+    
+    /* Fallback for missing icon fonts */
+    .el-pagination .btn-prev:before {
+        content: '‹';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-next:before {
+        content: '›';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-prev:hover:not(:disabled),
+    .el-pagination .btn-next:hover:not(:disabled) {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+        opacity: 0.6;
+        border-color: #e4e7ed;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0;
+        padding: 0 !important;
+        list-style: none;
+    }
+    
+    .el-pager li {
+        list-style: none;
+    }
+    
+    .el-pager .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin: 0 8px;
+        transition: all 0.3s;
+    }
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+    }
+    
+    .el-pagination__editor input {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    /* Select Dropdown Styles */
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background-color: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        max-height: 274px;
+        overflow: auto;
+        margin: 5px 0;
+    }
+    
+    .el-select-dropdown__item {
+        font-size: 14px;
+        padding: 8px 20px;
+        cursor: pointer;
+        color: #606266;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 0.25s;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff;
+        font-weight: 700;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+        .other-detail-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            margin-left: 0 !important;
+        }
+        
+        .navigation-sidebar {
+            display: none;
+        }
+        
+        .compound-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .compound-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .stats-summary {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-item {
+            min-width: 200px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .compound-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .cellline-header {
+            padding: 15px;
+        }
+        
+        .cellline-title {
+            font-size: 24px;
+        }
+        
+        .section-content {
+            padding: 15px;
+        }
+    }
+    
+    /* Bioactivities 表格列宽设置 - 统一宽度 */
+    #bioactivityTable th:nth-child(1),
+    #bioactivityTable td:nth-child(1),
+    #bioactivityTable th:nth-child(2),
+    #bioactivityTable td:nth-child(2),
+    #bioactivityTable th:nth-child(3),
+    #bioactivityTable td:nth-child(3),
+    #bioactivityTable th:nth-child(4),
+    #bioactivityTable td:nth-child(4),
+    #bioactivityTable th:nth-child(5),
+    #bioactivityTable td:nth-child(5),
+    #bioactivityTable th:nth-child(6),
+    #bioactivityTable td:nth-child(6),
+    #bioactivityTable th:nth-child(7),
+    #bioactivityTable td:nth-child(7),
+    #bioactivityTable th:nth-child(8),
+    #bioactivityTable td:nth-child(8),
+    #bioactivityTable th:nth-child(9),
+    #bioactivityTable td:nth-child(9),
+    #bioactivityTable th:nth-child(10),
+    #bioactivityTable td:nth-child(10),
+    #bioactivityTable th:nth-child(11),
+    #bioactivityTable td:nth-child(11) {
+        width: 9.09% !important;
+        min-width: 60px;
+        max-width: none;
+    }
+    
+    /* Allow Bioactivities table headers to wrap text */
+    #bioactivityTable th .cell {
+        white-space: normal !important;
+        word-wrap: break-word;
+        word-break: break-word;
+        line-height: 1.2;
+        padding: 8px 4px;
+        text-align: left !important;
+    }
+    
+    /* Bioactivities table sorting indicators */
+    #bioactivityTable .sort-caret {
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    
+    #bioactivityTable .sort-caret.is-active {
+        opacity: 1;
+        color: #409eff;
+    }
+    
+    #bioactivityTable .sort-caret.ascending.is-active {
+        color: #409eff;
+    }
+    
+    #bioactivityTable .sort-caret.descending.is-active {
+        color: #409eff;
+    }
+    
+    #bioactivityTable th.is-sortable:hover .sort-caret {
+        opacity: 0.6;
+    }
+    
+    /* Sort caret styles */
+    .el-table .sort-caret {
+        width: 0;
+        height: 0;
+        border: solid 4px transparent;
+        position: relative;
+        margin: 1px 0;
+    }
+    
+    .el-table .sort-caret.ascending {
+        border-bottom-color: #c0c4cc;
+        order: 1;
+    }
+    
+    .el-table .sort-caret.descending {
+        border-top-color: #c0c4cc;
+        order: 2;
+    }
+    
+    .el-table .sort-caret.ascending.is-active {
+        border-bottom-color: #000000;
+    }
+    
+    .el-table .sort-caret.descending.is-active {
+        border-top-color: #000000;
+    }
+    
+    .el-table .cell {
+        padding: 0;
+        word-break: break-all;
+        line-height: 23px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        box-sizing: border-box;
+    }
+    
+    .el-table .caret-wrapper {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        height: 20px;
+        width: 24px;
+        vertical-align: middle;
+        cursor: pointer;
+        overflow: initial;
+        position: relative;
+        margin-left: 4px;
+    }
+    
+    .el-table__header-wrapper {
+        overflow-x: auto;
+        overflow-y: hidden;
+        position: relative;
+        border: 0px;
+        width: 100%;
+    }
+
+    /* Allow Target NPs Bioactivity header to scroll horizontally while hiding native bar */
+    #bioactivityTable .el-table__header-wrapper {
+        overflow-x: scroll;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        background: #e3f2fd;
+    }
+
+    #bioactivityTable .el-table__header-wrapper::-webkit-scrollbar {
+        display: none;
+    }
+
+    .el-table__body-wrapper {
+        position: relative;
+        overflow: auto;
+        width: 100%;
+    }
+
+    #bioactivityTable .el-table__header-wrapper,
+    #bioactivityTable .el-table__body-wrapper {
+        width: 100%;
+    }
+
+    #bioactivityTable .el-table__header,
+    #bioactivityTable .el-table__body {
+        width: 100%;
+        table-layout: fixed;
+    }
+    
+    /* 确保 Bioactivities 表格列名在单元格最左边 */
+    #bioactivityTable th {
+        text-align: left !important;
+    }
+    
+    .el-table__header {
+        border-collapse: collapse;
+        border-spacing: 0;
+        width: 100%;
+        margin: 0;
+        clear: both;
+    }
+    
+    .el-table__header th {
+        background: #f8f9fa;
+        border-bottom: 1px solid #ddd;
+        padding: 8px 10px;
+        font-weight: bold;
+        text-align: left;
+        vertical-align: middle;
+        color: #909399;
+        font-size: 14px;
+    }
+
+    /* Species Resources & Bioactivities table typography adjustments */
+    #speciesTable .el-table__body td .cell,
+    #speciesTable .el-table__body td .cell > div,
+    #bioactivityTable .el-table__body td .cell,
+    #bioactivityTable .el-table__body td .cell > div {
+        font-size: 16px;
+        color: #303133;
+        font-weight: 400;
+    }
+
+    #speciesTable .el-table__header th,
+    #bioactivityTable .el-table__header th {
+        background: transparent;
+        color: #303133;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    #speciesTable .el-table__header th .cell,
+    #bioactivityTable .el-table__header th .cell {
+        font-size: 16px;
+        color: #303133;
+        font-weight: 600;
+    }
+    
+    /* Ensure text truncation for Bioactivities table cells */
+    #bioactivityTable td {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* Force table layout to be fixed for consistent column widths */
+    #bioactivityTable,
+    #bioactivityTable table {
+        table-layout: fixed !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+    
+    /* Ensure cell content doesn't break layout */
+    #bioactivityTable .cell {
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        box-sizing: border-box;
+        padding: 0 10px;
+    }
+    
+    /* 确保单元格内容始终保持截断状态 */
+    #bioactivityTable td {
+        overflow: hidden !important;
+        position: relative;
+    }
+    
+    #bioactivityTable td:hover {
+        overflow: hidden !important;
+    }
+    
+    /* Tooltip样式 - 用于表格单元格 */
+    .tooltip-content {
+        position: fixed;
+        z-index: 10000;
+        background-color: rgba(48, 49, 51, 0.95);
+        color: white;
+        text-align: left;
+        border-radius: 4px;
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: normal;
+        word-wrap: break-word;
+        max-width: 400px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    
+    .tooltip-content::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -6px;
+        border-width: 6px;
+        border-style: solid;
+        border-color: rgba(48, 49, 51, 0.95) transparent transparent transparent;
+    }
+    
+    /* Ensure table rows maintain consistent height during sorting */
+    #bioactivityTable .el-table__row,
+    #speciesTable .el-table__row {
+        height: 35px !important;
+        min-height: 35px !important;
+        max-height: 35px !important;
+        line-height: 35px !important;
+        overflow: hidden !important;
+    }
+    
+    /* 固定表格单元格高度 */
+    #bioactivityTable .el-table__row td,
+    #speciesTable .el-table__row td {
+        height: 35px !important;
+        min-height: 35px !important;
+        max-height: 35px !important;
+        line-height: 35px !important;
+        vertical-align: middle !important;
+        overflow: hidden !important;
+        padding: 0 8px !important;
+    }
+    
+    /* 固定表格单元格内容高度 */
+    #bioactivityTable .el-table__row td .cell,
+    #speciesTable .el-table__row td .cell {
+        height: 35px !important;
+        min-height: 35px !important;
+        max-height: 35px !important;
+        line-height: 35px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    
+    /* 固定表格单元格内div高度 */
+    #bioactivityTable .el-table__row td .cell > div,
+    #speciesTable .el-table__row td .cell > div {
+        height: 35px !important;
+        min-height: 35px !important;
+        max-height: 35px !important;
+        line-height: 35px !important;
+        overflow: hidden !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    
+    /* Ensure table cells match header widths exactly */
+    #bioactivityTable th,
+    #bioactivityTable td {
+        box-sizing: border-box;
+        padding: 8px 4px;
+    }
+    
+    /* 为表格列添加竖线分隔 */
+    #bioactivityTable th,
+    #bioactivityTable td {
+        border-right: 1px solid #e4e7ed !important;
+        border-bottom: 1px solid #e4e7ed !important;
+    }
+    
+    #bioactivityTable th:last-child,
+    #bioactivityTable td:last-child {
+        border-right: none !important;
+    }
+    
+    #bioactivityTable .el-table__header th {
+        border-bottom: 1px solid #e4e7ed !important;
+    }
+    
+    #bioactivityTable .el-table__body tr:last-child td {
+        border-bottom: none !important;
+    }
+    
+    /* Column resizing styles */
+    .el-table th {
+        position: relative;
+    }
+    
+    .el-table th .resize-handle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 4px;
+        height: 100%;
+        background: transparent;
+        cursor: col-resize;
+        z-index: 10;
+    }
+    
+    .el-table th .resize-handle:hover {
+        background: transparent;
+    }
+    
+    .el-table th .resize-handle.active {
+        background: transparent;
+    }
+    
+    /* 拖拽时的全局样式 */
+    body.resizing {
+        cursor: col-resize !important;
+        user-select: none;
+    }
+    
+    body.resizing * {
+        cursor: col-resize !important;
+    }
+    
+    /* 确保单元格内容始终保持截断状态 */
+    #bioactivityTable td,
+    #speciesTable td {
+        overflow: hidden !important;
+        position: relative;
+    }
+    
+    #bioactivityTable td:hover,
+    #speciesTable td:hover {
+        overflow: hidden !important;
+    }
+    
+    /* Tooltip样式 - 用于表格单元格 */
+    .tooltip-content {
+        position: fixed;
+        z-index: 10000;
+        background-color: rgba(48, 49, 51, 0.95);
+        color: white;
+        text-align: left;
+        border-radius: 4px;
+        padding: 8px 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: normal;
+        word-wrap: break-word;
+        max-width: 400px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    
+    .tooltip-content::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -6px;
+        border-width: 6px;
+        border-style: solid;
+        border-color: rgba(48, 49, 51, 0.95) transparent transparent transparent;
+    }
+    
+    /* NPs 表格列宽设置 */
+    #npTable th:nth-child(1),
+    #npTable td:nth-child(1),
+    #npTable th:nth-child(2),
+    #npTable td:nth-child(2),
+    #npTable th:nth-child(3),
+    #npTable td:nth-child(3),
+    #npTable th:nth-child(4),
+    #npTable td:nth-child(4),
+    #npTable th:nth-child(5),
+    #npTable td:nth-child(5) {
+        width: 20% !important;
+        min-width: 100px;
+        max-width: none;
+    }
+    
+    /* Allow NPs table headers to wrap text */
+    #npTable th .cell {
+        white-space: normal !important;
+        word-wrap: break-word;
+        word-break: break-word;
+        line-height: 1.2;
+        padding: 8px 4px;
+        text-align: center;
+    }
+    
+    /* NPs table sorting indicators */
+    #npTable .sort-caret {
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    
+    #npTable .sort-caret.is-active {
+        opacity: 1;
+        color: #409eff;
+    }
+    
+    /* Ensure text truncation for NPs table cells */
+    #npTable td {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* 无数据提示样式 */
+    .no-data {
+        text-align: center;
+        color: #6c757d;
+        font-style: italic;
+        padding: 40px 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px dashed #dee2e6;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 1680px) {
+        .other-detail-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .navigation-sidebar {
+            position: static;
+            width: 100%;
+            margin: 20px 0 0;
+            padding: 16px 12px 10px;
+            box-shadow: none;
+            border-radius: 12px;
+        }
+        .navigation-sidebar.fixed {
+            position: static;
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(15, 76, 129, 0.1);
+        }
+        .navigation-anchor::before {
+            text-align: center;
+        }
+    }
+    
+    @media (max-width: 1200px) {
+        .other-detail-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 100% !important;
+            margin-left: 0 !important;
+        }
+        
+        .navigation-sidebar {
+            display: none;
+        }
+    }
+    
+    /* 链接样式 - 已统一为 #0055aa，见上方通用链接样式 */
+    
+    /* Synonyms 样式 */
+    .synonyms-container {
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 8px 0;
+    }
+    
+    .synonyms-header {
+        margin-bottom: 12px;
+    }
+    
+    .synonyms-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #374151;
+        margin: 0;
+    }
+    
+    .synonyms-content {
+        width: 100%;
+    }
+    
+    .synonyms-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        max-height: 80px; /* 增加高度以完全显示两行 */
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+    
+    .synonyms-tags.expanded {
+        max-height: none; /* 展开时取消高度限制 */
+    }
+    
+    .synonym-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+        white-space: normal;
+        word-wrap: break-word;
+        word-break: break-word;
+        max-width: 100%;
+        min-width: 0;
+    }
+    
+    .synonym-tag:hover {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+    }
+    
+    .synonyms-actions {
+        margin-top: 12px;
+    }
+    
+    .view-more-btn,
+    .view-less-btn {
+        background: none;
+        border: none;
+        color: #059669;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 4px 0;
+        transition: color 0.2s ease;
+    }
+    
+    .view-more-btn:hover,
+    .view-less-btn:hover {
+        color: #047857;
+    }
+    
+    .view-more-btn::after {
+        content: " ↓";
+        margin-left: 4px;
+    }
+    
+    .view-less-btn::after {
+        content: " ↑";
+        margin-left: 4px;
+    }
+{% include 'includes/report_card_styles.html' %}
+</style>
+{% endblock %}
+
+{% block main %}
+<script>window.__needEcharts = true;</script>
+<!-- Target Report Card 标题 -->
+<div class="target-report-card-header">
+    <h2><i class="fas fa-file-alt"></i> Target Report Card
+        <a href="{% url 'NPBioAct:tutorial' %}#target-details" class="help-icon" title="Learn about target details">
+            <i class="fas fa-question-circle"></i>
+        </a>
+    </h2>
+</div>
+<div class="other-detail-container">
+    <!-- 主要内容区域（左侧） -->
+    <div class="main-content">
+    <!-- Other Target标题 -->
+    <div class="other-header">
+        <h1 class="other-title">
+            <i class="fas fa-tag"></i>
+            {{ other_info.Target_Other_Name|default:other_info.Target_Other_Id }}
+        </h1>
+        <div class="other-subtitle">
+            <span class="other-subtitle-label">Other Target</span>
+            <span class="other-subtitle-dot"></span>
+            <span class="other-subtitle-value">{{ other_info.Target_Other_Id }}</span>
+        </div>
+    </div>
+    
+        <!-- Target Basic Information 模块 -->
+        <div class="section" id="target-basic-info">
+            <div class="section-header accent-blue">
+                <span class="section-icon"><i class="fas fa-info-circle"></i></span>
+                <span class="section-title">Target Basic Information</span>
+            </div>
+            <div class="section-content">
+                {% if other_info %}
+                <table class="info-table">
+                    <tr>
+                        <td>Target ID</td>
+                        <td>{{ other_info.Target_Other_Id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Target Type</td>
+                        <td>{{ other_info.Target_Type|default:"OTHER" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Name</td>
+                        <td>{{ other_info.Target_Other_Name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Organism</td>
+                        <td>{{ other_info.Target_Organism_Name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>Tax ID</td>
+                        <td>{{ other_info.Target_Organism_ID|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td>CHEMBL ID</td>
+                        <td>
+                            {% if other_info.CHEMBL_Id and other_info.CHEMBL_Id != "-" %}
+                                <a href="https://www.ebi.ac.uk/chembl/explore/target/{{ other_info.CHEMBL_Id }}" 
+                                   target="_blank">
+                                    {{ other_info.CHEMBL_Id }}
+                                </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+                {% else %}
+                <div class="no-data">No other target information available</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Target NPs Bioactivity 模块 -->
+        <div class="section" id="target-nps-bioactivity">
+            <div class="section-header accent-pink">
+                <span class="section-icon"><i class="fas fa-chart-line"></i></span>
+                <span class="section-title">Target NPs Bioactivity</span>
+            </div>
+            <div class="section-content">
+                {% if bioactivity_stats %}
+                <!-- Bioactivity Statistics Charts -->
+                <div style="height:200px; width: 100%; margin-bottom: 40px;margin-top: 70px; position: relative;">
+                    <!-- Bioactivity Charts Loading Overlay -->
+                    <div class="table-loading-overlay show" id="bioactivityChartsLoadingOverlay">
+                        <div class="table-loading-dialog" role="alert" aria-live="assertive">
+                            <div class="table-loader-bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="height:100%; width:100%; border: 0px solid #404040; display: flex; justify-content: space-around; align-items: center;">
+                        
+                        <!-- Hidden tables for chart data -->
+                        <table id="table_bioactivity_type" style="display:none">
+                    <thead>
+                        <tr>
+                                    <th>Bioactivity Type</th>
+                                    <th># Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                {% for stat in bioactivity_stats.bioactivity %}
+                                <tr>
+                                    <td>{{ stat.name }}</td>
+                                    <td>{{ stat.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                        <table id="table_activity_type" style="display:none">
+                            <thead>
+                                <tr>
+                                    <th>Activity Type</th>
+                                    <th># Activity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in bioactivity_stats.activity_type %}
+                                <tr>
+                                    <td>{{ stat.name }}</td>
+                                    <td>{{ stat.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                    <!-- Chart containers -->
+                    <div id="chart_bioactivity_type" style="width: 400px; height: 300px; margin: 10px; display: inline-block;"></div>
+                    <div id="chart_activity_type" style="width: 400px; height: 300px; margin: 10px; display: inline-block;"></div>
+                    </div>
+                </div>
+                
+                <div class="table-search-bar search-bar--spaced">
+        <div class="table-filter-controls">
+            <div class="table-filter-control">
+                <label for="bioactivityFilter">Bioactivity:</label>
+                <select id="bioactivityFilter" class="filter-select">
+                    <option value="">All</option>
+                </select>
+            </div>
+            <div class="table-filter-control">
+                <label for="activityTypeFilter">Activity Type:</label>
+                <select id="activityTypeFilter" class="filter-select">
+                    <option value="">All</option>
+                </select>
+            </div>
+            <div class="table-filter-control">
+                <label for="activityValueMin">Activity Value:</label>
+                <div class="value-range-inputs">
+                    <input type="number" id="activityValueMin" class="value-input" placeholder="Min" step="any">
+                    <span class="value-separator">-</span>
+                    <input type="number" id="activityValueMax" class="value-input" placeholder="Max" step="any">
+                </div>
+            </div>
+            <div class="table-search-control">
+                <label for="bioactivitySearchInput">Search:</label>
+                <input type="text" id="bioactivitySearchInput">
+            </div>
+                    </div>
+                </div>
+                
+                <!-- Bioactivity Data Table -->
+                <div class="bioactivity-table-wrapper" style="min-height:300px; width: 100%; position: relative;">
+                    <!-- Bioactivities Loading Overlay -->
+                    <div class="table-loading-overlay show" id="bioactivityTableLoadingOverlay">
+                        <div class="table-loading-dialog" role="alert" aria-live="assertive">
+                            <div class="table-loader-bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="bioactivityTable" class="el-table el-table--fit el-table--striped el-table--border el-table--enable-row-hover el-table--enable-row-transition" style="width: 100%;">
+                        <div class="el-table__header-wrapper">
+                            <table cellspacing="0" cellpadding="0" border="0" class="el-table__header" style="width: 100%;">
+                                <colgroup>
+                                    <col name="np_id" width="100">
+                                    <col name="bioactivity" width="150">
+                                    <col name="target_id" width="80">
+                                    <col name="target_name" width="120">
+                                    <col name="target_organism" width="100">
+                                    <col name="activity_type" width="80">
+                                    <col name="activity_relation" width="60">
+                                    <col name="activity_value" width="80">
+                                    <col name="activity_unit" width="60">
+                                    <col name="activity_value_original" width="90">
+                                    <col name="activity_unit_original" width="90">
+                                    <col name="assay_description" width="120">
+                                    <col name="reference_type" width="150">
+                                </colgroup>
+                                <thead class="has-gutter">
+                                    <tr class="">
+                                        <th colspan="1" rowspan="1" class="np_id is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">NP Id<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="bioactivity is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Bioactivity<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="target_id is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Target ID<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="target_name is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Target Name<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="target_organism is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Target Organism<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_type is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Activity Type<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_relation is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Relation<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_value is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Value<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_unit is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Unit<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_value_original is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Original Value<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="activity_unit_original is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Original Unit<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="assay_description is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Assay Description<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th colspan="1" rowspan="1" class="reference_type is-leaf is-sortable" style="cursor: pointer;">
+                                            <div class="cell">Reference<span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></div>
+                                            <div class="resize-handle"></div>
+                                        </th>
+                                        <th class="el-table__gutter" style="width: 0px; display: none;"></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <div class="el-table__body-wrapper is-scrolling-none">
+                            <table cellspacing="0" cellpadding="0" border="0" class="el-table__body" style="width: 100%;">
+                                <colgroup>
+                                    <col name="np_id" width="100">
+                                    <col name="bioactivity" width="150">
+                                    <col name="target_id" width="80">
+                                    <col name="target_name" width="120">
+                                    <col name="target_organism" width="100">
+                                    <col name="activity_type" width="80">
+                                    <col name="activity_relation" width="60">
+                                    <col name="activity_value" width="80">
+                                    <col name="activity_unit" width="60">
+                                    <col name="activity_value_original" width="90">
+                                    <col name="activity_unit_original" width="90">
+                                    <col name="assay_description" width="120">
+                                    <col name="reference_type" width="150">
+                                </colgroup>
+                                <tbody>
+                                    <!-- 数据将通过JavaScript动态加载 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="block" style="margin-top: 15px;">
+                    <div class="el-pagination" align="right" id="bioactivityPagination">
+                        <span class="el-pagination__total" id="bioactivityTotalCount">Total 0</span>
+                        <div class="el-pagination__sizes">
+                            <div class="el-select el-select--mini">
+                                <div class="el-input el-input--mini">
+                                    <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="bioactivityPageSizeSelect">
+                                    <span class="el-input__suffix">
+                                        <span class="el-input__suffix-inner">
+                                            <i class="el-select__caret el-input__icon el-icon-arrow-down" id="bioactivityArrow"></i>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-prev" id="prevBtn">
+                            <i class="el-icon-arrow-left"></i>
+                        </button>
+                        <ul class="el-pager" id="pageNumbers">
+                            <!-- 页码将通过JavaScript动态生成 -->
+                        </ul>
+                        <button type="button" class="btn-next" id="nextBtn">
+                            <i class="el-icon-arrow-right"></i>
+                        </button>
+                        <span class="el-pagination__jump">Go to
+                            <div class="el-input el-pagination__editor is-in-pagination">
+                                <input type="number" autocomplete="off" min="1" class="el-input__inner" id="jumpInput">
+                            </div>
+                        </span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-data">No bioactivity data available</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Target NPs 模块 -->
+        <div class="section" id="target-nps">
+            <div class="section-header accent-slate">
+                <span class="section-icon"><i class="fas fa-flask"></i></span>
+                <span class="section-title">Target NPs</span>
+            </div>
+            <div class="section-content" style="position: relative;">
+                <!-- 错误状态 -->
+                <div id="target-nps-error" style="display: none; text-align: center; padding: 60px 20px;">
+                    <div style="display: inline-block;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #f56c6c; margin-bottom: 20px;"></i>
+                        <p style="font-size: 18px; color: #666; margin: 0;" id="target-nps-error-message">Failed to load compounds data.</p>
+                    </div>
+                </div>
+                
+                <!-- 主要内容（初始显示，以便加载动画可见） -->
+                <div id="target-nps-content" style="display: block;">
+                    <!-- 统计信息 -->
+                    <div class="stats-summary">
+                        <div class="stat-item">
+                            <span class="stat-number" style="font-size: 32px;" id="stat-total-count">0</span>
+                            <div class="stat-label" style="font-size: 16px;">Total NPs</div>
+                        </div>
+                    </div>
+
+                    <!-- 分子重量统计图表（布局与样式与organism_detail.html保持一致） -->
+                    <div id="molecular-weight-chart-container" style="display: none; position: relative;">
+                        <!-- 柱状图加载动画 -->
+                        <div class="table-loading-overlay" id="chartLoadingOverlay">
+                            <div class="table-loading-dialog" role="alert" aria-live="assertive">
+                                <div class="table-loader-bars" aria-hidden="true">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plotStyle" style="padding-top: 15px;">
+                            <p style="text-align: center; font-size: 16px;">
+                                Associated Compounds for Target <span id="chart-other-id">{{ target_id }}</span>
+                            </p>
+                            <div id="molecularWeightChart" class="js-plotly-plot" style="width: 100%; height: 450px;"></div>
+                        </div>
+                    </div>
+                    <div id="molecular-weight-no-data" style="display: none;">
+                        <div class="plotStyle" style="padding-top: 15px;">
+                            <p style="text-align: center; font-size: 16px; color: #666;">
+                                Molecular Weight Distribution
+                            </p>
+                            <p style="text-align: center; font-size: 14px; color: #999;">
+                                No molecular weight data available for the <span id="no-data-count">0</span> compounds associated with this target
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 搜索框 -->
+                    <div class="table-search-bar search-bar--spaced">
+                        <div class="table-filter-controls">
+                            <div class="table-search-control">
+                                <label for="naturalProductsSearchInput">Search:</label>
+                                <input type="text" id="naturalProductsSearchInput" placeholder="Search compounds...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 天然产物网格容器 -->
+                    <div style="position: relative; min-height: 200px;">
+                        <!-- 天然产物卡片加载动画 -->
+                        <div class="table-loading-overlay" id="compoundGridLoadingOverlay">
+                            <div class="table-loading-dialog" role="alert" aria-live="assertive">
+                                <div class="table-loader-bars" aria-hidden="true">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 天然产物网格 -->
+                        <div class="compound-grid" id="compoundGrid">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="block" style="margin-top: 15px;">
+                        <div class="el-pagination" align="right" id="naturalProductsPagination">
+                            <span class="el-pagination__total" id="totalCount">Total 0</span>
+                            <div class="el-pagination__sizes">
+                                <div class="el-select el-select--mini">
+                                    <div class="el-input el-input--mini">
+                                        <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="naturalProductsPageSizeSelect">
+                                        <span class="el-input__suffix">
+                                            <span class="el-input__suffix-inner">
+                                                <i class="el-select__caret el-input__icon el-icon-arrow-down" id="naturalProductsArrow"></i>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-prev" id="naturalProductsPrevBtn">
+                                <i class="el-icon-arrow-left"></i>
+                            </button>
+                            <ul class="el-pager" id="naturalProductsPageNumbers">
+                                <!-- 页码将通过JavaScript动态生成 -->
+                            </ul>
+                            <button type="button" class="btn-next" id="naturalProductsNextBtn">
+                                <i class="el-icon-arrow-right"></i>
+                            </button>
+                            <span class="el-pagination__jump">Go to
+                                <div class="el-input el-pagination__editor is-in-pagination">
+                                    <input type="number" autocomplete="off" min="1" class="el-input__inner" id="naturalProductsJumpInput">
+                                </div>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- 关闭 main-content -->
+    
+    <!-- 侧边导航栏（置于右侧） -->
+    <div class="navigation-sidebar" id="navigation-sidebar">
+        <div class="navigation-anchor">
+            <div class="ivu-anchor">
+                <div class="ivu-anchor-ink">
+                    <span class="ivu-anchor-ink-ball" style="top: 0px; display: none;"></span>
+                </div>
+                <div class="ivu-anchor-link">
+                    <a class="ivu-anchor-link-title" href="#target-basic-info">Target Basic Information</a>
+                </div>
+                <div class="ivu-anchor-link">
+                    <a class="ivu-anchor-link-title" href="#target-nps-bioactivity">Target NPs Bioactivity</a>
+                </div>
+                <div class="ivu-anchor-link">
+                    <a class="ivu-anchor-link-title" href="#target-nps">Target NPs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- 关闭 other-detail-container -->
+{% endblock %}
+
+{% block js %}
+<script id="natural-products-data" type="application/json">{{ nps|safe }}</script>
+<script id="molecular-weight-data" type="application/json">{{ mw_stats_json|safe }}</script>
+<script>
+// Bioactivity table: tri-state sorting (asc, desc, none), initial non-empty first, style NP Id color
+document.addEventListener('DOMContentLoaded', function() {
+    var $ = window.jQuery || window.$;
+    var table = document.getElementById('bioactivityTable');
+    if (!table) return;
+
+    // Style NP Id text color
+    try {
+        var styleEl = document.createElement('style');
+        styleEl.textContent = '#bioactivityTable td.np_id .cell div a { color: #0055aa; text-decoration: none; } #bioactivityTable td.np_id .cell div a:hover { color: #0055aa; text-decoration: underline; }';
+        document.head.appendChild(styleEl);
+    } catch(_) {}
+
+    function ensureOriginalIndex() {
+        var rows = table.querySelectorAll('tbody tr');
+        rows.forEach(function(row, idx) {
+            if (!row.hasAttribute('data-original-index')) {
+                row.setAttribute('data-original-index', String(idx));
+            }
+        });
+    }
+
+    function getCellText(row, colIdx) {
+        var cell = row.querySelector('td:nth-child(' + (colIdx + 1) + ') .cell');
+        if (!cell) return '';
+        var div = cell.querySelector('div');
+        var txt = div ? div.textContent : cell.textContent;
+        return (txt || '').trim();
+    }
+
+    function applyRowOrder(sortedRows) {
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return;
+        var frag = document.createDocumentFragment();
+        sortedRows.forEach(function(r){ frag.appendChild(r); });
+        tbody.appendChild(frag);
+    }
+
+    function sortRowsByColumn(colIdx, order) {
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return;
+        var rows = Array.from(tbody.querySelectorAll('tr'));
+        if (order === 'none') {
+            rows.sort(function(a, b){
+                return (parseInt(a.getAttribute('data-original-index')||'0',10)) - (parseInt(b.getAttribute('data-original-index')||'0',10));
+            });
+            applyRowOrder(rows);
+            return;
+        }
+        var isNumeric = ['activity_value'].indexOf((table.querySelectorAll('thead th')[colIdx]||{}).className||'') >= 0;
+        rows.sort(function(a, b){
+            var av = getCellText(a, colIdx);
+            var bv = getCellText(b, colIdx);
+            if (colIdx === 1) { // Bioactivity: non-empty first
+                var aEmpty = av === '';
+                var bEmpty = bv === '';
+                if (aEmpty !== bEmpty) return aEmpty ? 1 : -1;
+            }
+            if (isNumeric) {
+                var an = parseFloat(av);
+                var bn = parseFloat(bv);
+                if (!isNaN(an) && !isNaN(bn)) return order === 'asc' ? (an - bn) : (bn - an);
+            }
+            var cmp = av.localeCompare(bv);
+            return order === 'asc' ? cmp : -cmp;
+        });
+        applyRowOrder(rows);
+    }
+
+    function preSortBioactivityNonEmptyFirst() {
+        ensureOriginalIndex();
+        sortRowsByColumn(1, 'asc');
+        // Set caret visual to ascending on Bioactivity
+        if ($) {
+            var $table = $(table);
+            $table.find('.sort-caret').removeClass('is-active is-ascending is-descending');
+            $table.find('th').eq(1).find('.sort-caret.ascending').addClass('is-active is-ascending');
+        }
+    }
+
+    // Initialize tri-state header click
+    (function initHeaderSorting(){
+        if (!$) return; // requires jQuery for caret class toggling
+        ensureOriginalIndex();
+        var currentCol = -1;
+        var currentOrder = 'none';
+        $('#bioactivityTable .is-sortable').off('click.tristate').on('click.tristate', function(e){
+            // 如果正在拖拽列宽，阻止排序（同步 cellline_detail 行为）
+            if (typeof isDraggingColumn !== 'undefined' && isDraggingColumn) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            }
+            
+            var $th = $(this);
+            var colIdx = $th.index();
+            if (currentCol === colIdx) {
+                currentOrder = currentOrder === 'asc' ? 'desc' : (currentOrder === 'desc' ? 'none' : 'asc');
+            } else {
+                currentCol = colIdx;
+                currentOrder = 'asc';
+            }
+            sortRowsByColumn(colIdx, currentOrder);
+            var $tbl = $('#bioactivityTable');
+            $tbl.find('.sort-caret').removeClass('is-active is-ascending is-descending');
+            if (currentOrder === 'asc') {
+                $th.find('.sort-caret.ascending').addClass('is-active is-ascending');
+            } else if (currentOrder === 'desc') {
+                $th.find('.sort-caret.descending').addClass('is-active is-descending');
+            }
+        });
+    })();
+
+    // Delay pre-sort to allow any async rendering to complete
+    setTimeout(preSortBioactivityNonEmptyFirst, 100);
+});
+// 侧边栏导航功能
+document.addEventListener('DOMContentLoaded', function() {
+    // 获取所有导航链接
+    const navLinks = document.querySelectorAll('.ivu-anchor-link-title');
+    const sections = document.querySelectorAll('.section');
+    const inkBall = document.querySelector('.ivu-anchor-ink-ball');
+    
+    // 为每个导航链接添加点击事件
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            
+            if (targetSection) {
+                // 计算目标位置，考虑固定侧边栏的偏移
+                const targetTop = targetSection.offsetTop;
+                const scrollOffset = 180; // 调整偏移量，确保内容在合适位置显示
+                
+                // 平滑滚动到目标位置
+                window.scrollTo({
+                    top: targetTop - scrollOffset,
+                    behavior: 'smooth'
+                });
+                
+                // 更新激活状态
+                updateActiveLink(this);
+            }
+        });
+    });
+    
+    // 更新激活的导航链接
+    function updateActiveLink(activeLink) {
+        // 移除所有激活状态
+        navLinks.forEach(link => {
+            link.parentElement.classList.remove('ivu-anchor-link-active');
+        });
+        
+        // 添加激活状态到当前链接
+        activeLink.parentElement.classList.add('ivu-anchor-link-active');
+        
+        // 更新指示球位置 - 使用更简单的方法
+        const linkElement = activeLink.parentElement;
+        const containerElement = document.querySelector('.navigation-anchor');
+        
+        if (inkBall && containerElement) {
+            // 获取链接相对于容器的位置
+            const linkRect = linkElement.getBoundingClientRect();
+            const containerRect = containerElement.getBoundingClientRect();
+            
+            // 计算指示球位置，使其与链接文本中心对齐
+            const relativeTop = linkRect.top - containerRect.top;
+            const linkHeight = linkRect.height;
+            const ballHeight = 8; // 指示球高度
+            
+            // 指示球位置 = 链接顶部 + (链接高度 - 指示球高度) / 2
+            const ballTop = relativeTop + (linkHeight - ballHeight) / 2;
+            
+            inkBall.style.top = ballTop + 'px';
+        }
+    }
+    
+    // 监听滚动事件，自动更新激活状态
+    let ticking = false;
+    function updateActiveOnScroll() {
+        if (!ticking) {
+            requestAnimationFrame(function() {
+                let current = '';
+                const scrollOffset = 180; // 与点击事件保持一致的偏移量
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    // 计算当前滚动位置是否在section范围内
+                    if (window.pageYOffset + scrollOffset >= sectionTop && 
+                        window.pageYOffset + scrollOffset < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                // 更新激活状态
+                navLinks.forEach(link => {
+                    const targetId = link.getAttribute('href').substring(1);
+                    if (targetId === current) {
+                        updateActiveLink(link);
+                    }
+                });
+                
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }
+    
+    // 侧边栏动态固定效果
+    const sidebar = document.querySelector('.navigation-sidebar');
+    const container = document.querySelector('.other-detail-container');
+    const fixedGap = 90; // 距离顶部导航栏下20px
+    
+    // 获取顶部导航栏的实际高度
+    function getTopNavHeight() {
+        // 尝试获取base.html中的导航栏高度
+        const topNav = document.querySelector('.navbar') || 
+                      document.querySelector('nav') || 
+                      document.querySelector('.header') ||
+                      document.querySelector('[class*="nav"]');
+        
+        if (topNav) {
+            return topNav.offsetHeight;
+        }
+        
+        // 如果找不到导航栏，使用默认值
+        return 90; // 根据base.html的导航栏高度调整
+    }
+    
+    // 滚动节流变量
+    let scrollTimeout;
+    let isScrolling = false;
+    
+    // 合并的滚动处理函数
+    function handleScroll() {
+        // 处理导航激活状态
+        updateActiveOnScroll();
+        
+        // 使用节流来减慢侧边栏的响应速度
+        if (!isScrolling) {
+            isScrolling = true;
+            scrollTimeout = setTimeout(() => {
+                // 处理侧边栏固定效果
+                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                const topNavHeight = getTopNavHeight();
+                const fixedTriggerPoint = topNavHeight + fixedGap; // 距离顶部导航栏下20px的位置
+                
+                if (scrollTop >= fixedTriggerPoint) {
+                    // 滚动到距离顶部导航栏下20px时，添加fixed类
+                    if (sidebar && !sidebar.classList.contains('fixed')) {
+                        sidebar.classList.add('fixed');
+                    }
+                } else {
+                    // 滚动回到初始位置时，移除fixed类，让侧边栏跟随容器
+                    if (sidebar && sidebar.classList.contains('fixed')) {
+                        sidebar.classList.remove('fixed');
+                    }
+                }
+                
+                isScrolling = false;
+            }, 50); // 50ms的延迟，使滚动响应更慢
+        }
+    }
+    
+    // 添加滚动监听器
+    window.addEventListener('scroll', handleScroll);
+    
+    // 初始化：设置第一个链接为激活状态
+    if (navLinks.length > 0) {
+        updateActiveLink(navLinks[0]);
+    }
+});
+
+// Natural Products pagination functionality
+var allNaturalProductsData = [];
+var filteredNaturalProductsData = allNaturalProductsData; // Initially show all data
+var currentPage = 1;
+var pageSize = 10;
+var totalPages = 1;
+var totalRecords = 0; // 服务器端分页的总记录数
+var currentMwFilter = null; // 当前分子重量筛选范围
+var currentSearchTerm = ''; // 当前搜索关键词（服务器端搜索）
+
+// AJAX 加载 Target NPs 数据（支持分页，借鉴 cellline_detail.html）
+function loadTargetNpsData(page = 1) {
+    const otherId = getOtherIdFromUrl();
+    if (!otherId) {
+        showTargetNpsError('Invalid other ID');
+        return;
+    }
+    
+    // 构建 API URL，包含分页参数
+    let apiUrl = `/natactome/api/other-compounds-summary/${encodeURIComponent(otherId)}/?page=${page}&per_page=${pageSize}`;
+    if (currentSearchTerm) {
+        apiUrl += `&search=${encodeURIComponent(currentSearchTerm)}`;
+    }
+    
+    fetch(apiUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                populateTargetNps(data.data, page);
+                hideTargetNpsLoading();
+                showTargetNpsContent();
+            } else {
+                showTargetNpsError(data.error || 'Failed to load compounds data');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading target NPs data:', error);
+            showTargetNpsError('Failed to load compounds data: ' + error.message);
+        });
+}
+
+// 填充 Target NPs 数据（支持分页，借鉴 cellline_detail.html）
+function populateTargetNps(data, page = 1) {
+    const naturalProducts = data.natural_products;
+    const npStats = data.np_stats;
+    const mwStats = data.mw_stats;
+    const mwValues = data.mw_values;
+    const otherId = data.other_id;
+    const pagination = data.pagination || {};
+    
+    // 填充统计信息（Total Compounds 只在首次加载时更新，筛选时保持不变）
+    if (!window.initialTotalCompoundsCount) {
+        // 首次加载，保存初始总数
+        window.initialTotalCompoundsCount = npStats.total_count || 0;
+        document.getElementById('stat-total-count').textContent = window.initialTotalCompoundsCount;
+        document.getElementById('totalCount').textContent = `Total ${window.initialTotalCompoundsCount}`;
+    }
+    // 筛选时不更新 Total Compounds，保持初始值不变
+    
+    // 填充分子重量图表（只在首次加载时初始化）
+    if (mwStats.total_count > 0 && !window.molecularWeightChartInitialized) {
+        document.getElementById('chart-other-id').textContent = otherId;
+        document.getElementById('molecular-weight-chart-container').style.display = 'block';
+        document.getElementById('molecular-weight-no-data').style.display = 'none';
+        // 显示图表加载动画
+        showChartLoading();
+        // 初始化图表（完成后隐藏图表加载动画）
+        // 延迟一下确保容器已显示，这样Plotly可以正确计算宽度
+        setTimeout(function() {
+            initializeMolecularWeightChart(mwValues, function() {
+                hideChartLoading();
+            });
+        }, 100);
+        window.molecularWeightChartInitialized = true;
+    } else if (mwStats.total_count === 0 && !window.molecularWeightChartInitialized) {
+        document.getElementById('no-data-count').textContent = npStats.total_count || 0;
+        document.getElementById('molecular-weight-chart-container').style.display = 'none';
+        document.getElementById('molecular-weight-no-data').style.display = 'block';
+        window.molecularWeightChartInitialized = true;
+        // 没有图表数据时，隐藏图表加载动画
+        hideChartLoading();
+    } else if (window.molecularWeightChartInitialized) {
+        // 图表已初始化，确保加载动画已隐藏（防止加载动画一直显示）
+        hideChartLoading();
+    } else {
+        // 首次加载但还没有数据，确保加载动画已隐藏
+        hideChartLoading();
+    }
+    
+    // 更新分页信息
+    if (pagination.total !== undefined) {
+        totalPages = pagination.total_pages || 1;
+        currentPage = pagination.page || page;
+        totalRecords = pagination.total || 0;
+    }
+    
+    // 使用服务器端分页，只存储当前页的数据
+    allNaturalProductsData = naturalProducts;
+    filteredNaturalProductsData = naturalProducts;
+    
+    // 渲染当前页数据（完成后隐藏表格加载动画）
+    renderNaturalProductsCards(naturalProducts);
+    
+    // 如果有筛选条件，显示筛选提示（使用服务器返回的筛选后总数）
+    // 注意：在渲染卡片后显示，确保 DOM 已更新
+    if (currentMwFilter) {
+        const filteredCount = pagination.total || totalRecords || 0;
+        console.log('Showing filter message:', currentMwFilter.rangeLabel, 'Count:', filteredCount);
+        // 使用 setTimeout 确保 DOM 已更新
+        setTimeout(() => {
+            showCompoundsFilterMessage(currentMwFilter.rangeLabel, filteredCount);
+        }, 0);
+    } else {
+        // 如果没有筛选条件，移除之前的筛选消息
+        const existingMessage = document.getElementById('compounds-filter-message');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+    }
+    // 表格渲染完成后，使用 requestAnimationFrame 确保 DOM 更新后再隐藏加载动画
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            hideCompoundGridLoading();
+            // 确保加载动画隐藏后，分页控件可以正常交互
+            // 重新初始化分页控件的事件绑定
+            updateNaturalProductsPagination();
+            // 确保搜索功能已初始化
+            initializeSearch();
+        });
+    });
+}
+
+// 初始化分子重量图表（使用与 natural_products.html 相同的固定分段）
+function initializeMolecularWeightChart(mwValues, callback) {
+    if (!mwValues || mwValues.length === 0) {
+        if (callback) callback();
+        return;
+    }
+    
+    // 使用 Plotly 创建柱状图
+    if (typeof Plotly !== 'undefined') {
+        const molecularWeights = mwValues;
+        
+        // 使用与 natural_products.html 相同的固定分段（保存到全局变量以便点击事件使用）
+        window.mw_ranges = [
+            [0, 100, "[0 to 100)"],
+            [100, 200, "[100 to 200)"],
+            [200, 300, "[200 to 300)"],
+            [300, 400, "[300 to 400)"],
+            [400, 500, "[400 to 500)"],
+            [500, 600, "[500 to 600)"],
+            [600, 700, "[600 to 700)"],
+            [700, 800, "[700 to 800)"],
+            [800, 900, "[800 to 900)"],
+            [900, 1000, "[900 to 1000)"],
+            [1000, Infinity, "[1000 to ∞)"]
+        ];
+        const mw_ranges = window.mw_ranges;
+        
+        const binLabels = [];
+        const binCenters = [];
+        const counts = [];
+        
+        // 计算每个分段的计数
+        mw_ranges.forEach(([minMw, maxMw, label]) => {
+            let count;
+            if (maxMw === Infinity) {
+                count = molecularWeights.filter(mw => mw >= minMw).length;
+            } else {
+                count = molecularWeights.filter(mw => mw >= minMw && mw < maxMw).length;
+            }
+            
+            // 只显示有数据的分段
+            if (count > 0) {
+                binLabels.push(label);
+                binCenters.push((minMw + (maxMw === Infinity ? 1000 : maxMw)) / 2);
+                counts.push(count);
+            }
+        });
+        
+        // 如果没有任何数据，显示空状态
+        if (counts.length === 0) {
+            if (callback) callback();
+            return;
+        }
+        
+        // 使用Plotly创建图表
+        const trace = {
+            x: binLabels, // 使用标签作为 x 值，而不是中心点
+            y: counts,
+            type: 'bar',
+            marker: {
+                color: 'rgb(31, 119, 180)',
+                opacity: 0.5
+            }
+        };
+        
+        const layout = {
+            title: {
+                text: 'Molecular Weight Distribution',
+                font: {
+                    size: 16
+                }
+            },
+            xaxis: {
+                titlefont: {
+                    size: 14
+                },
+                type: 'category', // 使用分类类型以确保柱子正确显示
+                tickmode: 'array',
+                tickvals: binLabels,
+                ticktext: binLabels,
+                tickangle: -45
+            },
+            yaxis: {
+                title: 'Count',
+                titlefont: {
+                    size: 14
+                }
+            },
+            bargap: 0.25, // 柱子之间的间距（0.15 表示柱子之间有15%的间距）
+            margin: {
+                l: 60,
+                r: 30,
+                t: 60,
+                b: 80 // 增加底部边距以容纳倾斜的标签
+            },
+            height: 450,
+            showlegend: false
+        };
+        
+        const config = {
+            displayModeBar: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+        };
+        
+        const plotDiv = document.getElementById('molecularWeightChart');
+        Plotly.newPlot(plotDiv, [trace], layout, config).then(function() {
+            // 图表渲染完成，调用回调
+            console.log('Plotly chart rendered successfully');
+            if (callback) {
+                callback();
+            }
+            
+            // 添加点击事件处理器
+            plotDiv.on('plotly_click', function(data) {
+                console.log('Chart clicked:', data);
+                
+                if (data && data.points && data.points.length > 0) {
+                    const point = data.points[0];
+                    const clickedLabel = point.x; // 获取点击的标签，例如 "[0 to 100)"
+                    
+                    console.log('Clicked molecular weight range:', clickedLabel);
+                    
+                    // 找到对应的范围（使用全局变量）
+                    const clickedRange = window.mw_ranges.find(range => range[2] === clickedLabel);
+                    if (clickedRange) {
+                        const [minMw, maxMw] = clickedRange;
+                        console.log('Filtering by MW range:', minMw, maxMw);
+                        
+                        // 筛选化合物表格
+                        filterCompoundsByMwRange(minMw, maxMw, clickedLabel);
+                    } else {
+                        console.error('Could not find range for label:', clickedLabel, 'Available ranges:', window.mw_ranges);
+                    }
+                }
+            });
+        });
+    } else {
+        // 如果 Plotly 未加载，尝试加载它
+        const s = document.createElement('script');
+        s.src = 'https://cdn.plot.ly/plotly-latest.min.js';
+        s.onload = function() {
+            initializeMolecularWeightChart(mwValues, callback);
+        };
+        s.onerror = function() {
+            const b = document.createElement('script');
+            b.src = 'https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js';
+            b.onload = function() {
+                initializeMolecularWeightChart(mwValues, callback);
+            };
+            b.onerror = function() {
+                // Plotly 加载失败，隐藏加载动画
+                if (callback) callback();
+            };
+            document.head.appendChild(b);
+        };
+        document.head.appendChild(s);
+    }
+}
+
+// 显示/隐藏加载状态
+function showTargetNpsLoading() {
+    document.getElementById('target-nps-error').style.display = 'none';
+    // 显示内容区域，以便加载动画可见
+    document.getElementById('target-nps-content').style.display = 'block';
+}
+
+function hideTargetNpsLoading() {
+    // 加载动画已移除，此函数保留以兼容现有代码
+}
+
+// 柱状图加载动画控制
+function showChartLoading() {
+    const loadingOverlay = document.getElementById('chartLoadingOverlay');
+    if (loadingOverlay) {
+        // 确保容器已显示，否则加载动画不可见
+        const container = document.getElementById('molecular-weight-chart-container');
+        if (container && container.style.display === 'none') {
+            container.style.display = 'block';
+        }
+        loadingOverlay.classList.add('show');
+    }
+}
+
+function hideChartLoading() {
+    const loadingOverlay = document.getElementById('chartLoadingOverlay');
+    if (loadingOverlay) {
+        // 立即移除show类
+        loadingOverlay.classList.remove('show');
+        // 延迟后确保display为none（如果CSS需要）
+        setTimeout(() => {
+            if (!loadingOverlay.classList.contains('show')) {
+                loadingOverlay.style.display = 'none';
+            }
+        }, 300);
+    }
+}
+
+// 天然产物卡片加载动画控制
+function showCompoundGridLoading() {
+    const loadingOverlay = document.getElementById('compoundGridLoadingOverlay');
+    if (loadingOverlay) {
+        // 确保 overlay 可见并显示
+        loadingOverlay.style.display = 'flex';
+        loadingOverlay.classList.add('show');
+        // 设置 pointer-events 为 all，阻止下层元素交互
+        loadingOverlay.style.pointerEvents = 'all';
+        // 强制重新计算样式，确保动画立即显示
+        loadingOverlay.offsetHeight;
+    }
+}
+
+function hideCompoundGridLoading() {
+    const loadingOverlay = document.getElementById('compoundGridLoadingOverlay');
+    if (loadingOverlay) {
+        loadingOverlay.classList.remove('show');
+        // 等待过渡动画完成后再隐藏，并确保 pointer-events 被移除
+        setTimeout(() => {
+            if (!loadingOverlay.classList.contains('show')) {
+                loadingOverlay.style.display = 'none';
+                // 确保 pointer-events 被移除，以便分页控件可以正常交互
+                loadingOverlay.style.pointerEvents = 'none';
+            }
+        }, 300);
+    }
+}
+
+function showTargetNpsError(message) {
+    // 隐藏所有加载动画
+    hideChartLoading();
+    hideCompoundGridLoading();
+    document.getElementById('target-nps-error').style.display = 'block';
+    document.getElementById('target-nps-error-message').textContent = message;
+    document.getElementById('target-nps-content').style.display = 'none';
+}
+
+function showTargetNpsContent() {
+    document.getElementById('target-nps-content').style.display = 'block';
+}
+
+// 筛选化合物表格（根据分子重量范围，借鉴 compound_detail.html 的 filterSpeciesTable）
+function filterCompoundsByMwRange(minMw, maxMw, rangeLabel) {
+    console.log('Filtering compounds by MW range:', minMw, maxMw, rangeLabel);
+    
+    // 保存当前筛选状态
+    currentMwFilter = {
+        minMw: minMw,
+        maxMw: maxMw,
+        rangeLabel: rangeLabel
+    };
+    
+    console.log('Current MW filter set:', currentMwFilter);
+    
+    // 重置到第一页并重新加载数据（带筛选参数）
+    currentPage = 1;
+    // 显示卡片表格加载动画
+    showCompoundGridLoading();
+    showTargetNpsLoading();
+    loadTargetNpsDataWithFilter(minMw, maxMw, 1);
+}
+
+// 显示筛选提示信息
+function showCompoundsFilterMessage(rangeLabel, count) {
+    // 移除之前的筛选消息
+    const existingMessage = document.getElementById('compounds-filter-message');
+    if (existingMessage) {
+        existingMessage.remove();
+    }
+    
+    // 创建新的筛选消息
+    const message = document.createElement('div');
+    message.id = 'compounds-filter-message';
+    message.style.cssText = `
+        background: #e6f7ff;
+        border: 1px solid #91d5ff;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin: 10px 0;
+        color: #0055aa;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    
+    message.innerHTML = `
+        Filter: Molecular Weight Range = "${rangeLabel}" | Showing ${count || 0} records
+        <button onclick="clearCompoundsFilter()" style="
+            background: #fff;
+            border: 1px solid #0055aa;
+            color: #0055aa;
+            cursor: pointer;
+            margin-left: 10px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 20px;
+            transition: all 0.2s ease;
+        " onmouseover="this.style.background='#e6f2ff'" onmouseout="this.style.background='#fff'">Clear filter</button>
+    `;
+    
+    // 插入到搜索框和表格之间（与cellline_detail.html保持一致）
+    const searchBar = document.querySelector('#target-nps .table-search-bar');
+    const compoundGridContainer = document.querySelector('#target-nps #compoundGridLoadingOverlay')?.parentElement;
+    if (searchBar && searchBar.nextSibling) {
+        searchBar.parentElement.insertBefore(message, searchBar.nextSibling);
+    } else if (compoundGridContainer && compoundGridContainer.parentElement) {
+        compoundGridContainer.parentElement.insertBefore(message, compoundGridContainer);
+    } else {
+        // 如果找不到，尝试插入到搜索框后面
+        const targetNpsSection = document.getElementById('target-nps');
+        if (targetNpsSection) {
+            const searchBarInSection = targetNpsSection.querySelector('.table-search-bar');
+            if (searchBarInSection && searchBarInSection.parentElement) {
+                searchBarInSection.parentElement.insertBefore(message, searchBarInSection.nextSibling);
+            }
+        }
+    }
+}
+
+// 清除筛选
+function clearCompoundsFilter() {
+    currentMwFilter = null;
+    
+    // 移除筛选提示
+    const filterMessage = document.getElementById('compounds-filter-message');
+    if (filterMessage) {
+        filterMessage.remove();
+    }
+    
+    // 重新加载数据（不带筛选）
+    currentPage = 1;
+    // 显示卡片表格加载动画
+    showCompoundGridLoading();
+    showTargetNpsLoading();
+    loadTargetNpsData(1);
+}
+
+// 加载化合物数据（带分子重量筛选）
+function loadTargetNpsDataWithFilter(minMw, maxMw, page = 1) {
+    const otherId = getOtherIdFromUrl();
+    if (!otherId) {
+        showTargetNpsError('Invalid other ID');
+        return;
+    }
+    
+    // 构建 API URL，包含分页参数和分子重量筛选参数
+    let apiUrl = `/natactome/api/other-compounds-summary/${encodeURIComponent(otherId)}/?page=${page}&per_page=${pageSize}`;
+    if (minMw !== undefined && minMw !== null) {
+        apiUrl += `&mw_min=${minMw}`;
+    }
+    if (maxMw !== undefined && maxMw !== null && maxMw !== Infinity) {
+        apiUrl += `&mw_max=${maxMw}`;
+    }
+    if (currentSearchTerm) {
+        apiUrl += `&search=${encodeURIComponent(currentSearchTerm)}`;
+    }
+    
+    fetch(apiUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                populateTargetNps(data.data, page);
+                hideTargetNpsLoading();
+                showTargetNpsContent();
+            } else {
+                showTargetNpsError(data.error || 'Failed to load compounds data');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading target NPs data:', error);
+            showTargetNpsError('Failed to load compounds data: ' + error.message);
+        });
+}
+
+// Global variables for page size selector
+let pageSizeDropdown = null;
+let isDropdownOpen = false;
+
+// Render natural products cards
+function renderNaturalProductsCards(data) {
+    console.log('Rendering natural products cards with data:', data);
+    const compoundGrid = document.getElementById('compoundGrid');
+    if (!compoundGrid) {
+        console.error('Compound grid element not found!');
+        return;
+    }
+    
+    if (data.length === 0) {
+        console.log('No data to render, showing empty state');
+        compoundGrid.innerHTML = '<div style="text-align: center; padding: 50px; color: #666;"><i class="fas fa-flask" style="font-size: 48px; margin-bottom: 20px; opacity: 0.3;"></i><h4>No Natural Products Found</h4><p>No natural products match your search criteria.</p></div>';
+        return;
+    }
+    
+    compoundGrid.innerHTML = data.map(np => `
+        <div class="compound-card">
+            <div class="compound-image">
+                <img src="/natactome/structure-image/${np.NP_Id}/" 
+                     alt="2D Structure for ${np.NP_Id}" 
+                     style="width: 100%; height: 100%; object-fit: contain; opacity: 0;"
+                     onload="this.style.opacity='1'; this.nextElementSibling.style.display='none';"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'; this.nextElementSibling.textContent='No Structure';"
+                     crossorigin="anonymous">
+                <div style="font-size: 10px; color: #999; display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa;">Loading...</div>
+            </div>
+            <div class="compound-id" style="cursor: pointer;">
+                <a href="{% url 'NPBioAct:compound_detail' 'PLACEHOLDER' %}" style="color: #0055aa; text-decoration: none;">${np.NP_Id}</a>
+            </div>
+            <div class="compound-name" title="${np.NP_Name || 'no data'}" style="font-size: 14px;">
+                ${np.NP_Name ? (np.NP_Name.length > 20 ? np.NP_Name.substring(0, 20) + '...' : np.NP_Name) : 'no data'}
+            </div>
+            ${(np.num_species || np.num_target || np.num_bioactivities) ? `
+            <div style="font-size: 14px; color: #666; margin-top: 5px; line-height: 1.4;">
+                ${np.num_species ? `<div>Species: ${np.num_species}</div>` : ''}
+                ${np.num_target ? `<div>Target: ${np.num_target}</div>` : ''}
+                ${np.num_bioactivities ? `<div>Bioactivities: ${np.num_bioactivities}</div>` : ''}
+            </div>
+            ` : ''}
+        </div>
+    `).join('');
+    
+    // 修复链接中的占位符
+    compoundGrid.querySelectorAll('a[href*="PLACEHOLDER"]').forEach(link => {
+        const npId = link.textContent;
+        link.href = link.href.replace('PLACEHOLDER', npId);
+    });
+}
+
+// updatePaginationInfo 函数已移除，现在使用服务器端分页
+
+// Initialize natural products pagination (same logic as Bioactivities module)
+function initializeNaturalProductsPagination() {
+    const pageSizeSelect = document.getElementById('naturalProductsPageSizeSelect');
+    if (!pageSizeSelect) {
+        // 即使分页控件不存在，也要初始化搜索功能
+        initializeSearch();
+        return;
+    }
+    
+    const pageSizeOptions = [10, 20, 50, 100];
+    
+    function updateDropdownPosition() {
+        if (pageSizeDropdown && isDropdownOpen) {
+            const rect = pageSizeSelect.getBoundingClientRect();
+            pageSizeDropdown.style.position = 'fixed';
+            pageSizeDropdown.style.left = rect.left + 'px';
+            pageSizeDropdown.style.top = (rect.bottom + 5) + 'px';
+            pageSizeDropdown.style.zIndex = '9999';
+        }
+    }
+    
+    function initPageSizeSelector() {
+        pageSizeSelect.value = pageSize + ' / page';
+        pageSizeSelect.placeholder = 'Select';
+        
+        if (!pageSizeDropdown) {
+            pageSizeDropdown = document.createElement('div');
+            pageSizeDropdown.className = 'el-select-dropdown';
+            pageSizeDropdown.style.display = 'none';
+            pageSizeDropdown.style.position = 'fixed';
+            pageSizeDropdown.style.zIndex = '9999';
+            pageSizeDropdown.innerHTML = pageSizeOptions.map(size => 
+                `<div class="el-select-dropdown__item" data-value="${size}">${size} / page</div>`
+            ).join('');
+            
+            document.body.appendChild(pageSizeDropdown);
+        }
+        
+        pageSizeSelect.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isDropdownOpen = !isDropdownOpen;
+            pageSizeDropdown.style.display = isDropdownOpen ? 'block' : 'none';
+            
+            const arrow = document.getElementById('naturalProductsArrow');
+            if (arrow) {
+                if (isDropdownOpen) {
+                    arrow.classList.remove('el-icon-arrow-down');
+                    arrow.classList.add('el-icon-arrow-up');
+                } else {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+            
+            if (isDropdownOpen) {
+                updateDropdownPosition();
+            }
+        });
+        
+        // 箭头点击处理 - Natural Products
+        const naturalProductsArrow = document.getElementById('naturalProductsArrow');
+        if (naturalProductsArrow) {
+            naturalProductsArrow.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isDropdownOpen = !isDropdownOpen;
+                pageSizeDropdown.style.display = isDropdownOpen ? 'block' : 'none';
+                
+                if (isDropdownOpen) {
+                    naturalProductsArrow.classList.remove('el-icon-arrow-down');
+                    naturalProductsArrow.classList.add('el-icon-arrow-up');
+                } else {
+                    naturalProductsArrow.classList.remove('el-icon-arrow-up');
+                    naturalProductsArrow.classList.add('el-icon-arrow-down');
+                }
+                
+                if (isDropdownOpen) {
+                    updateDropdownPosition();
+                }
+            });
+        }
+        
+        pageSizeDropdown.addEventListener('click', (e) => {
+            const item = e.target.closest('.el-select-dropdown__item');
+            if (item) {
+                e.stopPropagation();
+                const newPageSize = parseInt(item.dataset.value);
+                pageSize = newPageSize;
+                currentPage = 1;
+                pageSizeSelect.value = pageSize + ' / page';
+                pageSizeDropdown.style.display = 'none';
+                isDropdownOpen = false;
+                
+                // 更新箭头方向
+                const arrow = document.getElementById('naturalProductsArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+                
+                showCompoundGridLoading();
+                showTargetNpsLoading();
+                
+                // 如果有筛选条件，使用带筛选的加载函数
+                if (currentMwFilter) {
+                    loadTargetNpsDataWithFilter(
+                        currentMwFilter.minMw,
+                        currentMwFilter.maxMw,
+                        1
+                    );
+                } else {
+                    loadTargetNpsData(1);
+                }
+            }
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!pageSizeSelect.contains(e.target) && !pageSizeDropdown.contains(e.target)) {
+            pageSizeDropdown.style.display = 'none';
+            isDropdownOpen = false;
+                const arrow = document.getElementById('naturalProductsArrow');
+            if (arrow) {
+                arrow.classList.remove('el-icon-arrow-up');
+                arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+        });
+        
+        window.addEventListener('scroll', updateDropdownPosition);
+        window.addEventListener('resize', updateDropdownPosition);
+    }
+    
+    initPageSizeSelector();
+    
+    // Initialize pagination buttons (same logic as Bioactivities module)
+    const prevBtn = document.getElementById('naturalProductsPrevBtn');
+    const nextBtn = document.getElementById('naturalProductsNextBtn');
+    const jumpInput = document.getElementById('naturalProductsJumpInput');
+    
+    function goToPage(page) {
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            showCompoundGridLoading();
+            showTargetNpsLoading();
+            
+            // 如果有筛选条件，使用带筛选的加载函数
+            if (currentMwFilter) {
+                loadTargetNpsDataWithFilter(
+                    currentMwFilter.minMw,
+                    currentMwFilter.maxMw,
+                    page
+                );
+            } else {
+                loadTargetNpsData(page);
+            }
+        }
+    }
+    
+    function prevPage() {
+        if (currentPage > 1) {
+            goToPage(currentPage - 1);
+        }
+    }
+    
+    function nextPage() {
+        if (currentPage < totalPages) {
+            goToPage(currentPage + 1);
+        }
+    }
+    
+    if (prevBtn && nextBtn) {
+        prevBtn.addEventListener('click', prevPage);
+        nextBtn.addEventListener('click', nextPage);
+    }
+    
+    // Jump to page
+    if (jumpInput) {
+        jumpInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const page = parseInt(jumpInput.value);
+                goToPage(page);
+            }
+        });
+    }
+    
+    updateNaturalProductsPagination();
+    
+    // 初始化搜索功能
+    initializeSearch();
+}
+
+function updateSearchResults() {
+    // Total count is now updated in updateNaturalProductsPagination (same as Bioactivities module)
+    // This function is kept for backward compatibility but the logic is moved to updateNaturalProductsPagination
+}
+
+// initializePageData 函数已移除，数据现在通过 AJAX 异步加载
+
+// 初始化天然产物显示
+function initializeNaturalProducts() {
+    // 初始化分页控件
+    initializeNaturalProductsPagination();
+    
+    // 初始化搜索功能
+    initializeSearch();
+}
+
+// 重新初始化搜索功能
+function initializeSearch() {
+    const searchInput = document.getElementById('naturalProductsSearchInput');
+    if (searchInput) {
+        // 清除现有事件监听器
+        searchInput.removeEventListener('input', searchInput._searchHandler);
+        searchInput.removeEventListener('keydown', searchInput._keydownHandler);
+        
+        // 添加新的事件监听器
+        searchInput._searchHandler = function() {
+            currentSearchTerm = this.value.trim();
+            currentPage = 1; // 搜索后重置到第一页
+            showCompoundGridLoading();
+            showTargetNpsLoading();
+            if (currentMwFilter) {
+                loadTargetNpsDataWithFilter(
+                    currentMwFilter.minMw,
+                    currentMwFilter.maxMw,
+                    1
+                );
+            } else {
+                loadTargetNpsData(1);
+            }
+        };
+        
+        searchInput._keydownHandler = function(e) {
+            if (e.key === 'Escape') {
+                this.value = '';
+                currentSearchTerm = '';
+                this._searchHandler();
+            }
+        };
+        
+        searchInput.addEventListener('input', searchInput._searchHandler);
+        searchInput.addEventListener('keydown', searchInput._keydownHandler);
+    }
+}
+
+function updateNaturalProductsPagination() {
+    // Update page size selector
+    const pageSizeSelect = document.getElementById('naturalProductsPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = pageSize + ' / page';
+    }
+    
+    // Update total count (使用服务器端分页的总数)
+    const pagination = document.getElementById('naturalProductsPagination');
+    if (pagination) {
+        const totalSpan = pagination.querySelector('.el-pagination__total');
+        if (totalSpan) {
+            totalSpan.textContent = `Total ${totalRecords || filteredNaturalProductsData.length}`;
+        }
+    }
+    
+    // Update pagination buttons
+    const prevBtn = document.getElementById('naturalProductsPrevBtn');
+    const nextBtn = document.getElementById('naturalProductsNextBtn');
+    const pageNumbers = document.getElementById('naturalProductsPageNumbers');
+    const jumpInput = document.getElementById('naturalProductsJumpInput');
+    
+    // totalPages 已经在 populateTargetNps 中从服务器端设置
+    
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        if (totalRecords === 0 && filteredNaturalProductsData.length === 0) {
+            if (jumpInput) {
+                jumpInput.max = 1;
+                jumpInput.value = 1;
+            }
+            return;
+        }
+        
+        let pagesToShow = [];
+        
+        if (totalPages <= 5) {
+            for (let i = 1; i <= totalPages; i++) {
+                pagesToShow.push(i);
+    }
+        } else {
+            // 始终显示第1页和最后一页
+            pagesToShow.push(1);
+            
+            if (currentPage <= 3) {
+                pagesToShow.push(2, 3, 4);
+                // Only add last page if it's not already in the list (i.e., totalPages > 4)
+                if (totalPages > 4) {
+                    pagesToShow.push(totalPages);
+                }
+            } else if (currentPage >= totalPages - 2) {
+                pagesToShow.push(totalPages - 3, totalPages - 2, totalPages - 1);
+                pagesToShow.push(totalPages);
+            } else {
+                pagesToShow.push(currentPage - 1, currentPage, currentPage + 1);
+                pagesToShow.push(totalPages);
+            }
+        }
+        
+        // 去重并排序
+        const uniquePages = [...new Set(pagesToShow)].sort((a, b) => a - b);
+        let lastPage = null;
+
+        uniquePages.forEach(pageNum => {
+            // 只有当页码之间有间隔时才显示省略号
+            if (lastPage !== null && pageNum - lastPage > 1) {
+                const ellipsis = document.createElement('li');
+                ellipsis.className = 'more';
+                ellipsis.textContent = '...';
+                ellipsis.style.pointerEvents = 'none';
+                ellipsis.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            const li = document.createElement('li');
+            li.className = 'number';
+            if (pageNum === currentPage) {
+                li.classList.add('active');
+            }
+            li.textContent = pageNum;
+            li.addEventListener('click', () => {
+                currentPage = pageNum;
+                showCompoundGridLoading();
+                showTargetNpsLoading();
+                
+                // 如果有筛选条件，使用带筛选的加载函数
+                if (currentMwFilter) {
+                    loadTargetNpsDataWithFilter(
+                        currentMwFilter.minMw,
+                        currentMwFilter.maxMw,
+                        pageNum
+                    );
+                } else {
+                    loadTargetNpsData(pageNum);
+                }
+            });
+            pageNumbers.appendChild(li);
+            
+            lastPage = pageNum;
+        });
+        
+        // Update jump input
+        if (jumpInput) {
+            jumpInput.max = totalPages;
+            jumpInput.value = currentPage;
+        }
+    }
+    
+    // Update button states
+    if (prevBtn && nextBtn) {
+        prevBtn.style.display = 'inline-flex';
+        nextBtn.style.display = 'inline-flex';
+        prevBtn.style.visibility = 'visible';
+        nextBtn.style.visibility = 'visible';
+        
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+    }
+}
+
+// Initialize pagination when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化 Target NPs 模块
+    initializeNaturalProducts();
+    // 加载 Target NPs 数据（首屏加载第1页，每页10条）
+    showCompoundGridLoading();
+    showTargetNpsLoading();
+    loadTargetNpsData(1);
+    
+    initializeBioactivitiesPagination();
+    checkEChartsAndInitCharts();
+    
+    // 初始化表格tooltip功能
+    setTimeout(function() {
+        initTableTooltips();
+    }, 500);
+});
+
+// 初始化列宽调整功能
+function initColumnResize(tableSelector) {
+    var $table = $(tableSelector);
+    var $headers = $table.find('th');
+    var isResizing = false;
+    var startX = 0;
+    var startWidth = 0;
+    var $currentHeader = null;
+    var originalWidths = [];
+    
+    // 记录所有列的原始宽度
+    $headers.each(function(index) {
+        originalWidths[index] = $(this).outerWidth();
+    });
+    
+    // 为每个表头添加拖拽事件
+    $headers.each(function(index) {
+        var $header = $(this);
+        var $resizeHandle = $header.find('.resize-handle');
+        
+        $resizeHandle.on('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation(); // 阻止事件冒泡到排序功能
+            
+            isResizing = true;
+            startX = e.clientX;
+            startWidth = $header.outerWidth();
+            $currentHeader = $header;
+            var currentIndex = index;
+            
+            // 记录拖拽起始位置（用于检测是否发生拖拽）
+            dragStartX = e.clientX;
+            isDraggingColumn = false;
+            
+            $('body').addClass('resizing');
+            
+            // 添加全局鼠标移动和释放事件
+            $(document).on('mousemove.resize', function(e) {
+                if (!isResizing) return;
+                
+                // 检测是否发生拖拽（位移超过阈值）
+                if (Math.abs(e.clientX - dragStartX) > dragThreshold) {
+                    isDraggingColumn = true;
+                }
+                
+                var deltaX = e.clientX - startX;
+                var newWidth = startWidth + deltaX;
+                
+                // 设置最小宽度
+                if (newWidth < 50) newWidth = 50;
+                
+                // 只更新当前被拖拽的列
+                var colIndex = currentIndex + 1;
+                
+                // 更新表头 th
+                $currentHeader.css('width', newWidth + 'px');
+                $currentHeader.css('min-width', newWidth + 'px');
+                $currentHeader.css('max-width', newWidth + 'px');
+                
+                // 更新表头的 colgroup（header table）
+                $table.find('.el-table__header colgroup col:nth-child(' + colIndex + ')').css('width', newWidth + 'px');
+                
+                // 更新表体的 colgroup（body table）
+                $table.find('.el-table__body colgroup col:nth-child(' + colIndex + ')').css('width', newWidth + 'px');
+                
+                // 更新表体对应列的所有 td
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('width', newWidth + 'px');
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('min-width', newWidth + 'px');
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('max-width', newWidth + 'px');
+                
+                // 确保单元格内容容器也同步宽度
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ') .cell').css('width', '100%');
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ') .cell').css('max-width', '100%');
+                
+                // 确保其他列保持原始宽度
+                $headers.each(function(otherIndex) {
+                    if (otherIndex !== currentIndex) {
+                        var $otherHeader = $(this);
+                        var otherColIndex = otherIndex + 1;
+                        var otherWidth = originalWidths[otherIndex];
+                        
+                        // 如果其他列被意外修改，恢复原始宽度
+                        if (Math.abs($otherHeader.outerWidth() - otherWidth) > 1) {
+                            // 更新表头 th
+                            $otherHeader.css('width', otherWidth + 'px');
+                            $otherHeader.css('min-width', otherWidth + 'px');
+                            $otherHeader.css('max-width', otherWidth + 'px');
+                            
+                            // 更新表头的 colgroup（header table）
+                            $table.find('.el-table__header colgroup col:nth-child(' + otherColIndex + ')').css('width', otherWidth + 'px');
+                            
+                            // 更新表体的 colgroup（body table）
+                            $table.find('.el-table__body colgroup col:nth-child(' + otherColIndex + ')').css('width', otherWidth + 'px');
+                            
+                            // 更新表体对应列的所有 td
+                            $table.find('.el-table__body tbody td:nth-child(' + otherColIndex + ')').css('width', otherWidth + 'px');
+                            $table.find('.el-table__body tbody td:nth-child(' + otherColIndex + ')').css('min-width', otherWidth + 'px');
+                            $table.find('.el-table__body tbody td:nth-child(' + otherColIndex + ')').css('max-width', otherWidth + 'px');
+                            
+                            // 确保单元格内容容器也同步宽度
+                            $table.find('.el-table__body tbody td:nth-child(' + otherColIndex + ') .cell').css('width', '100%');
+                            $table.find('.el-table__body tbody td:nth-child(' + otherColIndex + ') .cell').css('max-width', '100%');
+                        }
+                    }
+                });
+            });
+            
+            $(document).on('mouseup.resize', function(e) {
+                if (!isResizing) return;
+                
+                var wasDragging = isDraggingColumn;
+                isResizing = false;
+                $('body').removeClass('resizing');
+                
+                // 获取最终宽度并更新原始宽度记录
+                var finalWidth = $currentHeader.outerWidth();
+                originalWidths[currentIndex] = finalWidth;
+                
+                // 最终同步：确保表头和表体的列宽完全一致
+                var colIndex = currentIndex + 1;
+                
+                // 同步表头的 colgroup
+                $table.find('.el-table__header colgroup col:nth-child(' + colIndex + ')').css('width', finalWidth + 'px');
+                
+                // 同步表体的 colgroup
+                $table.find('.el-table__body colgroup col:nth-child(' + colIndex + ')').css('width', finalWidth + 'px');
+                
+                // 同步表体的所有 td
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('width', finalWidth + 'px');
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('min-width', finalWidth + 'px');
+                $table.find('.el-table__body tbody td:nth-child(' + colIndex + ')').css('max-width', finalWidth + 'px');
+                
+                // 如果是 Bioactivities 表格，同步表头和表体的宽度
+                if ($table.attr('id') === 'bioactivityTable') {
+                    var $headerTable = $table.find('.el-table__header');
+                    var $bodyTable = $table.find('.el-table__body');
+                    var bodyWidth = $bodyTable[0].scrollWidth;
+                    $headerTable.css('width', bodyWidth + 'px');
+                    $bodyTable.css('width', bodyWidth + 'px');
+                }
+                
+                $currentHeader = null;
+                
+                // 移除全局事件
+                $(document).off('mousemove.resize mouseup.resize');
+                
+                // 如果发生了拖拽，阻止随后的 click 事件（参考 CMNPD 方法）
+                if (wasDragging) {
+                    // 在短时间内阻止排序点击事件
+                    var $sortableTable = $header.closest('.el-table');
+                    $sortableTable.find('.is-sortable').one('click.preventAfterDrag', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        e.stopImmediatePropagation();
+                        return false;
+                    });
+                
+                    // 延迟清除拖拽标志，确保 click 事件被阻止
+                setTimeout(function() {
+                        isDraggingColumn = false;
+                }, 100);
+                } else {
+                    // 如果没有拖拽，立即清除标志
+                    isDraggingColumn = false;
+                }
+            });
+        });
+    });
+}
+
+// 重新初始化排序功能
+function reinitializeSorting($table) {
+    if ($table.attr('id') === 'bioactivityTable') {
+        // 重新绑定Bioactivities表格的排序功能
+        $table.find('.is-sortable').off('click.sorting').on('click.sorting', function(e) {
+            // 如果正在拖拽列宽，阻止排序（参考 CMNPD 方法）
+            if (isDraggingColumn) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            }
+            
+            var $this = $(this);
+            var column = $this.index();
+            
+            // 获取当前列的排序状态
+            var currentColumn = currentSortColumn;
+            var currentOrder = currentSortOrder;
+            
+            // 如果点击的是不同列，重置为升序
+            if (currentColumn !== column) {
+                currentSortOrder = 'asc';
+            } else {
+                // 如果点击的是同一列，切换排序顺序
+                currentSortOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+            }
+            currentSortColumn = column;
+            
+            // 基于数据排序
+            sortBioactivityData(column, currentSortOrder);
+                
+                // 更新排序箭头
+                $table.find('.sort-caret').removeClass('is-active');
+                $table.find('.sort-caret').removeClass('is-ascending is-descending');
+                
+                if (currentSortOrder === 'asc') {
+                    $this.find('.sort-caret.ascending').addClass('is-active is-ascending');
+                } else {
+                    $this.find('.sort-caret.descending').addClass('is-active is-descending');
+            }
+        });
+    }
+}
+
+// 表格排序功能 - 使用与compound_detail.html相同的逻辑
+// 全局变量用于排序状态
+var currentSortColumn = -1;
+var currentSortOrder = 'asc';
+
+// 拖拽状态跟踪（参考 CMNPD 方法）
+var isDraggingColumn = false;
+var dragStartX = 0;
+var dragThreshold = 3; // 拖拽阈值，超过此值认为是拖拽而非点击
+
+function initTableSorting() {
+    // Bioactivities表格排序
+    if (document.getElementById('bioactivityTable')) {
+        // 添加列宽调整功能和tooltip功能
+        initColumnResize('#bioactivityTable');
+        initTableTooltips();
+        
+        $('#bioactivityTable .is-sortable').on('click.sorting', function(e) {
+            // 如果正在拖拽列宽，阻止排序（参考 CMNPD 方法）
+            if (isDraggingColumn) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            }
+            
+            var $this = $(this);
+            var column = $this.index();
+            
+            // 确定排序顺序
+            if (currentSortColumn === column) {
+                // 同一列，切换排序顺序
+                currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+            } else {
+                // 不同列，默认升序
+                currentSortOrder = 'asc';
+                currentSortColumn = column;
+            }
+            
+            // 基于数据排序
+            sortBioactivityData(column, currentSortOrder);
+            
+            // 更新排序箭头
+            var $table = $('#bioactivityTable');
+            $table.find('.sort-caret').removeClass('is-active');
+            $table.find('.sort-caret').removeClass('is-ascending is-descending');
+            
+            if (currentSortOrder === 'asc') {
+                $this.find('.sort-caret.ascending').addClass('is-active is-ascending');
+            } else {
+                $this.find('.sort-caret.descending').addClass('is-active is-descending');
+            }
+        });
+    }
+}
+
+// 基于数据排序生物活性表格
+function sortBioactivityData(column, order) {
+    if (!filteredBioactivitiesData || filteredBioactivitiesData.length === 0) {
+        return;
+    }
+    
+    // 列名映射
+    const columnMap = {
+        0: 'NP_Id',
+        1: 'Bioactivity', 
+        2: 'Target_Id',
+        3: 'Target_Name',
+        4: 'Target_Organism_Name',
+        5: 'Activity_Type',
+        6: 'Activity_Relation',
+        7: 'Activity_Value',
+        8: 'Activity_Unit',
+        9: 'Activity_Value_original',
+        10: 'Activity_Unit_original',
+        11: 'Assay_Description',
+        12: 'Reference_Type'
+    };
+    
+    const columnName = columnMap[column];
+    if (!columnName) return;
+    
+    // 排序数据
+    filteredBioactivitiesData.sort(function(a, b) {
+        var aVal = a[columnName] || '';
+        var bVal = b[columnName] || '';
+                
+                var result;
+                
+                // 数字排序
+                if (!isNaN(aVal) && !isNaN(bVal) && aVal !== '' && bVal !== '') {
+                    result = parseFloat(aVal) - parseFloat(bVal);
+                } else {
+                    // 文本排序
+            result = aVal.toString().localeCompare(bVal.toString());
+                }
+                
+                // 根据排序顺序返回结果
+        return order === 'asc' ? result : -result;
+    });
+    
+    // 重新渲染表格
+    updateBioactivityPaginationInfoData();
+}
+
+// 初始化表格tooltip功能
+function initTableTooltips() {
+    console.log('Initializing table tooltips...');
+    
+    // 为Bioactivities表格和Species Resources表格添加tooltip
+    const tables = ['#bioactivityTable'];
+    let hasTables = false;
+    
+    tables.forEach(function(tableSelector) {
+        const table = document.querySelector(tableSelector);
+        if (!table) {
+            console.log('Table not found:', tableSelector);
+            return;
+        }
+        
+        hasTables = true;
+        console.log('Found table:', tableSelector);
+        
+        const tbody = table.querySelector('tbody');
+        if (!tbody) {
+            console.log('Table body not found for', tableSelector);
+            return;
+        }
+        
+        const tds = tbody.querySelectorAll('td');
+        console.log(`Found ${tds.length} td elements in`, tableSelector);
+        
+        // 为每个td添加tooltip
+        tds.forEach(function(td, index) {
+            // 获取单元格的文本内容
+            const cell = td.querySelector('.cell');
+            const content = cell ? cell.querySelector('div') : null;
+            const cellText = content ? content.textContent.trim() : td.textContent.trim();
+            
+            // 只为有内容的单元格添加tooltip
+            if (cellText && cellText.length > 0) {
+                // 检查是否已初始化过
+                if (!td.hasAttribute('data-tooltip-initialized')) {
+                    // 标记为已初始化
+                    td.setAttribute('data-tooltip-initialized', 'true');
+                    
+                    // 创建tooltip内容元素
+                    const tooltipContent = document.createElement('div');
+                    tooltipContent.className = 'tooltip-content';
+                    tooltipContent.textContent = cellText;
+                    tooltipContent.style.position = 'fixed';
+                    tooltipContent.style.zIndex = '10000';
+                    tooltipContent.style.opacity = '0';
+                    tooltipContent.style.visibility = 'hidden';
+                    
+                    // 将tooltip添加到body中，而不是td中
+                    document.body.appendChild(tooltipContent);
+                    
+                    // 添加hover事件
+                    td.addEventListener('mouseenter', function(e) {
+                        // 检查内容是否被截断
+                        const cell = this.querySelector('.cell');
+                        const content = cell ? cell.querySelector('div') : null;
+                        
+                        if (cell && content) {
+                            // 检查实际内容div的溢出情况
+                            const isOverflowing = content.scrollWidth > content.clientWidth || 
+                                                 cell.scrollWidth > cell.clientWidth;
+                            
+                            // 检查垂直方向是否溢出（多行文本被截断）
+                            const isVerticalOverflowing = content.scrollHeight > content.clientHeight || 
+                                                         cell.scrollHeight > cell.clientHeight;
+                            
+                            // 只有在内容被截断时才显示tooltip
+                            if (isOverflowing || isVerticalOverflowing) {
+                                const rect = this.getBoundingClientRect();
+                                
+                                // 设置tooltip位置（在单元格上方）
+                                const tooltipLeft = rect.left + rect.width / 2;
+                                const tooltipTop = rect.top - 10;
+                                
+                                tooltipContent.style.left = tooltipLeft + 'px';
+                                tooltipContent.style.top = tooltipTop + 'px';
+                                tooltipContent.style.transform = 'translate(-50%, -100%)';
+                                
+                                // 显示tooltip
+                                tooltipContent.style.opacity = '1';
+                                tooltipContent.style.visibility = 'visible';
+                            }
+                        }
+                    });
+                    
+                    td.addEventListener('mouseleave', function() {
+                        // 隐藏tooltip
+                        tooltipContent.style.opacity = '0';
+                        tooltipContent.style.visibility = 'hidden';
+                    });
+                }
+            }
+        });
+    });
+    
+    // 如果表格还没有渲染完成，等待一下再试
+    if (!hasTables) {
+        console.log('Tables not ready yet, retrying in 100ms...');
+        setTimeout(initTableTooltips, 100);
+        return;
+    }
+    
+    console.log('Table tooltips initialization completed');
+}
+
+// 检查ECharts是否已加载
+function checkEChartsAndInitCharts() {
+    if (typeof echarts !== 'undefined') {
+        console.log('ECharts already loaded');
+        setTimeout(createBioactivityCharts, 100);
+    } else {
+        console.log('ECharts not loaded, loading from CDN...');
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js';
+        script.onload = function() {
+            console.log('ECharts loaded successfully');
+            setTimeout(createBioactivityCharts, 100); // 延迟一点确保DOM完全加载
+        };
+        script.onerror = function() {
+            console.error('Failed to load ECharts');
+        };
+        document.head.appendChild(script);
+    }
+}
+
+// 创建生物活性图表 - 与compound_detail.html完全一致
+function createBioactivityCharts() {
+    console.log('Creating bioactivity charts with ECharts...');
+    
+    // 定义颜色调色板 - 与compound_detail.html一致
+    // 使用浅蓝、浅青、浅绿、浅紫等柔和色彩，避免过深，确保美观和谐
+    const colorPalette = [
+        '#6BAED6',  // 浅蓝色（系统主色的浅色变体）
+        '#9ECAE1',  // 更浅的蓝色
+        '#C6DBEF',  // 极浅的蓝色
+        '#74C476',  // 浅绿色
+        '#A1D99B',  // 更浅的绿色
+        '#C7E9C0',  // 极浅的绿色
+        '#9E9AC8',  // 浅紫色
+        '#BCBDDC',  // 更浅的紫色
+        '#DADAEB',  // 极浅的紫色
+        '#FD8D3C',  // 浅橙色
+        '#FDB462',  // 更浅的橙色
+        '#FED98E',  // 极浅的橙色
+        '#80B1D3',  // 浅青蓝色
+        '#B3DE69',  // 浅黄绿色
+        '#FCCDE5',  // 浅粉红色
+        '#D9D9D9'   // 浅灰色
+    ];
+    
+    // Bioactivity Type Chart
+    if (document.getElementById('chart_bioactivity_type')) {
+        console.log('Initializing Bioactivity Type chart...');
+        const chart = echarts.init(document.getElementById('chart_bioactivity_type'));
+        
+        // 从隐藏表格获取数据
+        const table = document.getElementById('table_bioactivity_type');
+        if (!table) {
+            console.error('Table table_bioactivity_type not found');
+            return;
+        }
+        
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        console.log('Found rows:', rows.length);
+        
+        const rawData = rows.map((row) => {
+            const cells = row.querySelectorAll('td');
+            const name = cells[0] ? cells[0].textContent.trim() : '';
+            const value = cells[1] ? parseInt(cells[1].textContent.trim()) : 0;
+            console.log('Data item:', name, value);
+            return { name, value };
+        });
+
+        // 过滤掉Unknown或无效数据，避免饼图出现Unknown分类
+        const filteredData = rawData.filter(item =>
+            item.name &&
+            item.name.toLowerCase() !== 'unknown' &&
+            item.value > 0
+        );
+        
+        // 按数量排序，确保饼块大小顺序与颜色顺序一致
+        const sortedData = [...filteredData].sort((a, b) => b.value - a.value);
+        
+        // 按排序后的顺序分配颜色（最大的用第一个颜色）
+        const allData = sortedData.map((item, index) => ({
+            name: item.name,
+            value: item.value,
+            itemStyle: {
+                color: colorPalette[index % colorPalette.length]
+            }
+        }));
+        
+        // 取前5个用于图例
+        const top5LegendNames = sortedData.slice(0, 5).map(item => item.name);
+        
+        console.log('Chart allData:', allData);
+        console.log('Top 5 Legend Names:', top5LegendNames);
+        
+        const option = {
+            color: colorPalette,
+            title: {
+                text: 'Bioactivity Type',
+                left: '20%',
+                textStyle: {
+                    fontSize: 20,
+                    fontWeight: 'bold'
+                }
+            },
+            legend: {
+                orient: 'vertical',
+                left: '68%',
+                top: '40%',
+                itemGap: 15,
+                itemWidth: 14,
+                itemHeight: 14,
+                textStyle: {
+                    fontSize: 12,
+                    color: '#333'
+                },
+                data: top5LegendNames, // 只显示前5个类别
+                formatter: function(name) {
+                    const item = allData.find(d => d.name === name);
+                    const displayName = item ? item.name : name;
+                    // 如果名称太长，截断并添加省略号
+                    if (displayName.length > 16) {
+                        return displayName.substring(0, 16) + '...';
+                    }
+                    return displayName;
+                },
+                align: 'left'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: function(params) {
+                    // 获取数据
+                    const seriesName = params.seriesName;
+                    const name = params.name;
+                    const value = params.value;
+                    const percent = params.percent;
+                    
+                    // 设置最大字符长度，超过则换行
+                    const maxLength = 20;
+                    let displayName = name;
+                    
+                    // 如果名称太长，进行换行处理
+                    if (name.length > maxLength) {
+                        // 按字符长度分割，每maxLength个字符换行
+                        const lines = [];
+                        for (let i = 0; i < name.length; i += maxLength) {
+                            lines.push(name.substring(i, i + maxLength));
+                        }
+                        displayName = lines.join('<br/>');
+                    }
+                    
+                    return seriesName + '<br/>' + displayName + ': ' + value + ' (' + percent + '%)';
+                },
+            },
+            series: [{
+                name: 'Bioactivity Type',
+                type: 'pie',
+                radius: '70%', // 改为完整饼图
+                center: ['40%', '50%'],
+                data: allData, // 显示所有数据
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                },
+                label: {
+                    show: false
+                },
+                labelLine: {
+                    show: false
+                }
+            }]
+        };
+        
+        chart.setOption(option);
+        
+        // 添加点击事件处理器
+        chart.on('click', function(params) {
+            filterBioactivityTable('Bioactivity', params.name, true);
+        });
+        
+        // 隐藏饼图加载动画
+        hideBioactivityChartsLoading();
+        
+        console.log('Bioactivity Type chart created successfully');
+    } else {
+        console.error('Chart container chart_bioactivity_type not found');
+    }
+    
+    // Activity Type Chart
+    if (document.getElementById('chart_activity_type')) {
+        console.log('Initializing Activity Type chart...');
+        const chart = echarts.init(document.getElementById('chart_activity_type'));
+        
+        // 从隐藏表格获取数据
+        const table = document.getElementById('table_activity_type');
+        if (!table) {
+            console.error('Table table_activity_type not found');
+            return;
+        }
+        
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+        const rawData = rows.map((row) => {
+            const cells = row.querySelectorAll('td');
+            return {
+                name: cells[0] ? cells[0].textContent.trim() : '',
+                value: cells[1] ? parseInt(cells[1].textContent.trim()) : 0
+            };
+        });
+
+        const filteredData = rawData.filter(item =>
+            item.name &&
+            item.name.toLowerCase() !== 'unknown' &&
+            item.value > 0
+        );
+        
+        // 按数量排序，确保饼块大小顺序与颜色顺序一致
+        const sortedData = [...filteredData].sort((a, b) => b.value - a.value);
+        
+        // 按排序后的顺序分配颜色（最大的用第一个颜色）
+        const allData = sortedData.map((item, index) => ({
+            name: item.name,
+            value: item.value,
+            itemStyle: {
+                color: colorPalette[index % colorPalette.length]
+            }
+        }));
+        
+        // 取前5个用于图例
+        const top5LegendNames = sortedData.slice(0, 5).map(item => item.name);
+        
+        const option = {
+            color: colorPalette,
+            title: {
+                text: 'Activity Type',
+                left: '20%',
+                textStyle: {
+                    fontSize: 20,
+                    fontWeight: 'bold'
+                }
+            },
+            legend: {
+                orient: 'vertical',
+                left: '68%',
+                top: '40%',
+                itemGap: 15,
+                itemWidth: 14,
+                itemHeight: 14,
+                textStyle: {
+                    fontSize: 12,
+                    color: '#333'
+                },
+                data: top5LegendNames, // 只显示前5个类别
+                formatter: function(name) {
+                    const item = allData.find(d => d.name === name);
+                    const displayName = item ? item.name : name;
+                    // 如果名称太长，截断并添加省略号
+                    if (displayName.length > 12) {
+                        return displayName.substring(0, 12) + '...';
+                    }
+                    return displayName;
+                },
+                align: 'left'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            series: [{
+                name: 'Activity Type',
+                type: 'pie',
+                radius: '70%', // 改为完整饼图
+                center: ['40%', '50%'],
+                data: allData, // 显示所有数据
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                },
+                label: {
+                    show: false
+                },
+                labelLine: {
+                    show: false
+                }
+            }]
+        };
+        
+        chart.setOption(option);
+        
+        // 添加点击事件处理器
+        chart.on('click', function(params) {
+            filterBioactivityTable('Activity_Type', params.name, true);
+        });
+        
+        // 隐藏饼图加载动画（如果还未隐藏）
+        hideBioactivityChartsLoading();
+        
+        console.log('Activity Type chart created successfully');
+    } else {
+        console.error('Chart container chart_activity_type not found');
+    }
+}
+
+// 智能文本匹配函数
+function isTextMatch(cellText, filterValue) {
+    if (!cellText || !filterValue) return false;
+    
+    // 1. 精确匹配
+    if (cellText === filterValue) return true;
+    
+    // 2. 处理重复文本（如"Antitumor Activity Antitumor Activity"）
+    const words = cellText.split(' ');
+    const uniqueWords = [...new Set(words)];
+    const uniqueText = uniqueWords.join(' ');
+    if (uniqueText === filterValue) return true;
+    
+    // 3. 包含匹配（处理部分匹配的情况）
+    if (cellText.includes(filterValue)) return true;
+    if (filterValue.includes(cellText)) return true;
+    
+    // 4. 处理缩写和完整形式（如"RNaseH" vs "RNase H"）
+    const normalizedCellText = cellText.replace(/\s+/g, '').toLowerCase();
+    const normalizedFilterValue = filterValue.replace(/\s+/g, '').toLowerCase();
+    if (normalizedCellText === normalizedFilterValue) return true;
+    
+    // 5. 处理大小写不敏感匹配
+    if (cellText.toLowerCase() === filterValue.toLowerCase()) return true;
+    
+    // 6. 处理重复文本的大小写不敏感匹配
+    if (uniqueText.toLowerCase() === filterValue.toLowerCase()) return true;
+    
+    return false;
+}
+
+// 过滤生物活性表格的函数（使用服务器端筛选）
+function filterBioactivityTable(filterType, filterValue, exactMatch) {
+    console.log('Filtering bioactivity table:', filterType, filterValue);
+    
+    // 重置到第一页
+    currentBioactivityPage = 1;
+    
+    // 根据筛选类型设置筛选条件
+    if (filterType === 'Bioactivity') {
+        currentBioactivity = filterValue || '';
+    } else if (filterType === 'Activity_Type' || filterType === 'Activity Type') {
+        currentActivityType = filterValue || '';
+    }
+    
+    // 如果没有筛选值，清除筛选
+    if (!filterValue) {
+        if (filterType === 'Bioactivity') {
+            currentBioactivity = '';
+        } else if (filterType === 'Activity_Type' || filterType === 'Activity Type') {
+            currentActivityType = '';
+        }
+        
+        // 清除筛选器UI
+        const bioactivityFilter = document.getElementById('bioactivityFilter');
+        const activityTypeFilter = document.getElementById('activityTypeFilter');
+        
+        if (bioactivityFilter) bioactivityFilter.value = '';
+        if (activityTypeFilter) activityTypeFilter.value = '';
+    } else {
+        // 设置筛选器UI的值
+        if (filterType === 'Bioactivity') {
+            const bioactivityFilter = document.getElementById('bioactivityFilter');
+            if (bioactivityFilter) bioactivityFilter.value = filterValue;
+        } else if (filterType === 'Activity_Type' || filterType === 'Activity Type') {
+            const activityTypeFilter = document.getElementById('activityTypeFilter');
+            if (activityTypeFilter) activityTypeFilter.value = filterValue;
+        }
+    }
+    
+    // 使用服务器端筛选加载数据
+    loadBioactivitiesData(1);
+}
+
+// 显示筛选消息
+function showFilterMessage(filterType, filterValue, count) {
+    // 移除之前的筛选消息
+    const existingMessage = document.getElementById('filter-message');
+    if (existingMessage) {
+        existingMessage.remove();
+    }
+    
+    // 创建新的筛选消息
+    const message = document.createElement('div');
+    message.id = 'filter-message';
+    message.style.cssText = `
+        background: #e6f7ff;
+        border: 1px solid #91d5ff;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin: 10px 0;
+        color: #0055aa;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    
+    // 根据筛选类型格式化显示文本
+    let displayText;
+    if (filterValue) {
+        if (filterType === 'Filter' || filterType === '筛选条件') {
+            // 组合筛选条件，直接显示值
+            displayText = `${filterValue}`;
+        } else {
+            // 单个筛选条件
+            displayText = `${filterType} = "${filterValue}"`;
+        }
+    } else {
+        displayText = filterType;
+    }
+    
+    message.innerHTML = `
+        Filter: ${displayText} | Showing ${count} records
+        <button onclick="clearBioactivityFilter()" style="
+            background: #fff;
+            border: 1px solid #0055aa;
+            color: #0055aa;
+            cursor: pointer;
+            margin-left: 10px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 20px;
+            transition: all 0.2s ease;
+        " onmouseover="this.style.background='#e6f2ff'" onmouseout="this.style.background='#fff'">Clear filter</button>
+    `;
+    
+    // 插入到搜索栏和表格包装器之间
+    const searchBar = document.querySelector('#target-nps-bioactivity .table-search-bar');
+    const tableWrapper = document.querySelector('#target-nps-bioactivity .bioactivity-table-wrapper');
+    
+    if (searchBar && tableWrapper && tableWrapper.parentNode) {
+        // 插入到搜索栏后面，表格包装器前面
+        tableWrapper.parentNode.insertBefore(message, tableWrapper);
+    } else if (tableWrapper && tableWrapper.parentNode) {
+        // 如果找不到搜索栏，插入到表格包装器前面
+        tableWrapper.parentNode.insertBefore(message, tableWrapper);
+    } else {
+        // 如果都找不到，尝试插入到表格前面（兼容旧代码）
+        const table = document.getElementById('bioactivityTable');
+        if (table && table.parentNode) {
+            table.parentNode.insertBefore(message, table);
+        }
+    }
+}
+
+// 清除筛选（使用服务器端筛选）
+function clearBioactivityFilter() {
+    // 清除所有筛选条件
+    currentBioactivity = '';
+    currentActivityType = '';
+    currentActivityValueMin = '';
+    currentActivityValueMax = '';
+    currentBioactivitySearchTerm = '';
+    currentBioactivityPage = 1;
+    
+    const bioactivityFilter = document.getElementById('bioactivityFilter');
+    const activityTypeFilter = document.getElementById('activityTypeFilter');
+    const searchInput = document.getElementById('bioactivitySearchInput');
+    const activityValueMin = document.getElementById('activityValueMin');
+    const activityValueMax = document.getElementById('activityValueMax');
+    
+    if (bioactivityFilter) bioactivityFilter.value = '';
+    if (activityTypeFilter) activityTypeFilter.value = '';
+    if (searchInput) searchInput.value = '';
+    if (activityValueMin) activityValueMin.value = '';
+    if (activityValueMax) activityValueMax.value = '';
+    
+    // 移除筛选消息
+    const message = document.getElementById('filter-message');
+    if (message) {
+        message.remove();
+    }
+    
+    // 重新加载数据（无筛选）
+    loadBioactivitiesData(1);
+}
+
+// 获取 other_id 从 URL
+function getOtherIdFromUrl() {
+    const path = window.location.pathname;
+    const match = path.match(/other-detail\/([^\/]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+// Target NPs Bioactivity模块分页功能 - 使用服务器端分页
+var currentBioactivityPage = 1;
+var bioactivityPageSize = 10;
+var bioactivityTotalPages = 1;
+var bioactivityTotalRecords = 0;
+
+// 筛选条件
+var currentActivityType = '';
+var currentActivityValueMin = '';
+var currentActivityValueMax = '';
+var currentBioactivitySearchTerm = '';
+var currentBioactivity = '';
+
+// 排序条件（服务器端排序）
+var currentBioactivitySortColumn = '';
+var currentBioactivitySortOrder = '';
+
+// Global variables for bioactivity page size selector
+let bioactivityPageSizeDropdown = null;
+let isBioactivityDropdownOpen = false;
+
+// AJAX 加载 Bioactivity 数据（支持分页和筛选）
+function loadBioactivitiesData(page = 1) {
+    const otherId = getOtherIdFromUrl();
+    if (!otherId) {
+        console.error('Invalid other ID');
+        return;
+    }
+    
+    // 显示表格加载动画
+    const bioactivityLoadingOverlay = document.getElementById('bioactivityTableLoadingOverlay');
+    if (bioactivityLoadingOverlay) {
+        bioactivityLoadingOverlay.classList.add('show');
+        bioactivityLoadingOverlay.style.display = 'flex';
+    }
+    
+    // 构建 API URL
+    let apiUrl = `/natactome/api/other-bioactivity-data/${encodeURIComponent(otherId)}/?page=${page}&per_page=${bioactivityPageSize}`;
+    
+    if (currentActivityType) {
+        apiUrl += `&activity_type=${encodeURIComponent(currentActivityType)}`;
+    }
+    if (currentActivityValueMin) {
+        apiUrl += `&activity_value_min=${encodeURIComponent(currentActivityValueMin)}`;
+    }
+    if (currentActivityValueMax) {
+        apiUrl += `&activity_value_max=${encodeURIComponent(currentActivityValueMax)}`;
+    }
+    // Bioactivity 精确筛选（来自饼图点击）和 search 模糊搜索（来自搜索框）可以同时使用
+    if (currentBioactivity) {
+        apiUrl += `&bioactivity=${encodeURIComponent(currentBioactivity)}`;
+        console.log('Using bioactivity filter:', currentBioactivity); // 调试信息
+    }
+    if (currentBioactivitySearchTerm) {
+        // search 模糊搜索可以与 bioactivity 筛选同时使用
+        apiUrl += `&search=${encodeURIComponent(currentBioactivitySearchTerm)}`;
+        console.log('Using search term:', currentBioactivitySearchTerm); // 调试信息
+    }
+    
+    // 添加排序参数（服务器端排序）
+    if (currentBioactivitySortColumn && currentBioactivitySortOrder) {
+        apiUrl += `&sort_column=${encodeURIComponent(currentBioactivitySortColumn)}`;
+        apiUrl += `&sort_order=${encodeURIComponent(currentBioactivitySortOrder)}`;
+        console.log('Using sort:', currentBioactivitySortColumn, currentBioactivitySortOrder); // 调试信息
+    }
+    
+    console.log('Loading bioactivities with URL:', apiUrl); // 调试信息
+    
+    fetch(apiUrl)
+        .then(response => {
+            console.log('API Response status:', response.status); // 调试信息
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('API Response data:', data); // 调试信息
+            if (data.success) {
+                console.log('API returned success, bioactivities count:', data.data?.bioactivities?.length || 0); // 调试信息
+                populateBioactivities(data.data, page);
+                hideBioactivityLoading();
+            } else {
+                console.error('Error loading bioactivity data:', data.error);
+                hideBioactivityLoading();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading bioactivity data:', error);
+            console.error('Error details:', error.message, error.stack); // 调试信息
+            hideBioactivityLoading();
+        });
+}
+
+// 填充 Bioactivity 数据
+function populateBioactivities(data, page = 1) {
+    console.log('populateBioactivities called with data:', data); // 调试信息
+    const bioactivities = data.bioactivities || [];
+    const activityTypes = data.activity_types || [];
+    const pagination = data.pagination || {};
+    
+    console.log('Bioactivities array length:', bioactivities.length); // 调试信息
+    console.log('Pagination info:', pagination); // 调试信息
+    
+    // 更新分页信息
+    if (pagination.total !== undefined) {
+        bioactivityTotalPages = pagination.total_pages || 1;
+        currentBioactivityPage = pagination.page || page;
+        bioactivityTotalRecords = pagination.total || 0;
+        console.log('Updated pagination: total=', bioactivityTotalRecords, 'pages=', bioactivityTotalPages); // 调试信息
+    }
+    
+    // 填充 Activity Type 下拉框（仅在首次加载时）
+    if (!window.bioactivityActivityTypesPopulated && activityTypes.length > 0) {
+        const activityTypeFilter = document.getElementById('activityTypeFilter');
+        if (activityTypeFilter) {
+            // 清空现有选项（保留 "All"）
+            activityTypeFilter.innerHTML = '<option value="">All</option>';
+            // 添加所有 Activity Type 选项
+            activityTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                activityTypeFilter.appendChild(option);
+            });
+            window.bioactivityActivityTypesPopulated = true;
+        }
+    }
+    
+    // 填充 Bioactivity 下拉框（仅在首次加载时）
+    const bioactivityList = data.bioactivity_list || [];
+    if (!window.bioactivityBioactivitiesPopulated && bioactivityList.length > 0) {
+        const bioactivityFilter = document.getElementById('bioactivityFilter');
+        if (bioactivityFilter) {
+            // 清空现有选项（保留 "All"）
+            bioactivityFilter.innerHTML = '<option value="">All</option>';
+            // 添加所有 Bioactivity 选项
+            bioactivityList.forEach(bioactivity => {
+                const option = document.createElement('option');
+                option.value = bioactivity;
+                option.textContent = bioactivity;
+                bioactivityFilter.appendChild(option);
+            });
+            window.bioactivityBioactivitiesPopulated = true;
+        }
+    }
+    
+    // 渲染表格
+    renderBioactivitiesTable(bioactivities);
+    
+    // 更新分页控件
+    updateBioactivityPagination();
+    
+    // 更新排序箭头显示（与服务器端排序状态同步）
+    if (typeof $ !== 'undefined') {
+        var $tbl = $('#bioactivityTable');
+        $tbl.find('.sort-caret').removeClass('is-active is-ascending is-descending');
+        
+        if (currentBioactivitySortColumn && currentBioactivitySortOrder) {
+            // 找到对应的列索引
+            const columnMap = {
+                'NP_Id': 0,
+                'Bioactivity': 1,
+                'Target_Id': 2,
+                'Target_Name': 3,
+                'Target_Organism_Name': 4,
+                'Activity_Type': 5,
+                'Activity_Relation': 6,
+                'Activity_Value': 7,
+                'Activity_Unit': 8,
+                'Activity_Value_original': 9,
+                'Activity_Unit_original': 10,
+                'Assay_Description': 11,
+                'Reference_Type': 12
+            };
+            
+            const columnIndex = columnMap[currentBioactivitySortColumn];
+            if (columnIndex !== undefined) {
+                var $th = $tbl.find('th').eq(columnIndex);
+                if (currentBioactivitySortOrder === 'asc') {
+                    $th.find('.sort-caret.ascending').addClass('is-active is-ascending');
+                } else if (currentBioactivitySortOrder === 'desc') {
+                    $th.find('.sort-caret.descending').addClass('is-active is-descending');
+                }
+            }
+        }
+    }
+    
+    // 检查是否有筛选条件，如果有则显示筛选消息
+    // 始终检查所有活跃的筛选条件，包括两个饼图的筛选
+    const hasFilters = currentActivityType || currentActivityValueMin || currentActivityValueMax || currentBioactivitySearchTerm || currentBioactivity;
+    
+    if (hasFilters) {
+        // 构建筛选条件描述
+        let filterDesc = [];
+        if (currentBioactivity) {
+            filterDesc.push(`Bioactivity = "${currentBioactivity}"`);
+        }
+        if (currentActivityType) {
+            filterDesc.push(`Activity Type = "${currentActivityType}"`);
+        }
+        if (currentActivityValueMin || currentActivityValueMax) {
+            const minVal = currentActivityValueMin || '';
+            const maxVal = currentActivityValueMax || '';
+            if (minVal && maxVal) {
+                filterDesc.push(`Activity Value = ${minVal} - ${maxVal}`);
+            } else if (minVal) {
+                filterDesc.push(`Activity Value >= ${minVal}`);
+            } else if (maxVal) {
+                filterDesc.push(`Activity Value <= ${maxVal}`);
+            }
+        }
+        if (currentBioactivitySearchTerm) {
+            filterDesc.push(`Search = "${currentBioactivitySearchTerm}"`);
+        }
+        
+        if (filterDesc.length > 0) {
+            // 如果有多个筛选条件，显示组合描述
+            const filterText = filterDesc.length === 1 ? filterDesc[0] : filterDesc.join(' | ');
+            showFilterMessage('Filter', filterText, bioactivityTotalRecords);
+        }
+    } else {
+        // 没有筛选条件，移除筛选消息
+        const existingMessage = document.getElementById('filter-message');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+    }
+    
+    // 清除待显示的筛选信息（已处理完毕）
+    window.pendingBioactivityFilter = null;
+}
+
+// 隐藏表格加载动画
+function hideBioactivityLoading() {
+    const bioactivityLoadingOverlay = document.getElementById('bioactivityTableLoadingOverlay');
+    if (bioactivityLoadingOverlay) {
+        setTimeout(() => {
+            bioactivityLoadingOverlay.classList.remove('show');
+            bioactivityLoadingOverlay.style.display = 'none';
+        }, 300);
+    }
+}
+
+// 隐藏饼图加载动画
+function hideBioactivityChartsLoading() {
+    const bioactivityChartsLoadingOverlay = document.getElementById('bioactivityChartsLoadingOverlay');
+    if (bioactivityChartsLoadingOverlay) {
+        setTimeout(() => {
+            bioactivityChartsLoadingOverlay.classList.remove('show');
+            bioactivityChartsLoadingOverlay.style.display = 'none';
+        }, 300);
+    }
+}
+
+// Render bioactivities table
+function renderBioactivitiesTable(data) {
+    const tbody = document.querySelector('#bioactivityTable tbody');
+    if (!tbody) return;
+    
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align: center; padding: 20px; color: #666;">No bioactivity data available</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = data.map(bioactivity => `
+        <tr class="el-table__row" style="height: 35px;">
+            <td rowspan="1" colspan="1" class="np_id">
+                <div class="cell">
+                    <div><a href="{% url 'NPBioAct:compound_detail' 'PLACEHOLDER' %}" style="color: #0055aa; text-decoration: none;">${bioactivity.NP_Id || ''}</a></div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="bioactivity">
+                <div class="cell">
+                    <div>${bioactivity.Bioactivity || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="target_id">
+                <div class="cell">
+                    <div>${bioactivity.Target_Id || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="target_name">
+                <div class="cell">
+                    <div>${bioactivity.Target_Name || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="target_organism">
+                <div class="cell">
+                    <div>${bioactivity.Target_Organism_Name || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_type">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Type || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_relation">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Relation || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_value">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Value || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_unit">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Unit || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_value_original">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Value_original ?? ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="activity_unit_original">
+                <div class="cell">
+                    <div>${bioactivity.Activity_Unit_original || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="assay_description">
+                <div class="cell">
+                    <div>${bioactivity.Assay_Description || ''}</div>
+                </div>
+            </td>
+            <td rowspan="1" colspan="1" class="reference_type">
+                <div class="cell">
+                    <div>${
+                        (() => {
+                            const refType = bioactivity.Reference_Type || '';
+                            const ref = bioactivity.Reference || '';
+                            
+                            if (refType === 'PMID' && ref) {
+                                return `<a href="https://pubmed.ncbi.nlm.nih.gov/${ref}/" target="_blank" style="color: #0055aa; text-decoration: none;">${refType}（${ref}）</a>`;
+                            } else if (refType === 'CHEMBL' && ref) {
+                                return `<a href="https://www.ebi.ac.uk/chembl/explore/document/${ref}/" target="_blank" style="color: #0055aa; text-decoration: none;">${refType}（${ref}）</a>`;
+                            } else if (refType === 'DOI' && ref) {
+                                return `<a href="https://doi.org/${ref}" target="_blank" style="color: #0055aa; text-decoration: none;">${refType}（${ref}）</a>`;
+                            } else if (refType === 'PubChem' && ref) {
+                                const referenceId = ref.substring(3); // 去掉前3个字符
+                                return `<a href="https://pubchem.ncbi.nlm.nih.gov/bioassay/${referenceId}" target="_blank" style="color: #0055aa; text-decoration: none;">${refType}（${ref}）</a>`;
+                            } else if (refType === 'US_Patent' && ref) {
+                                return `<a href="https://patents.google.com/patent/${ref}" target="_blank" style="color: #0055aa; text-decoration: none;">${refType}（${ref}）</a>`;
+                            } else {
+                                if (refType && ref) {
+                                    return `${refType}（${ref}）`;
+                                } else {
+                                    return refType || '';
+                                }
+                            }
+                        })()
+                    }</div>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+    
+    // 修复NP Id链接中的占位符
+    tbody.querySelectorAll('a[href*="PLACEHOLDER"]').forEach(link => {
+        const npId = link.textContent;
+        if (npId && npId !== '-') {
+            link.href = link.href.replace('PLACEHOLDER', npId);
+        }
+    });
+    
+    // 重新初始化列宽调节功能、排序功能和tooltip功能
+    setTimeout(function() {
+        initColumnResize('#bioactivityTable');
+        reinitializeSorting($('#bioactivityTable'));
+        initTableTooltips(); // 初始化tooltip功能
+        
+        // 添加滚动同步功能
+        var $bioactivityTable = $('#bioactivityTable');
+        var $headerWrapper = $bioactivityTable.find('.el-table__header-wrapper');
+        var $bodyWrapper = $bioactivityTable.find('.el-table__body-wrapper');
+        var $headerTable = $bioactivityTable.find('.el-table__header');
+        var $bodyTable = $bioactivityTable.find('.el-table__body');
+        
+        function syncTableWidths() {
+            if ($bodyTable.length && $bodyTable[0]) {
+                var bodyWidth = $bodyTable[0].scrollWidth;
+                $headerTable.css('width', bodyWidth + 'px');
+                $bodyTable.css('width', bodyWidth + 'px');
+            }
+        }
+        
+        syncTableWidths();
+        
+        $bodyWrapper.off('scroll').on('scroll', function() {
+            var scrollLeft = $(this).scrollLeft();
+            $headerWrapper.scrollLeft(scrollLeft);
+        });
+        
+        $headerWrapper.scrollLeft(0);
+        $bodyWrapper.scrollLeft(0);
+    }, 100);
+    
+    const loadingOverlay = document.getElementById('bioactivityTableLoadingOverlay');
+    if (loadingOverlay) {
+        loadingOverlay.style.display = 'none';
+    }
+}
+
+// 初始化筛选功能
+function initializeBioactivityFilters() {
+    // Bioactivity 筛选
+    const bioactivityFilter = document.getElementById('bioactivityFilter');
+    if (bioactivityFilter) {
+        bioactivityFilter.addEventListener('change', function() {
+            currentBioactivity = this.value;
+            currentBioactivityPage = 1;
+            loadBioactivitiesData(1);
+        });
+    }
+    
+    // Activity Type 筛选
+    const activityTypeFilter = document.getElementById('activityTypeFilter');
+    if (activityTypeFilter) {
+        activityTypeFilter.addEventListener('change', function() {
+            currentActivityType = this.value;
+            currentBioactivityPage = 1;
+            loadBioactivitiesData(1);
+        });
+    }
+    
+    // Activity Value 范围筛选
+    const activityValueMin = document.getElementById('activityValueMin');
+    const activityValueMax = document.getElementById('activityValueMax');
+    
+    // 防抖定时器
+    let activityValueFilterTimeout = null;
+    
+    function applyActivityValueFilter() {
+        currentActivityValueMin = activityValueMin ? activityValueMin.value.trim() : '';
+        currentActivityValueMax = activityValueMax ? activityValueMax.value.trim() : '';
+        currentBioactivityPage = 1;
+        loadBioactivitiesData(1);
+    }
+    
+    // 防抖版本的筛选函数
+    function applyActivityValueFilterDebounced() {
+        clearTimeout(activityValueFilterTimeout);
+        activityValueFilterTimeout = setTimeout(() => {
+            applyActivityValueFilter();
+        }, 500); // 防抖：500ms 后执行
+    }
+    
+    if (activityValueMin) {
+        // 输入事件：输入时自动触发筛选（防抖）
+        activityValueMin.addEventListener('input', applyActivityValueFilterDebounced);
+        // change事件：失去焦点时也触发（作为备用）
+        activityValueMin.addEventListener('change', applyActivityValueFilter);
+        // Enter键：立即执行筛选，不等待防抖
+        activityValueMin.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(activityValueFilterTimeout);
+                applyActivityValueFilter();
+            }
+        });
+    }
+    
+    if (activityValueMax) {
+        // 输入事件：输入时自动触发筛选（防抖）
+        activityValueMax.addEventListener('input', applyActivityValueFilterDebounced);
+        // change事件：失去焦点时也触发（作为备用）
+        activityValueMax.addEventListener('change', applyActivityValueFilter);
+        // Enter键：立即执行筛选，不等待防抖
+        activityValueMax.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(activityValueFilterTimeout);
+                applyActivityValueFilter();
+            }
+        });
+    }
+    
+    // Search 筛选
+    const bioactivitySearchInput = document.getElementById('bioactivitySearchInput');
+    if (bioactivitySearchInput) {
+        // 移除旧的事件监听器（如果存在），避免重复绑定
+        if (bioactivitySearchInput._inputHandler) {
+            bioactivitySearchInput.removeEventListener('input', bioactivitySearchInput._inputHandler);
+        }
+        if (bioactivitySearchInput._keydownHandler) {
+            bioactivitySearchInput.removeEventListener('keydown', bioactivitySearchInput._keydownHandler);
+        }
+        
+        // 清除旧的防抖定时器
+        if (bioactivitySearchInput._searchTimeout) {
+            clearTimeout(bioactivitySearchInput._searchTimeout);
+        }
+        bioactivitySearchInput._searchTimeout = null;
+        
+        // 创建输入事件处理函数
+        bioactivitySearchInput._inputHandler = function(e) {
+            const searchValue = e.target.value.trim();
+            console.log('Search input changed:', searchValue); // 调试信息
+            
+            // 清除之前的定时器
+            if (bioactivitySearchInput._searchTimeout) {
+                clearTimeout(bioactivitySearchInput._searchTimeout);
+            }
+            
+            // 设置新的防抖定时器
+            bioactivitySearchInput._searchTimeout = setTimeout(() => {
+                console.log('Executing search with term:', searchValue); // 调试信息
+                // 更新搜索词（即使为空也要更新，以清除之前的搜索）
+                currentBioactivitySearchTerm = searchValue;
+                // 搜索框可以与 Bioactivity 饼图筛选同时使用，不清除饼图筛选
+                currentBioactivityPage = 1;
+                console.log('Loading data with search term:', currentBioactivitySearchTerm, 'bioactivity:', currentBioactivity); // 调试信息
+                loadBioactivitiesData(1);
+            }, 500); // 防抖：500ms 后执行
+        };
+        
+        // 创建键盘事件处理函数
+        bioactivitySearchInput._keydownHandler = function(e) {
+            if (e.key === 'Escape') {
+                // Escape键：清空搜索框并清除所有筛选
+                e.target.value = '';
+                currentBioactivitySearchTerm = '';
+                currentBioactivity = ''; // 清除饼图筛选
+                currentBioactivityPage = 1;
+                if (bioactivitySearchInput._searchTimeout) {
+                    clearTimeout(bioactivitySearchInput._searchTimeout);
+                    bioactivitySearchInput._searchTimeout = null;
+                }
+                loadBioactivitiesData(1);
+            } else if (e.key === 'Enter') {
+                // Enter键：立即执行搜索，不等待防抖
+                e.preventDefault();
+                const searchValue = e.target.value.trim();
+                if (bioactivitySearchInput._searchTimeout) {
+                    clearTimeout(bioactivitySearchInput._searchTimeout);
+                    bioactivitySearchInput._searchTimeout = null;
+                }
+                currentBioactivitySearchTerm = searchValue;
+                // 搜索框可以与 Bioactivity 饼图筛选同时使用，不清除饼图筛选
+                currentBioactivityPage = 1;
+                console.log('Enter key pressed, loading data with search term:', currentBioactivitySearchTerm, 'bioactivity:', currentBioactivity); // 调试信息
+                loadBioactivitiesData(1);
+            }
+        };
+        
+        // 添加事件监听器
+        bioactivitySearchInput.addEventListener('input', bioactivitySearchInput._inputHandler);
+        bioactivitySearchInput.addEventListener('keydown', bioactivitySearchInput._keydownHandler);
+        
+        console.log('Bioactivity search input event listeners attached'); // 调试信息
+    } else {
+        console.warn('Bioactivity search input element not found!'); // 调试信息
+    }
+}
+
+// Initialize bioactivities pagination - 使用服务器端分页
+function initializeBioactivitiesPagination() {
+    // 初始化筛选功能
+    initializeBioactivityFilters();
+    
+    // 加载第一页数据
+    loadBioactivitiesData(1);
+    
+    // Page size dropdown
+    const pageSizeSelect = document.getElementById('bioactivityPageSizeSelect');
+    if (!pageSizeSelect) return;
+    
+    // Only create dropdown if it doesn't exist
+    if (!bioactivityPageSizeDropdown) {
+        bioactivityPageSizeDropdown = document.createElement('div');
+        bioactivityPageSizeDropdown.className = 'el-select-dropdown';
+        bioactivityPageSizeDropdown.style.display = 'none';
+        bioactivityPageSizeDropdown.style.position = 'absolute';
+        bioactivityPageSizeDropdown.style.zIndex = '2000';
+        bioactivityPageSizeDropdown.style.backgroundColor = 'white';
+        bioactivityPageSizeDropdown.style.border = '1px solid #e4e7ed';
+        bioactivityPageSizeDropdown.style.borderRadius = '4px';
+        bioactivityPageSizeDropdown.style.boxShadow = '0 2px 12px 0 rgba(0, 0, 0, 0.1)';
+        bioactivityPageSizeDropdown.style.minWidth = '100px';
+        
+        const options = [10, 20, 50, 100];
+        bioactivityPageSizeDropdown.innerHTML = options.map(size => 
+            `<div class="el-select-dropdown__item" data-value="${size}">${size} / page</div>`
+        ).join('');
+        
+        document.body.appendChild(bioactivityPageSizeDropdown);
+    }
+    
+    // Remove existing event listeners to avoid duplicates
+    const newPageSizeSelect = pageSizeSelect.cloneNode(true);
+    pageSizeSelect.parentNode.replaceChild(newPageSizeSelect, pageSizeSelect);
+    
+    // Reset dropdown state
+    isBioactivityDropdownOpen = false;
+    
+    function updateDropdownPosition() {
+        if (bioactivityPageSizeDropdown && isBioactivityDropdownOpen) {
+            const rect = newPageSizeSelect.getBoundingClientRect();
+            bioactivityPageSizeDropdown.style.position = 'fixed';
+            bioactivityPageSizeDropdown.style.left = rect.left + 'px';
+            bioactivityPageSizeDropdown.style.top = (rect.bottom + 5) + 'px';
+            bioactivityPageSizeDropdown.style.zIndex = '9999';
+        }
+    }
+    
+    newPageSizeSelect.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isBioactivityDropdownOpen = !isBioactivityDropdownOpen;
+        bioactivityPageSizeDropdown.style.display = isBioactivityDropdownOpen ? 'block' : 'none';
+        updateDropdownPosition();
+        
+        const arrow = document.getElementById('bioactivityArrow');
+        if (arrow) {
+        if (isBioactivityDropdownOpen) {
+            arrow.classList.remove('el-icon-arrow-down');
+            arrow.classList.add('el-icon-arrow-up');
+        } else {
+            arrow.classList.remove('el-icon-arrow-up');
+            arrow.classList.add('el-icon-arrow-down');
+        }
+        }
+    });
+    
+    // 箭头点击处理 - Bioactivities
+    const bioactivityArrow = document.getElementById('bioactivityArrow');
+    if (bioactivityArrow) {
+        bioactivityArrow.addEventListener('click', function(e) {
+            e.stopPropagation();
+            isBioactivityDropdownOpen = !isBioactivityDropdownOpen;
+            bioactivityPageSizeDropdown.style.display = isBioactivityDropdownOpen ? 'block' : 'none';
+            
+            if (isBioactivityDropdownOpen) {
+                bioactivityArrow.classList.remove('el-icon-arrow-down');
+                bioactivityArrow.classList.add('el-icon-arrow-up');
+            } else {
+                bioactivityArrow.classList.remove('el-icon-arrow-up');
+                bioactivityArrow.classList.add('el-icon-arrow-down');
+            }
+            
+            updateDropdownPosition();
+        });
+    }
+    
+    // Click on dropdown items
+    bioactivityPageSizeDropdown.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = e.target.closest('.el-select-dropdown__item');
+        if (item) {
+            const newPageSize = parseInt(item.dataset.value);
+            bioactivityPageSize = newPageSize;
+            currentBioactivityPage = 1;
+            newPageSizeSelect.value = bioactivityPageSize + ' / page';
+            bioactivityPageSizeDropdown.style.display = 'none';
+            isBioactivityDropdownOpen = false;
+            const arrow = document.getElementById('bioactivityArrow');
+            arrow.classList.remove('el-icon-arrow-up');
+            arrow.classList.add('el-icon-arrow-down');
+            // 使用服务器端分页
+            loadBioactivitiesData(1);
+        }
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!newPageSizeSelect.contains(e.target) && !bioactivityPageSizeDropdown.contains(e.target)) {
+            bioactivityPageSizeDropdown.style.display = 'none';
+            isBioactivityDropdownOpen = false;
+            const arrow = document.getElementById('bioactivityArrow');
+            if (arrow) {
+            arrow.classList.remove('el-icon-arrow-up');
+            arrow.classList.add('el-icon-arrow-down');
+            }
+        }
+    });
+    
+    // Listen for scroll and resize events
+    window.addEventListener('scroll', updateDropdownPosition);
+    window.addEventListener('resize', updateDropdownPosition);
+    
+    // Initialize pagination buttons
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const jumpInput = document.getElementById('jumpInput');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+            if (currentBioactivityPage > 1) {
+                currentBioactivityPage--;
+                loadBioactivitiesData(currentBioactivityPage);
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+            if (currentBioactivityPage < bioactivityTotalPages) {
+                currentBioactivityPage++;
+                loadBioactivitiesData(currentBioactivityPage);
+            }
+        });
+    }
+
+    // Jump to page
+    if (jumpInput) {
+        jumpInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const page = parseInt(this.value);
+                if (page >= 1 && page <= bioactivityTotalPages) {
+                    currentBioactivityPage = page;
+                    loadBioactivitiesData(page);
+                } else {
+                    alert('请输入有效的页码 (1-' + bioactivityTotalPages + ')');
+                }
+            }
+        });
+    }
+    
+    updateBioactivityPagination();
+    
+    // 初始化列宽调节功能、滚动同步和tooltip功能
+    setTimeout(function() {
+        initColumnResize('#bioactivityTable');
+        initTableTooltips(); // 初始化tooltip功能
+        
+        // 添加滚动同步功能
+        var $bioactivityTable = $('#bioactivityTable');
+        var $headerWrapper = $bioactivityTable.find('.el-table__header-wrapper');
+        var $bodyWrapper = $bioactivityTable.find('.el-table__body-wrapper');
+        var $headerTable = $bioactivityTable.find('.el-table__header');
+        var $bodyTable = $bioactivityTable.find('.el-table__body');
+        
+        function syncTableWidths() {
+            if ($bodyTable.length && $bodyTable[0]) {
+                var bodyWidth = $bodyTable[0].scrollWidth;
+                $headerTable.css('width', bodyWidth + 'px');
+                $bodyTable.css('width', bodyWidth + 'px');
+            }
+        }
+        
+        syncTableWidths();
+        
+        $bodyWrapper.off('scroll').on('scroll', function() {
+            var scrollLeft = $(this).scrollLeft();
+            $headerWrapper.scrollLeft(scrollLeft);
+        });
+        
+        $headerWrapper.scrollLeft(0);
+        $bodyWrapper.scrollLeft(0);
+    }, 200);
+}
+
+function updateBioactivityPagination() {
+    const pageSizeSelect = document.getElementById('bioactivityPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = bioactivityPageSize + ' / page';
+    }
+    
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageNumbers = document.getElementById('pageNumbers');
+    const jumpInput = document.getElementById('jumpInput');
+    
+    if (prevBtn && nextBtn) {
+        prevBtn.style.display = 'inline-flex';
+        nextBtn.style.display = 'inline-flex';
+        prevBtn.style.visibility = 'visible';
+        nextBtn.style.visibility = 'visible';
+        
+        prevBtn.disabled = currentBioactivityPage === 1;
+        nextBtn.disabled = currentBioactivityPage === bioactivityTotalPages;
+    }
+    
+    // Update total count (使用服务器端分页的总数)
+    const totalCountSpan = document.getElementById('bioactivityTotalCount');
+    if (totalCountSpan) {
+        totalCountSpan.textContent = `Total ${bioactivityTotalRecords}`;
+    }
+    
+    // Generate page numbers with smart algorithm (same as compound_detail.html)
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        // Handle empty data case
+        if (bioactivityTotalRecords === 0) {
+            if (jumpInput) {
+                jumpInput.max = 1;
+                jumpInput.value = 1;
+            }
+            return;
+        }
+        
+        let pagesToShow = [];
+        
+        if (bioactivityTotalPages <= 5) {
+            for (let i = 1; i <= bioactivityTotalPages; i++) {
+                pagesToShow.push(i);
+            }
+        } else {
+            pagesToShow.push(1);
+            
+            if (currentBioactivityPage <= 3) {
+                pagesToShow.push(2, 3, 4);
+                if (bioactivityTotalPages > 4) {
+                    pagesToShow.push(bioactivityTotalPages);
+                }
+            } else if (currentBioactivityPage >= bioactivityTotalPages - 2) {
+                pagesToShow.push(bioactivityTotalPages - 3, bioactivityTotalPages - 2, bioactivityTotalPages - 1);
+                pagesToShow.push(bioactivityTotalPages);
+            } else {
+                pagesToShow.push(currentBioactivityPage - 1, currentBioactivityPage, currentBioactivityPage + 1);
+                pagesToShow.push(bioactivityTotalPages);
+            }
+        }
+        
+        const uniquePages = [...new Set(pagesToShow)].sort((a, b) => a - b);
+        let lastPage = null;
+        
+        uniquePages.forEach(pageNum => {
+            if (lastPage !== null && pageNum - lastPage > 1) {
+                const ellipsis = document.createElement('li');
+                ellipsis.className = 'more';
+                ellipsis.textContent = '...';
+                ellipsis.style.pointerEvents = 'none';
+                ellipsis.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            const li = document.createElement('li');
+            li.className = 'number';
+            if (pageNum === currentBioactivityPage) {
+                li.classList.add('active');
+            }
+            li.textContent = pageNum;
+            li.addEventListener('click', () => {
+                currentBioactivityPage = pageNum;
+                loadBioactivitiesData(pageNum);
+            });
+            pageNumbers.appendChild(li);
+            
+            lastPage = pageNum;
+        });
+        
+        if (jumpInput) {
+            jumpInput.max = bioactivityTotalPages;
+            jumpInput.value = currentBioactivityPage;
+        }
+    }
+}
+
+// 初始化所有功能
+$(document).ready(function() {
+    // 初始化表格排序
+    initTableSorting();
+});
+
+// Synonyms功能已移除
+
+// 创建分子重量统计图表
+function createMolecularWeightChart() {
+    console.log('Starting to create molecular weight chart...');
+    
+    // 检查图表容器是否存在
+    const chartContainer = document.getElementById('molecularWeightChart');
+    if (!chartContainer) {
+        console.log('Molecular weight chart container not found');
+        return;
+    }
+    console.log('Found chart container:', chartContainer);
+    
+    try {
+        const dataScript = document.getElementById('molecular-weight-data');
+        if (!dataScript) {
+            console.log('Molecular weight data script not found');
+            return;
+        }
+        
+        console.log('Found molecular weight data script:', dataScript.textContent);
+        console.log('Data script length:', dataScript.textContent.length);
+        
+        // 检查数据是否为空或格式错误
+        if (!dataScript.textContent || dataScript.textContent.trim() === '') {
+            console.log('Molecular weight data script is empty');
+            return;
+        }
+        
+        // 尝试解析JSON
+        let mwData;
+        try {
+            mwData = JSON.parse(dataScript.textContent);
+            console.log('Successfully parsed molecular weight data:', mwData);
+        } catch (parseError) {
+            console.error('Failed to parse molecular weight data JSON:', parseError);
+            console.error('Raw data content:', dataScript.textContent);
+            return;
+        }
+        
+        if (!mwData.data || mwData.data.length === 0) {
+            console.log('No molecular weight data available, data:', mwData);
+            return;
+        }
+        
+        // 创建分子重量分布直方图
+        const molecularWeights = mwData.data;
+        console.log('Molecular weights array length:', molecularWeights.length);
+        console.log('First few molecular weights:', molecularWeights.slice(0, 5));
+        
+        // 计算直方图数据 - 使用更安全的方法
+        let minMw = molecularWeights[0];
+        let maxMw = molecularWeights[0];
+        
+        for (let i = 1; i < molecularWeights.length; i++) {
+            if (molecularWeights[i] < minMw) minMw = molecularWeights[i];
+            if (molecularWeights[i] > maxMw) maxMw = molecularWeights[i];
+        }
+        
+        console.log('Min MW:', minMw, 'Max MW:', maxMw);
+        
+        // 如果所有值都相同，创建一个简单的柱状图
+        if (minMw === maxMw) {
+            console.log('All molecular weights are the same, creating simple bar chart');
+            const trace = {
+                x: [minMw],
+                y: [molecularWeights.length],
+                type: 'bar',
+                marker: {
+                    color: 'rgb(31, 119, 180)',
+                    opacity: 0.5
+                }
+            };
+            
+            const layout = {
+                title: {
+                    text: 'Molecular Weight Distribution',
+                    font: { size: 16 }
+                },
+                xaxis: {
+                    title: 'Molecular Weight',
+                    titlefont: { size: 14 }
+                },
+                yaxis: {
+                    title: 'Count',
+                    titlefont: { size: 14 }
+                },
+                margin: { l: 60, r: 30, t: 60, b: 60 },
+                height: 450,
+                showlegend: false
+            };
+            
+            const config = {
+                displayModeBar: true,
+                displaylogo: false,
+                modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+            };
+            
+            Plotly.newPlot('molecularWeightChart', [trace], layout, config);
+            return;
+        }
+        
+        // 计算合适的bin数量（最多20个）
+        const numBins = Math.min(20, Math.max(5, Math.ceil(Math.sqrt(molecularWeights.length))));
+        const binSize = (maxMw - minMw) / numBins;
+        
+        console.log('Number of bins:', numBins, 'Bin size:', binSize);
+        
+        const bins = [];
+        const counts = [];
+        
+        for (let i = 0; i < numBins; i++) {
+            const binStart = minMw + i * binSize;
+            const binEnd = minMw + (i + 1) * binSize;
+            bins.push(binStart);
+            
+            const count = molecularWeights.filter(mw => mw >= binStart && mw < binEnd).length;
+            counts.push(count);
+        }
+        
+        // 处理最后一个bin，确保包含最大值
+        if (counts.length > 0) {
+            counts[counts.length - 1] += molecularWeights.filter(mw => mw === maxMw).length;
+        }
+        
+        console.log('Bins:', bins);
+        console.log('Counts:', counts);
+        
+        // 使用Plotly创建图表
+        const trace = {
+            x: bins,
+            y: counts,
+            type: 'bar',
+            marker: {
+                color: 'rgb(31, 119, 180)',
+                opacity: 0.5
+            }
+        };
+        
+        const layout = {
+            title: {
+                text: 'Molecular Weight Distribution',
+                font: {
+                    size: 16
+                }
+            },
+            xaxis: {
+                title: 'Molecular Weight',
+                titlefont: {
+                    size: 14
+                }
+            },
+            yaxis: {
+                title: 'Count',
+                titlefont: {
+                    size: 14
+                }
+            },
+            margin: {
+                l: 60,
+                r: 30,
+                t: 60,
+                b: 60
+            },
+            height: 450,
+            showlegend: false
+        };
+        
+        const config = {
+            displayModeBar: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+        };
+        
+        console.log('Creating Plotly chart...');
+        Plotly.newPlot('molecularWeightChart', [trace], layout, config);
+        console.log('Plotly chart created successfully');
+        
+    } catch (error) {
+        console.error('Error creating molecular weight chart:', error);
+        console.error('Error stack:', error.stack);
+    }
+}
+
+// 立即执行图表创建，不等待DOMContentLoaded
+console.log('=== MOLECULAR WEIGHT CHART INITIALIZATION START ===');
+console.log('Starting molecular weight chart initialization...');
+console.log('Molecular weight chart script is executing!');
+
+// 检查图表容器是否存在
+const chartContainer = document.getElementById('molecularWeightChart');
+if (chartContainer) {
+    console.log('Chart container found:', chartContainer);
+} else {
+    console.log('Chart container NOT found - this means the template condition failed');
+}
+
+// 检查Plotly是否已加载
+if (typeof Plotly !== 'undefined') {
+    console.log('Plotly already loaded, creating chart...');
+    createMolecularWeightChart();
+} else {
+    console.log('Plotly not loaded, loading from CDN...');
+    // 动态加载Plotly
+    const script = document.createElement('script');
+    script.src = 'https://cdn.plot.ly/plotly-latest.min.js';
+    script.onload = function() {
+        console.log('Plotly loaded successfully from CDN');
+        createMolecularWeightChart();
+    };
+    script.onerror = function() {
+        console.error('Failed to load Plotly from CDN');
+        // 尝试备用CDN
+        const backupScript = document.createElement('script');
+        backupScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js';
+        backupScript.onload = function() {
+            console.log('Plotly loaded successfully from backup CDN');
+            createMolecularWeightChart();
+        };
+        backupScript.onerror = function() {
+            console.error('Failed to load Plotly from backup CDN');
+        };
+        document.head.appendChild(backupScript);
+    };
+    document.head.appendChild(script);
+}
+</script>
+{% endblock %}

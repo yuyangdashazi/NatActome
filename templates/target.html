@@ -1,0 +1,2802 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 90vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Loading Animation Styles */
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .structure-loader-bars {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 65px;
+        margin-bottom: 20px;
+    }
+    
+    .structure-loader-bars span {
+        display: inline-block;
+        width: 12px;
+        height: 100%;
+        background: linear-gradient(180deg, #4a90e2 0%, #0f4c81 100%);
+        border-radius: 6px;
+        animation: structureBarPulse 1.2s ease-in-out infinite;
+    }
+    
+    .structure-loader-bars span:nth-child(1) {
+        animation-delay: 0s;
+    }
+    
+    .structure-loader-bars span:nth-child(2) {
+        animation-delay: 0.1s;
+    }
+    
+    .structure-loader-bars span:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+    
+    .structure-loader-bars span:nth-child(4) {
+        animation-delay: 0.3s;
+    }
+    
+    @keyframes structureBarPulse {
+        0%, 100% {
+            height: 24px;
+        }
+        50% {
+            height: 65px;
+        }
+    }
+    
+    .loading-text {
+        color: #0f4c81;
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .loading-dots {
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .loading-dots::after {
+        content: '...';
+        display: inline-block;
+        animation: dots 1.5s infinite;
+        letter-spacing: 2px;
+    }
+    
+    @keyframes dots {
+        0%, 20% { opacity: 0; }
+        40% { opacity: 0.5; }
+        60%, 100% { opacity: 1; }
+    }
+    
+    .table-content {
+        display: none;
+    }
+    
+    .table-content.show {
+        display: block;
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    .content-loaded {
+        display: none;
+    }
+    
+    .content-loaded.show {
+        display: block;
+    }
+    
+    /* Page Header */
+    .page-header {
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 94% 6%, rgba(45, 123, 191, 0.10), transparent 32%),
+            radial-gradient(circle at 4% 100%, rgba(15, 157, 140, 0.06), transparent 30%),
+            linear-gradient(135deg, #f4f9ff 0%, #eaf4ff 58%, #f8fcff 100%);
+        border: 1px solid #dbeaf8;
+        border-radius: 18px;
+        color: #123f63;
+        padding: clamp(22px, 3vw, 32px) clamp(22px, 4vw, 40px);
+        width: 100%;
+        max-width: 100%;
+        margin: 24px auto;
+        box-shadow: 0 12px 32px rgba(15, 76, 129, 0.07);
+        box-sizing: border-box;
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #123f63;
+        font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        line-height: 1.25;
+    }
+
+    .page-header h1 > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        margin-right: 12px;
+        border-radius: 14px;
+        background: #e2f0fb;
+        color: #0f4c81;
+        font-size: 1.15rem;
+        vertical-align: middle;
+    }
+
+    .page-header p {
+        margin: 10px 0 0 0;
+        max-width: 920px;
+        color: #526478;
+        font-size: 0.98rem;
+        line-height: 1.7;
+        opacity: 1;
+    }
+
+    .help-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin-left: 8px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #d8e9f7;
+        color: #2d7bbf;
+        font-size: 0.88rem;
+        line-height: 1;
+        cursor: pointer;
+        text-decoration: none;
+        position: relative;
+        top: -1px;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        vertical-align: middle;
+    }
+
+    .help-icon:hover {
+        background: #eef7ff;
+        color: #0f4c81;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(15, 76, 129, 0.10);
+        text-shadow: none;
+    }
+
+    @media (max-width: 1400px) {
+        .page-header {
+            padding: 24px clamp(18px, 3vw, 34px);
+        }
+        .page-header h1 {
+            font-size: clamp(1.5rem, 2.3vw, 2rem);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            margin: 18px auto;
+            padding: 20px 18px;
+            border-radius: 16px;
+        }
+        .page-header h1 {
+            font-size: 1.35rem;
+            line-height: 1.3;
+        }
+        .page-header h1 > i {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            border-radius: 11px;
+            font-size: 1rem;
+        }
+        .page-header p {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+        .help-icon {
+            width: 26px;
+            height: 26px;
+            margin-left: 6px;
+            font-size: 0.78rem;
+            top: 0;
+        }
+    }
+    
+    /* Stats Display - 与 organism.html 一致 */
+    .stats-display {
+        background: #e3f2fd;
+        padding: 15px 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .stats-display p {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    
+    .stats-display strong {
+        color: #0f4c81;
+        font-size: 18px;
+    }
+    
+    /* Table Container - 与 organism.html 一致 */
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-top: 20px;
+    }
+    
+    .table-header {
+        background: #e3f2fd;
+        color: #0f4c81;
+        padding: 20px 25px;
+        margin: 0;
+    }
+    
+    .table-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: #0f4c81;
+    }
+    
+    .table-header h2 i {
+        margin-right: 10px;
+        color: #0f4c81;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    
+    .data-table thead {
+        background: #f8f9fa;
+    }
+    
+    .data-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #dee2e6;
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .data-table th:hover {
+        background: #e9ecef;
+    }
+    
+    .data-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #555;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    /* Column Widths for Target Table */
+    .data-table th:nth-child(1), .data-table td:nth-child(1) { width: 150px; } /* Target ID */
+    .data-table th:nth-child(2), .data-table td:nth-child(2) { width: 250px; } /* Target Name */
+    .data-table th:nth-child(3), .data-table td:nth-child(3) { width: 120px; } /* Target Type */
+    .data-table th:nth-child(4), .data-table td:nth-child(4) { width: 200px; } /* Target Organism */
+    .data-table th:nth-child(5), .data-table td:nth-child(5) { width: 150px; } /* Compound Count */
+    .data-table th:nth-child(6), .data-table td:nth-child(6) { width: 150px; } /* Bioactivity Count */
+    
+    .data-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    .data-table tbody tr:nth-child(even) {
+        background: #fafafa;
+    }
+    
+    .data-table tbody tr:nth-child(even):hover {
+        background: #f0f0f0;
+    }
+    
+    /* Target ID Link */
+    .target-id-link {
+        color: #0f4c81;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+    
+    .target-id-link:hover {
+        color: #1a5fa8;
+        text-decoration: underline;
+    }
+    
+    .sort-icon {
+        margin-left: 8px;
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
+    }
+    
+    .data-table th:hover .sort-icon {
+        opacity: 1;
+    }
+    
+    /* Element UI Pagination Styles */
+    .el-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .el-pagination__total {
+        margin-right: 20px;
+        font-size: 14px;
+        color: #606266;
+    }
+    
+    .el-pagination__sizes {
+        margin-right: 16px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .el-pagination__sizes .el-input {
+        width: 110px !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        position: relative;
+    }
+    
+    .el-pagination__sizes .el-input__inner {
+        width: 110px !important;
+        min-width: 110px !important;
+        max-width: 110px !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        padding: 0 30px 0 15px !important;
+        font-size: 14px !important;
+        font-family: Arial, sans-serif;
+        box-sizing: border-box !important;
+        cursor: pointer !important;
+        border: 1px solid #dcdfe6 !important;
+        border-radius: 4px !important;
+        background: #fff !important;
+        color: #606266 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:hover {
+        border-color: #409eff !important;
+    }
+    
+    .el-pagination__sizes .el-input__inner:focus {
+        outline: none !important;
+        border-color: #409eff !important;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2) !important;
+    }
+    
+    .el-pagination .btn-prev {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-right: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-next {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 8px;
+        transition: all 0.3s;
+        font-family: Arial, sans-serif;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+    }
+    
+    .el-pagination .btn-prev:before {
+        content: '‹';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-next:before {
+        content: '›';
+        font-size: 18px;
+        font-weight: bold;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .el-pagination .btn-prev:hover:not(:disabled),
+    .el-pagination .btn-next:hover:not(:disabled) {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination .btn-prev:disabled,
+    .el-pagination .btn-next:disabled {
+        color: #c0c4cc;
+        cursor: not-allowed;
+        background: #f5f7fa;
+        opacity: 0.6;
+        border-color: #e4e7ed;
+    }
+    
+    .el-pager {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0;
+        padding: 0 !important;
+    }
+    
+    .el-pager .number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        background: #fff;
+        color: #606266;
+        cursor: pointer;
+        border-radius: 4px;
+        margin: 0 8px;
+        transition: all 0.3s;
+    }
+    
+    .el-pager .number:hover {
+        color: #409eff;
+        border-color: #409eff;
+    }
+    
+    .el-pager .number.active {
+        background: #409eff;
+        color: #fff;
+        border-color: #409eff;
+    }
+    
+    .el-pagination__jump {
+        margin-left: 20px;
+        font-size: 14px;
+        color: #606266;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+    
+    .el-pagination__editor {
+        margin: 0 8px;
+        display: inline-block;
+    }
+    
+    .el-input.el-pagination__editor {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor.is-in-pagination {
+        display: inline-block;
+    }
+    
+    .el-pagination__editor input,
+    .el-pagination__editor .el-input__inner {
+        width: 50px;
+        height: 32px;
+        border: 1px solid #dcdfe6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        padding: 0 8px;
+    }
+    
+    .el-pagination__editor input:focus,
+    .el-pagination__editor .el-input__inner:focus {
+        outline: none;
+        border-color: #409eff;
+        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+    }
+    
+    /* Pagination Dropdown Styles - 与 organism.html 一致 */
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background-color: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        max-height: 274px;
+        overflow: auto;
+        margin: 5px 0;
+    }
+    
+    .el-select-dropdown__item {
+        font-size: 14px;
+        padding: 0 20px;
+        position: relative;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #606266;
+        height: 34px;
+        line-height: 34px;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff;
+        font-weight: 700;
+    }
+    
+    .el-select__caret {
+        transition: transform 0.3s;
+        transform: rotateZ(180deg);
+        cursor: pointer;
+    }
+    
+    .el-select {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .el-input {
+        position: relative;
+        font-size: 14px;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .el-input--mini .el-input__inner {
+        height: 28px;
+        line-height: 28px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+    
+    .el-input__inner {
+        -webkit-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-image: none;
+        border-radius: 4px;
+        border: 1px solid #dcdfe6;
+        box-sizing: border-box;
+        color: #606266;
+        display: inline-block;
+        font-size: inherit;
+        height: 40px;
+        line-height: 40px;
+        outline: none;
+        padding: 0 15px;
+        transition: border-color 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+        width: 100%;
+    }
+    
+    .el-input__suffix {
+        position: absolute;
+        height: 100%;
+        right: 5px;
+        top: 0;
+        text-align: center;
+        color: #c0c4cc;
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+    
+    .el-input__suffix-inner {
+        pointer-events: all;
+    }
+    
+    .target-detail-container {
+        width: 100% !important;
+            max-width: 100% !important;
+            min-width: 500 !important;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+            overflow-x: auto;
+            overflow-y: visible;
+            position: relative;
+    }
+    
+    .filter-sidebar {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .filter-section {
+        margin-bottom: 20px;
+    }
+    
+    .filter-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+        cursor: pointer;
+        color: #000;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-title:hover {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        transform: translateY(-1px);
+    }
+    
+    .filter-title i {
+        font-size: 12px;
+        color: #6c757d;
+        transition: all 0.3s ease;
+        margin-left: 10px;
+    }
+    
+    .filter-item {
+        padding: 5px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .filter-item span {
+        font-size: 14px;
+    }
+    
+    .progress-bar {
+        height: 17px;
+        background-color: #f0f0f0;
+        border-radius: 3px;
+        margin: 5px 0;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background-color: #0b3057;
+        transition: width 0.3s ease;
+    }
+    
+    .progress-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        font-size: 12px;
+        line-height: 17px;
+        color: #333;
+    }
+    
+    /* Element UI Progress Bar Styles */
+    .el-progress {
+        position: relative;
+        line-height: 1;
+    }
+    
+    .el-progress--line {
+        width: 100%;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    
+    .el-progress--text-inside .el-progress-bar {
+        padding-right: 0;
+        margin-right: 0;
+    }
+    
+    .el-progress-bar {
+        padding-right: 50px;
+        display: inline-block;
+        vertical-align: middle;
+        width: 100%;
+        margin-right: -55px;
+        box-sizing: border-box;
+    }
+    
+    .el-progress-bar__outer {
+        height: 17px;
+        border-radius: 100px;
+        background-color: #cecfcf;
+        overflow: hidden;
+        position: relative;
+        vertical-align: middle;
+    }
+    
+    .el-progress-bar__inner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background-color: #409eff;
+        text-align: right;
+        border-radius: 100px;
+        line-height: 1;
+        white-space: nowrap;
+        transition: width 0.6s ease;
+    }
+    
+    .el-progress-bar__innerText {
+        display: inline-block;
+        vertical-align: middle;
+        color: #fff;
+        font-size: 12px;
+        margin: 0 5px;
+    }
+    
+    .el-col {
+        float: left;
+        box-sizing: border-box;
+    }
+    
+    .el-col-18 {
+        width: 75%;
+    }
+    
+    .el-col-6 {
+        width: 25%;
+    }
+    
+    /* Select Dropdown Styles */
+    .el-select-dropdown {
+        position: fixed !important;
+        z-index: 9999999 !important;
+        border: 1px solid #e4e7ed;
+        border-radius: 4px;
+        background-color: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        max-height: 274px;
+        overflow: auto;
+        margin: 5px 0;
+    }
+    
+    .el-select-dropdown__item {
+        font-size: 14px;
+        padding: 0 20px;
+        position: relative;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #606266;
+        height: 34px;
+        line-height: 34px;
+        box-sizing: border-box;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .el-select-dropdown__item:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .el-select-dropdown__item.selected {
+        color: #409eff;
+        font-weight: 700;
+    }
+    
+    /* 页面大小选择器箭头样式 */
+    .el-pagination__sizes .el-select__caret {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: #c0c4cc !important;
+        transition: all 0.3s !important;
+        cursor: pointer !important;
+        position: absolute !important;
+        right: 10px !important;
+        top: calc(50% + 1px) !important;
+        transform: translateY(-50%) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        z-index: 100 !important;
+        pointer-events: auto !important;
+    }
+    
+    .el-pagination__sizes .el-select__caret.el-icon-arrow-up {
+        transform: translateY(-50%) !important;
+    }
+    
+    /* 确保页面大小选择器的箭头容器可以点击 */
+    .el-pagination__sizes .el-input__suffix,
+    .el-pagination__sizes .el-input__suffix-inner,
+    .el-pagination__sizes .el-input__icon {
+        pointer-events: auto !important;
+        z-index: 100 !important;
+    }
+    
+    /* Element UI图标样式 - 使用Unicode字符确保显示 */
+    .el-icon-arrow-down:before {
+        content: "▼" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    .el-icon-arrow-up:before {
+        content: "▲" !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+    }
+    
+    /* 确保输入框有相对定位，以便箭头绝对定位 */
+    .el-pagination__sizes .el-input {
+        position: relative;
+    }
+    
+    /* 调整输入框内容区域，为箭头留出空间 */
+    .el-pagination__sizes .el-input__inner {
+        padding-right: 30px;
+    }
+    
+    /* 确保标准高度的输入框 */
+    .el-pagination__sizes .el-input--mini .el-input__inner {
+        height: 32px !important;
+        line-height: 32px !important;
+    }
+    
+    /* Filter item interactive styles */
+    .filter-item {
+        transition: all 0.3s ease;
+        border-radius: 4px;
+        padding: 8px 5px;
+    }
+    
+    .filter-item:hover {
+        background-color: #f5f7fa;
+        transform: translateX(2px);
+    }
+    
+    .filter-item.selected {
+        background-color: #fce4ec;
+    }
+    
+    .filter-item.selected:hover {
+        background-color: #f8c9e1;
+    }
+    
+    /* Update progress bar color to dark blue */
+    .el-progress-bar__inner {
+        background-color: #1565c0 !important;
+    }
+    
+    .filter-item.selected .el-progress-bar__inner {
+        background-color: #e91e63 !important;
+    }
+    
+    /* Element UI Table Styles */
+    .el-table {
+        border: 1px solid #ebeef5;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    .el-table__header-wrapper {
+        overflow: hidden;
+    }
+    
+    .el-table__header {
+        width: 100%;
+        table-layout: fixed;
+    }
+    
+    .el-table__body-wrapper {
+        overflow: hidden;
+    }
+    
+    .el-table__body {
+        width: 100%;
+        table-layout: fixed;
+    }
+    
+    .el-table th {
+        background: #f5f7fa;
+        color: #909399;
+        font-weight: bold;
+        border-bottom: 1px solid #ebeef5;
+        border-right: 1px solid #ebeef5;
+        padding: 12px 0;
+        text-align: left;
+        position: relative;
+    }
+    
+    .el-table th:last-child {
+        border-right: none;
+    }
+    
+    .el-table td {
+        border-bottom: 1px solid #ebeef5;
+        border-right: 1px solid #ebeef5;
+        padding: 12px 0;
+        text-align: left;
+        position: relative;
+    }
+    
+    .el-table td:last-child {
+        border-right: none;
+    }
+    
+    .el-table__row:hover {
+        background-color: #f5f7fa;
+    }
+    
+    .el-table__row:nth-child(even) {
+        background-color: #fafafa;
+    }
+    
+    .el-table__row:nth-child(even):hover {
+        background-color: #f5f7fa;
+    }
+    
+    .cell {
+        padding: 0 10px;
+        word-break: break-all;
+        line-height: 23px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .is-sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+    
+    .is-sortable:hover {
+        background-color: #f0f2f5;
+    }
+    
+    .caret-wrapper {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        height: 14px;
+        width: 24px;
+        vertical-align: middle;
+        cursor: pointer;
+        overflow: initial;
+        position: relative;
+        margin-left: 4px;
+    }
+    
+    .sort-caret {
+        width: 0;
+        height: 0;
+        border: solid 4px transparent;
+        position: relative;
+        margin: 1px 0;
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    
+    .sort-caret.ascending {
+        border-bottom-color: #c0c4cc;
+        order: 1;
+    }
+    
+    .sort-caret.descending {
+        border-top-color: #c0c4cc;
+        order: 2;
+    }
+    
+    .sort-caret.ascending.is-active {
+        border-bottom-color: #409eff;
+        opacity: 1;
+    }
+    
+    .sort-caret.descending.is-active {
+        border-top-color: #409eff;
+        opacity: 1;
+    }
+    
+    /* 排序图标悬停效果 */
+    .el-table th.is-sortable:hover .sort-caret {
+        opacity: 0.6;
+    }
+    
+    .sort-caret.is-active {
+        opacity: 1;
+    }
+    
+    .resize-handle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 4px;
+        height: 100%;
+        background: transparent;
+        cursor: col-resize;
+        z-index: 10;
+    }
+    
+    .resize-handle:hover {
+        background: transparent;
+    }
+    
+    .resize-handle.active {
+        background: transparent;
+    }
+    
+    /* 拖拽时的全局样式 */
+    body.resizing {
+        cursor: col-resize !important;
+        user-select: none;
+    }
+    
+    body.resizing * {
+        cursor: col-resize !important;
+    }
+    
+    .filter-toggle {
+        background: #0f4c81;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .filter-content {
+        display: block;
+    }
+    
+    .filter-content.hidden {
+        display: none;
+    }
+    
+    .main-content {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .sidebar {
+        width: 300px;
+        flex-shrink: 0;
+    }
+    
+    .content-area {
+        flex: 1;
+    }
+    
+    .results-header {
+        background: #e9e9e9;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .results-count {
+        font-weight: bold;
+    }
+    
+    .target-card {
+        position: relative;
+    }
+    
+    /* 确保页面内容不会影响底部footer */
+    .antin-contain {
+        min-height: calc(100vh - 200px);
+        padding-bottom: 60px;
+    }
+    
+    /* 确保分页控件有足够的底部间距 */
+    .pagination-controls {
+        margin-bottom: 40px;
+    }
+    
+</style>
+{% endblock %}
+
+{% block main %}
+{% csrf_token %}
+<!-- Browse Targets 标题 -->
+<div class="page-header">
+    <h1><i class="fas fa-bullseye"></i> Browse Targets
+        <a href="{% url 'NPBioAct:tutorial' %}#browse-targets" class="help-icon" title="Learn how to browse targets">
+            <i class="fas fa-question-circle"></i>
+        </a>
+    </h1>
+    <p>Explore target data including cell lines, enzymes, proteins, and other target types with their associated compounds and bioactivities</p>
+</div>
+
+<!-- Main Content (筛选器立即可见) -->
+<div id="main-content" class="target-detail-container">
+    <div class="row">
+        <div class="col-12">
+    
+    <div class="main-content">
+        <!-- Sidebar with filters -->
+        <div class="sidebar">
+            <div class="filter-sidebar">
+                <div class="filter-toggle" onclick="toggleFilters()">
+                    <span>
+                        <i class="fas fa-filter"></i> Filter Options
+                        <span class="selected-count" style="display: none; margin-left: 10px; font-size: 12px; color: #0f4c81; font-weight: 600;"></span>
+                    </span>
+                    <i class="fas fa-chevron-up" id="filter-icon"></i>
+                </div>
+                
+                <div class="filter-content" id="filter-content" style="display: block;">
+                    <!-- Target Type Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('targetType')">
+                            <span>Target Type</span>
+                            <i class="fas fa-chevron-down" id="targetType-icon"></i>
+                        </div>
+                        <div class="filter-items" id="targetType-items">
+                            <div class="filter-item" data-target-type="CELL-LINE">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="CELL-LINE" class="">CELL-LINE</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-target-type="ORGANISM">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="ORGANISM" class="">ORGANISM</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-target-type="PROTEIN">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="PROTEIN" class="">PROTEIN</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-target-type="OTHER">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="OTHER" class="">OTHER</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Target Compounds Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('compounds')">
+                            <span>Target Compounds</span>
+                            <i class="fas fa-chevron-down" id="compounds-icon"></i>
+                        </div>
+                        <div class="filter-items" id="compounds-items">
+                            <div class="filter-item" data-range="1">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="1" class="">1</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[2 to 3]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[2 to 3]" class="">[2 to 3]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[4 to 6]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[4 to 6]" class="">[4 to 6]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[7 to 10]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[7 to 10]" class="">[7 to 10]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[11 to 50]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[11 to 50]" class="">[11 to 50]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[51 to 200]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[51 to 200]" class="">[51 to 200]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[201 to ∞)">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[201 to ∞)" class="">[201 to ∞)</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Target Bioactivities Filter -->
+                    <div class="filter-section">
+                        <div class="filter-title" onclick="toggleSection('bioactivities')">
+                            <span>Target Bioactivities</span>
+                            <i class="fas fa-chevron-down" id="bioactivities-icon"></i>
+                        </div>
+                        <div class="filter-items" id="bioactivities-items">
+                            <div class="filter-item" data-range="1">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="1" class="">1</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[2 to 3]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[2 to 3]" class="">[2 to 3]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[4 to 6]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[4 to 6]" class="">[4 to 6]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[7 to 10]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[7 to 10]" class="">[7 to 10]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[11 to 50]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[11 to 50]" class="">[11 to 50]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[51 to 200]">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[51 to 200]" class="">[51 to 200]</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <div class="filter-item" data-range="[201 to ∞)">
+                                <div class="el-col el-col-18" style="padding-left: 10px; padding-right: 10px;">
+                                    <span title="[201 to ∞)" class="">[201 to ∞)</span>
+                                    <div role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" class="el-progress el-progress--line el-progress--text-inside">
+                                        <div class="el-progress-bar">
+                                            <div class="el-progress-bar__outer" style="height: 17px;">
+                                                <div class="el-progress-bar__inner" style="width: 0%;">
+                                                    <div class="el-progress-bar__innerText">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="el-col el-col-6" style="padding-left: 10px; padding-right: 10px; margin-top: 20px; text-align: right;">
+                                    <span>0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content area -->
+        <div class="content-area">
+            <!-- Stats Display -->
+            <div class="stats-display">
+                <p>Total Records: <strong id="total-records">0</strong> | 
+                Filtered Records: <strong id="filtered-records">0</strong></p>
+            </div>
+            
+            <!-- Table Container -->
+            <div class="table-container">
+                <!-- Loading Animation for table -->
+                <div id="loading-container" class="loading-container">
+                    <div class="structure-loader-bars" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="loading-text">
+                        Loading Target Data
+                    </div>
+                </div>
+                
+                <!-- Table Content (initially hidden) -->
+                <div id="table-content" class="table-content">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2><i class="fas fa-table"></i> Target Data</h2>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                    <table class="data-table" id="target-table">
+                        <thead>
+                            <tr>
+                                <th class="is-sortable">Target ID <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                <th class="is-sortable">Target Name <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                <th class="is-sortable">Target Type <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                <th class="is-sortable">Target Organism <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                <th class="is-sortable">Compound Count <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                                <th class="is-sortable">Bioactivity Count <span class="caret-wrapper"><i class="sort-caret ascending"></i><i class="sort-caret descending"></i></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    </div>
+                
+                <!-- Pagination -->
+                <div class="block" style="margin-top: 15px;">
+                    <div class="el-pagination" align="right" id="targetPagination">
+                        <span class="el-pagination__total" id="totalCount">Total 0</span>
+                        <div class="el-pagination__sizes">
+                            <div class="el-select el-select--mini">
+                                <div class="el-input el-input--mini">
+                                    <input type="text" readonly="readonly" autocomplete="off" placeholder="Select" class="el-input__inner" id="targetPageSizeSelect">
+                                    <span class="el-input__suffix">
+                                        <span class="el-input__suffix-inner">
+                                            <i class="el-select__caret el-input__icon el-icon-arrow-down" id="targetArrow"></i>
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-prev" id="targetPrevBtn">
+                            <i class="el-icon-arrow-left"></i>
+                        </button>
+                        <ul class="el-pager" id="targetPageNumbers">
+                            <!-- 页码将通过JavaScript动态生成 -->
+                        </ul>
+                        <button type="button" class="btn-next" id="targetNextBtn">
+                            <i class="el-icon-arrow-right"></i>
+                        </button>
+                        <span class="el-pagination__jump">Go to
+                            <div class="el-input el-pagination__editor is-in-pagination">
+                                <input type="number" autocomplete="off" min="1" class="el-input__inner" id="targetJumpInput">
+                            </div>
+                        </span>
+                    </div>
+                </div>
+                </div> <!-- 关闭 table-content -->
+            </div> <!-- 关闭 table-container -->
+        </div> <!-- 关闭 content-area -->
+    </div> <!-- 关闭 main-content -->
+    </div> <!-- 关闭 col-12 -->
+    </div> <!-- 关闭 row -->
+</div> <!-- 关闭 target-detail-container -->
+{% endblock %}
+
+{% block js %}
+<script>
+// Static data for Target Filter Options (using real API data)
+// Initial filter options (no filters applied)
+const staticTargetFilters = {
+    target_type_stats: {
+        'CELL-LINE': 2038,
+        'ORGANISM': 2191,
+        'OTHER': 337,
+        'PROTEIN': 8320,
+    },
+    compound_stats: [
+        { range: '1', count: 2824, percentage: 21.915 },
+        { range: '[2 to 3]', count: 2238, percentage: 17.368 },
+        { range: '[4 to 6]', count: 1492, percentage: 11.578 },
+        { range: '[7 to 10]', count: 1020, percentage: 7.916 },
+        { range: '[11 to 50]', count: 2542, percentage: 19.727 },
+        { range: '[51 to 200]', count: 1266, percentage: 9.825 },
+        { range: '[201 to ∞)', count: 562, percentage: 4.361 },
+    ],
+    bioactivity_stats: [
+        { range: '1', count: 1728, percentage: 13.41 },
+        { range: '[2 to 3]', count: 1753, percentage: 13.604 },
+        { range: '[4 to 6]', count: 1389, percentage: 10.779 },
+        { range: '[7 to 10]', count: 982, percentage: 7.621 },
+        { range: '[11 to 50]', count: 2809, percentage: 21.799 },
+        { range: '[51 to 200]', count: 1980, percentage: 15.366 },
+        { range: '[201 to ∞)', count: 1272, percentage: 9.871 },
+    ],
+    total_count: 12886
+};
+
+// Global variables for targets data (server-side pagination)
+var displayedTargetsData = [];
+var filteredTargetsData = [];
+var currentPage = 1;
+var pageSize = 20;
+var totalRecords = 0;
+var totalPages = 1;
+var pageInitialized = false;
+var targetCurrentSortColumn = null; // Default: no sort (null)
+var targetCurrentSortOrder = 'none'; // Default: no sort ('none')
+
+// Get search term from URL if provided
+// First try to get from URL parameters (for direct navigation from statistics page)
+var urlParams = new URLSearchParams(window.location.search);
+var urlSearchTerm = urlParams.get('search') || '{{ search_term|escapejs }}';
+
+// Filter states - support multiple selections
+var currentFilters = {
+    targetTypes: [], // Array to support multiple target type selections
+    compoundRanges: [], // Array to support multiple compound range selections
+    bioactivityRanges: [] // Array to support multiple bioactivity range selections
+};
+
+// Loading animation management
+function showLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'flex';
+    document.getElementById('table-content').classList.remove('show');
+}
+
+function hideLoadingAnimation() {
+    document.getElementById('loading-container').style.display = 'none';
+    document.getElementById('table-content').classList.add('show');
+}
+
+// AJAX function to load targets data (server-side pagination)
+function loadTargetsData(page = 1) {
+    showLoadingAnimation();
+    
+    // Build query parameters
+    var params = new URLSearchParams();
+    params.set('page', page);
+    params.set('per_page', pageSize);
+    
+    // Add sort parameters only if sorting is active (not 'none')
+    if (targetCurrentSortColumn !== undefined && targetCurrentSortColumn !== null && targetCurrentSortOrder !== 'none') {
+        params.set('sort_column', targetCurrentSortColumn.toString());
+        params.set('sort_order', targetCurrentSortOrder || 'asc');
+    }
+    
+    if (urlSearchTerm) {
+        params.append('search', urlSearchTerm);
+    }
+    
+    // Get bioactivity parameter from URL (urlParams is already defined globally)
+    const bioactivityParam = urlParams.get('bioactivity');
+    if (bioactivityParam) {
+        params.append('bioactivity', bioactivityParam);
+    }
+    
+    // Append filters
+    currentFilters.targetTypes.forEach(function(type) {
+        params.append('target_type', type);
+    });
+    currentFilters.compoundRanges.forEach(function(range) {
+        params.append('compound_range', range);
+    });
+    currentFilters.bioactivityRanges.forEach(function(range) {
+        params.append('bioactivity_range', range);
+    });
+    
+    fetch('/natactome/api/target-data/?' + params.toString())
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error loading targets data:', data.error);
+                displayedTargetsData = [];
+                filteredTargetsData = [];
+                totalRecords = 0;
+                totalPages = 1;
+            } else {
+                displayedTargetsData = data.data || [];
+                filteredTargetsData = displayedTargetsData.slice();
+                totalRecords = data.total || 0;
+                totalPages = data.total_pages || 1;
+                currentPage = data.page || page;
+                
+                // Update filter statistics
+                updateFilterStatsFromAPI(data.filter_stats);
+            }
+            
+            // Update filter status display if bioactivity parameter exists
+            if (bioactivityParam) {
+                const statsDisplay = document.querySelector('.stats-display p');
+                if (statsDisplay) {
+                    const existingText = statsDisplay.innerHTML;
+                    if (!existingText.includes('Filtered by Bioactivity')) {
+                        statsDisplay.innerHTML = existingText + ' | <span style="color: #0f4c81; font-weight: 600;"><i class="fas fa-filter"></i> Filtered by Bioactivity: ' + decodeURIComponent(bioactivityParam) + '</span>';
+                    }
+                }
+            }
+            
+            // Render current page
+            renderTableData();
+            updatePagination();
+            updateFilterSelectionDisplay();
+            
+            // Hide loading animation after minimum display time
+            setTimeout(function() {
+                hideLoadingAnimation();
+                // Initialize page functionality after loading
+                initializePageFunctionality();
+            }, 300);
+        })
+        .catch(error => {
+            console.error('Error fetching targets data:', error);
+            displayedTargetsData = [];
+            filteredTargetsData = [];
+            totalRecords = 0;
+            totalPages = 1;
+            renderTableData();
+            updatePagination();
+            
+            setTimeout(function() {
+                hideLoadingAnimation();
+                initializePageFunctionality();
+            }, 300);
+        });
+}
+
+// Update filter statistics from API response
+function updateFilterStatsFromAPI(filterStats) {
+    if (!filterStats) return;
+    
+    // Update target type statistics
+    var targetTypeStats = filterStats.target_type_stats || {};
+    var totalCount = filterStats.total_count || 0;
+    
+    // Update target type filter display
+    var targetTypeItems = document.querySelectorAll('#targetType-items .filter-item');
+    targetTypeItems.forEach(function(item) {
+        var targetType = item.getAttribute('data-target-type');
+        var count = targetTypeStats[targetType] || 0;
+        var percentage = totalCount > 0 ? ((count / totalCount) * 100).toFixed(3) : 0;
+        
+        // Hide items with count 0, show items with count > 0
+        if (count === 0) {
+            item.style.display = 'none';
+        } else {
+            item.style.display = 'flex';
+        }
+        
+        // Update progress bar
+        var progressInner = item.querySelector('.el-progress-bar__inner');
+        var progressText = item.querySelector('.el-progress-bar__innerText');
+        if (progressInner) {
+            progressInner.style.width = percentage + '%';
+            progressInner.setAttribute('aria-valuenow', percentage);
+        }
+        if (progressText) progressText.textContent = percentage + '%';
+        
+        // Update count
+        var countSpan = item.querySelector('.el-col-6 span');
+        if (countSpan) countSpan.textContent = count;
+        
+        // Auto-select target type if it matches the search term from URL
+        if (urlSearchTerm && urlSearchTerm.trim() !== '') {
+            var searchUpper = urlSearchTerm.toUpperCase().trim();
+            // Check if search term matches this target type (CELL-LINE, ORGANISM, PROTEIN, OTHER)
+            if (targetType && targetType.toUpperCase() === searchUpper) {
+                // Add to selected filters if not already selected
+                if (!currentFilters.targetTypes.includes(targetType)) {
+                    currentFilters.targetTypes.push(targetType);
+                }
+                // Mark as selected visually
+                item.classList.add('selected');
+            }
+        }
+    });
+    
+    // Update compound count filter display
+    var compoundStats = filterStats.compound_stats || [];
+    var compoundItems = document.querySelectorAll('#compounds-items .filter-item');
+    compoundItems.forEach(function(item) {
+        var range = item.getAttribute('data-range');
+        var stat = compoundStats.find(s => s.range === range);
+        var count = stat ? stat.count : 0;
+        var percentage = stat ? stat.percentage : 0;
+        
+        // Hide items with count 0, show items with count > 0
+        if (count === 0) {
+            item.style.display = 'none';
+        } else {
+            item.style.display = 'flex';
+        }
+        
+        // Update progress bar
+        var progressInner = item.querySelector('.el-progress-bar__inner');
+        var progressText = item.querySelector('.el-progress-bar__innerText');
+        if (progressInner) {
+            progressInner.style.width = percentage + '%';
+            progressInner.setAttribute('aria-valuenow', percentage);
+        }
+        if (progressText) progressText.textContent = percentage + '%';
+        
+        // Update count
+        var countSpan = item.querySelector('.el-col-6 span');
+        if (countSpan) countSpan.textContent = count;
+    });
+    
+    // Update bioactivity count filter display
+    var bioactivityStats = filterStats.bioactivity_stats || [];
+    var bioactivityItems = document.querySelectorAll('#bioactivities-items .filter-item');
+    bioactivityItems.forEach(function(item) {
+        var range = item.getAttribute('data-range');
+        var stat = bioactivityStats.find(s => s.range === range);
+        var count = stat ? stat.count : 0;
+        var percentage = stat ? stat.percentage : 0;
+        
+        // Hide items with count 0, show items with count > 0
+        if (count === 0) {
+            item.style.display = 'none';
+        } else {
+            item.style.display = 'flex';
+        }
+        
+        // Update progress bar
+        var progressInner = item.querySelector('.el-progress-bar__inner');
+        var progressText = item.querySelector('.el-progress-bar__innerText');
+        if (progressInner) {
+            progressInner.style.width = percentage + '%';
+            progressInner.setAttribute('aria-valuenow', percentage);
+        }
+        if (progressText) progressText.textContent = percentage + '%';
+        
+        // Update count
+        var countSpan = item.querySelector('.el-col-6 span');
+        if (countSpan) countSpan.textContent = count;
+    });
+}
+
+// Show content after loading animation
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if there are any filter parameters in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasFilters = Array.from(urlParams.entries()).some(([key, value]) => {
+        return value && value.trim() !== '' && key !== 'page' && key !== 'per_page' && key !== 'sort_column' && key !== 'sort_order';
+    });
+    
+    // If no filters, use static data for initial filter display
+    if (!hasFilters) {
+        updateFilterStatsFromAPI(staticTargetFilters);
+    }
+    
+    // Load targets data via AJAX
+    loadTargetsData();
+});
+
+// Global variables for sorting
+var targetCurrentSortColumn = 0; // Default sort by Target ID
+var targetCurrentSortOrder = 'asc';
+
+// Frontend filtering functions
+function applyFilters() {
+    currentPage = 1;
+    loadTargetsData(currentPage);
+    updateFilterSelectionDisplay();
+}
+
+
+// Update filter selection display
+function updateFilterSelectionDisplay() {
+    // Update target type filter items
+    var targetTypeItems = document.querySelectorAll('#targetType-items .filter-item');
+    targetTypeItems.forEach(function(item) {
+        var targetType = item.getAttribute('data-target-type');
+        if (currentFilters.targetTypes.includes(targetType)) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+    
+    // Update compound range filter items
+    var compoundItems = document.querySelectorAll('#compounds-items .filter-item');
+    compoundItems.forEach(function(item) {
+        var range = item.getAttribute('data-range');
+        if (currentFilters.compoundRanges.includes(range)) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+    
+    // Update bioactivity range filter items
+    var bioactivityItems = document.querySelectorAll('#bioactivities-items .filter-item');
+    bioactivityItems.forEach(function(item) {
+        var range = item.getAttribute('data-range');
+        if (currentFilters.bioactivityRanges.includes(range)) {
+            item.classList.add('selected');
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// Clear all filters function
+function clearAllFilters() {
+    currentFilters = {
+        targetTypes: [],
+        compoundRanges: [],
+        bioactivityRanges: []
+    };
+    currentPage = 1;
+    loadTargetsData(currentPage);
+    updateFilterSelectionDisplay();
+}
+
+// Frontend sorting and pagination functions
+function sortTargetsData(column, order) {
+    filteredTargetsData.sort(function(a, b) {
+        var aVal, bVal;
+        
+        switch(column) {
+            case 0: // Target ID
+                aVal = a.Target_Id || '';
+                bVal = b.Target_Id || '';
+                break;
+            case 1: // Target Name
+                aVal = a.Target_Name || '';
+                bVal = b.Target_Name || '';
+                break;
+            case 2: // Target Type
+                aVal = a.Target_Type || '';
+                bVal = b.Target_Type || '';
+                break;
+            case 3: // Target Organism
+                aVal = a.Target_Organism_Name || '';
+                bVal = b.Target_Organism_Name || '';
+                break;
+            case 4: // Compound Count
+                aVal = parseInt(a.compound_count) || 0;
+                bVal = parseInt(b.compound_count) || 0;
+                break;
+            case 5: // Bioactivity Count
+                aVal = parseInt(a.bioactivity_count) || 0;
+                bVal = parseInt(b.bioactivity_count) || 0;
+                break;
+            default:
+                return 0;
+        }
+        
+        var result;
+        if (column === 4 || column === 5) { // Number sorting for counts
+            result = aVal - bVal;
+        } else { // Text sorting
+            result = aVal.toString().localeCompare(bVal.toString());
+        }
+        
+        return order === 'asc' ? result : -result;
+    });
+}
+
+function sortTable(columnIndex) {
+    // Update sort state
+    if (currentSortColumn === columnIndex) {
+        // Toggle direction
+        if (currentSortOrder === 'asc') {
+            currentSortOrder = 'desc';
+        } else if (currentSortOrder === 'desc') {
+            currentSortOrder = 'none';
+            currentSortColumn = -1;
+        } else {
+            currentSortOrder = 'asc';
+        }
+    } else {
+        currentSortColumn = columnIndex;
+        currentSortOrder = 'asc';
+    }
+    
+    // 如果是取消排序状态，重新应用筛选以恢复原始顺序
+    if (currentSortOrder === 'none') {
+        applyFilters(); // 重新应用筛选
+        updateSortIcons(-1); // 清除所有排序图标
+        return;
+    }
+    
+    const keys = ['Target_Id', 'Target_Name', 'Target_Type', 'Target_Organism_Name', 'compound_count', 'bioactivity_count'];
+    const key = keys[columnIndex];
+    
+    filteredTargetsData.sort((a, b) => {
+        let aVal = a[key] || '';
+        let bVal = b[key] || '';
+        
+        // Try to parse as number for counts
+        if (key === 'compound_count' || key === 'bioactivity_count') {
+            aVal = parseFloat(aVal) || 0;
+            bVal = parseFloat(bVal) || 0;
+            return currentSortOrder === 'asc' ? aVal - bVal : bVal - aVal;
+        }
+        
+        // String comparison
+        aVal = String(aVal).toLowerCase();
+        bVal = String(bVal).toLowerCase();
+        
+        if (aVal < bVal) return currentSortOrder === 'asc' ? -1 : 1;
+        if (aVal > bVal) return currentSortOrder === 'asc' ? 1 : -1;
+        return 0;
+    });
+    
+    renderTableData();
+    updateSortIcons(columnIndex);
+}
+
+// Update sort icons
+function updateSortIcons(columnIndex) {
+    const icons = document.querySelectorAll('.sort-icon');
+    icons.forEach((icon, index) => {
+        if (columnIndex === -1) {
+            // 清除所有排序图标
+            icon.className = 'fas fa-sort sort-icon';
+        } else if (index === columnIndex) {
+            icon.className = currentSortOrder === 'asc' ? 'fas fa-sort-up sort-icon' : 'fas fa-sort-down sort-icon';
+        } else {
+            icon.className = 'fas fa-sort sort-icon';
+        }
+    });
+}
+
+function renderTableData() {
+    var tbody = document.getElementById('table-body');
+    if (!tbody) return;
+    
+    tbody.innerHTML = '';
+    
+    var pageData = filteredTargetsData || [];
+    
+    pageData.forEach(function(target) {
+        // 根据Target Type决定跳转URL
+        var detailUrl = '';
+        if (target.Target_Type === 'CELL-LINE') {
+            detailUrl = '/natactome/cellline-detail/' + target.Target_Id + '/';
+        } else if (target.Target_Type === 'ORGANISM') {
+            detailUrl = '/natactome/target-organism-detail/' + target.Target_Id + '/';
+        } else if (target.Target_Type === 'PROTEIN') {
+            detailUrl = '/natactome/protein-detail/' + target.Target_Id + '/';
+        } else if (target.Target_Type === 'OTHER') {
+            detailUrl = '/natactome/other-detail/' + target.Target_Id + '/';
+        } else {
+            detailUrl = '/natactome/target-detail/' + target.Target_Id + '/';
+        }
+        
+        var row = document.createElement('tr');
+        row.innerHTML = `
+            <td>
+                <a href="${detailUrl}" class="target-id-link">
+                    ${target.Target_Id || ''}
+                </a>
+            </td>
+            <td title="${target.Target_Name || '-'}">${target.Target_Name || '-'}</td>
+            <td>${target.Target_Type || '-'}</td>
+            <td title="${target.Target_Organism_Name || '-'}">${target.Target_Organism_Name || '-'}</td>
+            <td>${target.compound_count || '0'}</td>
+            <td>${target.bioactivity_count || '0'}</td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    // Update stats display
+    var totalRecordsEl = document.getElementById('total-records');
+    var filteredRecordsEl = document.getElementById('filtered-records');
+    if (totalRecordsEl) {
+        totalRecordsEl.textContent = totalRecords;
+    }
+    if (filteredRecordsEl) {
+        filteredRecordsEl.textContent = totalRecords;
+    }
+    
+    $('#totalCount').text('Total ' + totalRecords);
+}
+
+function initPagination() {
+    // Initialize page size selector
+    const pageSizeSelect = document.getElementById('targetPageSizeSelect');
+    const pageSizeOptions = [10, 20, 50, 100];
+    let isDropdownOpen = false;
+    let dropdown = null;
+    
+    if (pageSizeSelect) {
+        // Set initial value
+        pageSizeSelect.value = pageSize + ' / page';
+        pageSizeSelect.placeholder = 'Select';
+        
+        // Create dropdown
+        dropdown = document.createElement('div');
+        dropdown.className = 'el-select-dropdown';
+        dropdown.style.display = 'none';
+        dropdown.style.position = 'fixed';
+        dropdown.style.zIndex = '9999';
+        dropdown.innerHTML = pageSizeOptions.map(size => 
+            `<div class="el-select-dropdown__item" data-value="${size}">${size} / page</div>`
+        ).join('');
+        
+        document.body.appendChild(dropdown);
+        
+        // Update dropdown position
+        function updateDropdownPosition() {
+            if (dropdown && isDropdownOpen) {
+                const rect = pageSizeSelect.getBoundingClientRect();
+                dropdown.style.position = 'fixed';
+                dropdown.style.left = rect.left + 'px';
+                dropdown.style.top = (rect.bottom + 5) + 'px';
+                dropdown.style.zIndex = '9999';
+            }
+        }
+        
+        // 输入框点击显示/隐藏（避免拦截箭头点击）
+        pageSizeSelect.addEventListener('click', function(e) {
+            if (e.target.closest('.el-select__caret') || e.target.closest('.el-input__suffix') || e.target.closest('.el-input__icon')) {
+                return;
+            }
+            e.stopPropagation();
+            const isVisible = dropdown.style.display === 'block';
+            dropdown.style.display = isVisible ? 'none' : 'block';
+            isDropdownOpen = !isVisible;
+            
+            const arrow = document.getElementById('targetArrow');
+            if (arrow) {
+                if (!isVisible) {
+                    arrow.classList.remove('el-icon-arrow-down');
+                    arrow.classList.add('el-icon-arrow-up');
+                } else {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+            
+            if (!isVisible) {
+                updateDropdownPosition();
+            }
+        });
+        
+        // 处理下拉项点击
+        dropdown.addEventListener('click', function(e) {
+            if (e.target.classList.contains('el-select-dropdown__item')) {
+                const newPageSize = parseInt(e.target.getAttribute('data-value'));
+                pageSize = newPageSize;
+                currentPage = 1;
+                dropdown.style.display = 'none';
+                isDropdownOpen = false;
+                const arrow = document.getElementById('targetArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+                // Reload data from server with new page size
+                loadTargetsData(1);
+            }
+        });
+        
+        // 箭头点击显示/隐藏（捕获阶段，优先于输入框）
+        const targetArrow = document.getElementById('targetArrow');
+        if (targetArrow) {
+            targetArrow.addEventListener('click', function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                const isVisible = dropdown.style.display === 'block';
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                isDropdownOpen = !isVisible;
+                
+                if (!isVisible) {
+                    targetArrow.classList.remove('el-icon-arrow-down');
+                    targetArrow.classList.add('el-icon-arrow-up');
+                    updateDropdownPosition();
+                } else {
+                    targetArrow.classList.remove('el-icon-arrow-up');
+                    targetArrow.classList.add('el-icon-arrow-down');
+                }
+            }, true);
+        }
+        
+        // 点击外部关闭
+        document.addEventListener('click', function(e) {
+            if (!pageSizeSelect.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+                isDropdownOpen = false;
+                const arrow = document.getElementById('targetArrow');
+                if (arrow) {
+                    arrow.classList.remove('el-icon-arrow-up');
+                    arrow.classList.add('el-icon-arrow-down');
+                }
+            }
+        });
+        
+        // Listen for scroll and resize events
+        window.addEventListener('scroll', updateDropdownPosition);
+        window.addEventListener('resize', updateDropdownPosition);
+    }
+    
+    // Initialize pagination buttons
+    const prevBtn = document.getElementById('targetPrevBtn');
+    const nextBtn = document.getElementById('targetNextBtn');
+    const jumpInput = document.getElementById('targetJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function() {
+            if (currentPage > 1) {
+                loadTargetsData(currentPage - 1);
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function() {
+            if (currentPage < totalPages) {
+                loadTargetsData(currentPage + 1);
+            }
+        });
+    }
+    
+    // Jump to page
+    if (jumpInput) {
+        jumpInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                let page = parseInt(this.value);
+                // If input is empty or invalid, default to page 1
+                if (isNaN(page) || page < 1) {
+                    page = 1;
+                }
+                if (page >= 1 && page <= totalPages) {
+                    loadTargetsData(page);
+                }
+            }
+        });
+        
+        // Also handle click event to focus and select all text
+        jumpInput.addEventListener('click', function() {
+            this.select();
+        });
+    }
+    
+    // Initial pagination update
+    updatePagination();
+}
+
+function updatePagination() {
+    var totalPagesLocal = totalPages || 1;
+    var totalRecordsLocal = totalRecords || 0;
+    
+    // Update page size selector
+    var pageSizeSelect = document.getElementById('targetPageSizeSelect');
+    if (pageSizeSelect) {
+        pageSizeSelect.value = pageSize + ' / page';
+    }
+    
+    // Update pagination buttons
+    var prevBtn = document.getElementById('targetPrevBtn');
+    var nextBtn = document.getElementById('targetNextBtn');
+    var pageNumbers = document.getElementById('targetPageNumbers');
+    var jumpInput = document.getElementById('targetJumpInput');
+    
+    if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+    }
+    
+    if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPagesLocal;
+    }
+    
+    // Update jump input
+    if (jumpInput) {
+        jumpInput.max = totalPagesLocal;
+        jumpInput.value = currentPage;
+        jumpInput.placeholder = '1'; // Set default placeholder to 1
+    }
+    
+    // Generate page numbers
+    if (pageNumbers) {
+        pageNumbers.innerHTML = '';
+        
+        // 计算可见页码范围
+        const maxVisible = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPagesLocal, startPage + maxVisible - 1);
+        
+        if (endPage - startPage < maxVisible - 1) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+        
+        // 显示第一页
+        if (startPage > 1) {
+            var firstPageBtn = document.createElement('li');
+            firstPageBtn.className = 'number';
+            firstPageBtn.textContent = '1';
+            firstPageBtn.addEventListener('click', function() {
+                currentPage = 1;
+                renderTableData();
+                updatePagination();
+            });
+            pageNumbers.appendChild(firstPageBtn);
+            
+            // 显示省略号
+            if (startPage > 2) {
+                var ellipsisBtn = document.createElement('li');
+                ellipsisBtn.className = 'number';
+                ellipsisBtn.textContent = '...';
+                ellipsisBtn.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsisBtn);
+            }
+        }
+        
+        // 显示可见页码
+        for (let i = startPage; i <= endPage; i++) {
+            var pageBtn = document.createElement('li');
+            pageBtn.className = 'number' + (i === currentPage ? ' active' : '');
+            pageBtn.textContent = i;
+            pageBtn.addEventListener('click', function() {
+                loadTargetsData(i);
+            });
+            pageNumbers.appendChild(pageBtn);
+        }
+        
+        // 显示最后一页
+        if (endPage < totalPagesLocal) {
+            // 显示省略号
+            if (endPage < totalPagesLocal - 1) {
+                var ellipsisBtn = document.createElement('li');
+                ellipsisBtn.className = 'number';
+                ellipsisBtn.textContent = '...';
+                ellipsisBtn.style.cursor = 'default';
+                pageNumbers.appendChild(ellipsisBtn);
+            }
+            
+            var lastPageBtn = document.createElement('li');
+            lastPageBtn.className = 'number';
+            lastPageBtn.textContent = totalPagesLocal;
+            lastPageBtn.addEventListener('click', function() {
+                loadTargetsData(totalPagesLocal);
+            });
+            pageNumbers.appendChild(lastPageBtn);
+        }
+    }
+}
+
+// Initialize page functionality
+function initializePageFunctionality() {
+    if (pageInitialized) {
+        return;
+    }
+    pageInitialized = true;
+    
+    // Add click handlers for target type filter items
+    const targetTypeItems = document.querySelectorAll('#targetType-items .filter-item');
+    targetTypeItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const targetType = this.getAttribute('data-target-type');
+            if (targetType) {
+                // Toggle target type filter (multi-select)
+                var index = currentFilters.targetTypes.indexOf(targetType);
+                if (index > -1) {
+                    // Remove from selection
+                    currentFilters.targetTypes.splice(index, 1);
+                } else {
+                    // Add to selection
+                    currentFilters.targetTypes.push(targetType);
+                }
+                
+                // Apply filters
+                applyFilters();
+            }
+        });
+    });
+    
+    // Add click handlers for compound count filter items
+    const compoundItems = document.querySelectorAll('#compounds-items .filter-item');
+    compoundItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const range = this.getAttribute('data-range');
+            if (range) {
+                // Toggle compound range filter (multi-select)
+                var index = currentFilters.compoundRanges.indexOf(range);
+                if (index > -1) {
+                    // Remove from selection
+                    currentFilters.compoundRanges.splice(index, 1);
+                } else {
+                    // Add to selection
+                    currentFilters.compoundRanges.push(range);
+                }
+                
+                // Apply filters
+                applyFilters();
+            }
+        });
+    });
+    
+    // Add click handlers for bioactivity count filter items
+    const bioactivityItems = document.querySelectorAll('#bioactivities-items .filter-item');
+    bioactivityItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const range = this.getAttribute('data-range');
+            if (range) {
+                // Toggle bioactivity range filter (multi-select)
+                var index = currentFilters.bioactivityRanges.indexOf(range);
+                if (index > -1) {
+                    // Remove from selection
+                    currentFilters.bioactivityRanges.splice(index, 1);
+                } else {
+                    // Add to selection
+                    currentFilters.bioactivityRanges.push(range);
+                }
+                
+                // Apply filters
+                applyFilters();
+            }
+        });
+    });
+    
+    // Initialize table sorting
+    initTableSorting();
+    
+    // Initialize column resizing
+    initColumnResize('#target-table');
+    
+    // Initialize pagination
+    initPagination();
+    
+    // Initial data rendering (sorting is handled by server)
+    renderTableData();
+    
+    // Update filter selection display
+    updateFilterSelectionDisplay();
+}
+
+// Initialize table sorting
+function initTableSorting() {
+    const $table = $('#target-table');
+    
+    $table.find('.is-sortable').off('click.sorting').on('click.sorting', function(e) {
+        // 检查是否点击的是 resize-handle
+        if ($(e.target).hasClass('resize-handle') || $(e.target).closest('.resize-handle').length > 0) {
+            return; // 如果点击的是调整大小的手柄，不执行排序
+        }
+        
+        var $this = $(this);
+        var column = $this.index();
+        
+        // Determine sort order - three states: asc -> desc -> none -> asc...
+        if (targetCurrentSortColumn === column) {
+            // Same column, toggle sort order: asc -> desc -> none -> asc...
+            if (targetCurrentSortOrder === 'asc') {
+                targetCurrentSortOrder = 'desc';
+            } else if (targetCurrentSortOrder === 'desc') {
+                targetCurrentSortOrder = 'none';
+                targetCurrentSortColumn = null; // Clear sort column when returning to default
+            } else {
+                targetCurrentSortOrder = 'asc';
+            }
+        } else {
+            // Different column, start with ascending
+            targetCurrentSortOrder = 'asc';
+            targetCurrentSortColumn = column;
+        }
+        
+        // Reset to first page when sort changes
+        currentPage = 1;
+        
+        // Reload data from server with new sort parameters
+        loadTargetsData(currentPage);
+        
+        // Update sort arrows
+        $table.find('.sort-caret').removeClass('is-active');
+        
+        if (targetCurrentSortOrder === 'asc') {
+            $this.find('.sort-caret.ascending').addClass('is-active');
+        } else if (targetCurrentSortOrder === 'desc') {
+            $this.find('.sort-caret.descending').addClass('is-active');
+        }
+        // If 'none', arrows remain inactive (no class added)
+    });
+}
+
+function toggleFilters() {
+    const targetTypeItems = document.getElementById('targetType-items');
+    const compoundsItems = document.getElementById('compounds-items');
+    const bioactivitiesItems = document.getElementById('bioactivities-items');
+    const icon = document.getElementById('filter-icon');
+    
+    // 检查当前状态 - 如果三个部分都隐藏，则显示；否则隐藏
+    const isTargetTypeHidden = targetTypeItems.style.display === 'none';
+    const isCompoundsHidden = compoundsItems.style.display === 'none';
+    const isBioactivitiesHidden = bioactivitiesItems.style.display === 'none';
+    
+    if (isTargetTypeHidden && isCompoundsHidden && isBioactivitiesHidden) {
+        // 显示三个部分
+        targetTypeItems.style.display = 'block';
+        compoundsItems.style.display = 'block';
+        bioactivitiesItems.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        // 隐藏三个部分
+        targetTypeItems.style.display = 'none';
+        compoundsItems.style.display = 'none';
+        bioactivitiesItems.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+function toggleSection(sectionName) {
+    const items = document.getElementById(sectionName + '-items');
+    const icon = document.getElementById(sectionName + '-icon');
+    
+    if (items.style.display === 'none') {
+        items.style.display = 'block';
+        icon.classList.remove('fa-chevron-down');
+        icon.classList.add('fa-chevron-up');
+    } else {
+        items.style.display = 'none';
+        icon.classList.remove('fa-chevron-up');
+        icon.classList.add('fa-chevron-down');
+    }
+}
+
+// 初始化列宽调整功能
+function initColumnResize(tableSelector) {
+    var $table = $(tableSelector);
+    var $headers = $table.find('th');
+    var isResizing = false;
+    var startX = 0;
+    var startWidth = 0;
+    var $currentHeader = null;
+    var originalWidths = [];
+    
+    // 记录所有列的原始宽度
+    $headers.each(function(index) {
+        originalWidths[index] = $(this).outerWidth();
+    });
+    
+    // 为每个表头添加拖拽事件
+    $headers.each(function(index) {
+        var $header = $(this);
+        var $resizeHandle = $header.find('.resize-handle');
+        
+        $resizeHandle.on('mousedown', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation(); // 阻止事件冒泡到排序功能
+            
+            isResizing = true;
+            startX = e.clientX;
+            startWidth = $header.outerWidth();
+            $currentHeader = $header;
+            var currentIndex = index;
+            
+            $('body').addClass('resizing');
+            
+            // 临时禁用排序功能
+            $header.closest('table').find('.is-sortable').off('click.sorting');
+            
+            // 添加点击事件阻止器
+            $resizeHandle.on('click.prevent', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            });
+            
+            // 添加全局鼠标移动和释放事件
+            $(document).on('mousemove.resize', function(e) {
+                if (!isResizing) return;
+                
+                var deltaX = e.clientX - startX;
+                var newWidth = startWidth + deltaX;
+                
+                // 设置最小宽度
+                if (newWidth < 50) newWidth = 50;
+                
+                // 只更新当前被拖拽的列
+                $currentHeader.css('width', newWidth + 'px');
+                $currentHeader.css('min-width', newWidth + 'px');
+                $currentHeader.css('max-width', 'none');
+                
+                // 同时更新对应的colgroup
+                var colIndex = currentIndex + 1;
+                $table.find('colgroup col:nth-child(' + colIndex + ')').css('width', newWidth + 'px');
+                
+                // 更新表体对应列
+                $table.find('tbody td:nth-child(' + colIndex + ')').css('width', newWidth + 'px');
+                $table.find('tbody td:nth-child(' + colIndex + ')').css('min-width', newWidth + 'px');
+                $table.find('tbody td:nth-child(' + colIndex + ')').css('max-width', newWidth + 'px');
+                
+                // 确保单元格内容容器也同步宽度
+                $table.find('tbody td:nth-child(' + colIndex + ') .cell').css('width', '100%');
+                $table.find('tbody td:nth-child(' + colIndex + ') .cell').css('max-width', '100%');
+                
+                // 确保其他列保持原始宽度
+                $headers.each(function(otherIndex) {
+                    if (otherIndex !== currentIndex) {
+                        var $otherHeader = $(this);
+                        var otherColIndex = otherIndex + 1;
+                        var otherWidth = originalWidths[otherIndex];
+                        
+                        // 如果其他列被意外修改，恢复原始宽度
+                        if (Math.abs($otherHeader.outerWidth() - otherWidth) > 1) {
+                            $otherHeader.css('width', otherWidth + 'px');
+                            $otherHeader.css('min-width', otherWidth + 'px');
+                            $otherHeader.css('max-width', 'none');
+                            
+                            $table.find('colgroup col:nth-child(' + otherColIndex + ')').css('width', otherWidth + 'px');
+                            $table.find('tbody td:nth-child(' + otherColIndex + ')').css('width', otherWidth + 'px');
+                            $table.find('tbody td:nth-child(' + otherColIndex + ')').css('min-width', otherWidth + 'px');
+                            $table.find('tbody td:nth-child(' + otherColIndex + ')').css('max-width', otherWidth + 'px');
+                            
+                            // 确保单元格内容容器也同步宽度
+                            $table.find('tbody td:nth-child(' + otherColIndex + ') .cell').css('width', '100%');
+                            $table.find('tbody td:nth-child(' + otherColIndex + ') .cell').css('max-width', '100%');
+                        }
+                    }
+                });
+            });
+            
+            $(document).on('mouseup.resize', function() {
+                if (!isResizing) return;
+                
+                isResizing = false;
+                $('body').removeClass('resizing');
+                
+                // 更新原始宽度记录
+                originalWidths[currentIndex] = $currentHeader.outerWidth();
+                $currentHeader = null;
+                
+                // 移除点击事件阻止器
+                $resizeHandle.off('click.prevent');
+                
+                // 重新启用排序功能
+                setTimeout(function() {
+                    reinitializeSorting($header.closest('table'));
+                }, 100);
+                
+                // 移除全局事件
+                $(document).off('mousemove.resize mouseup.resize');
+            });
+        });
+    });
+}
+
+// 重新初始化排序功能
+function reinitializeSorting($table) {
+    // 重新绑定表格的排序功能
+    $table.find('.is-sortable').off('click.sorting').on('click.sorting', function(e) {
+        // 检查是否点击的是 resize-handle
+        if ($(e.target).hasClass('resize-handle') || $(e.target).closest('.resize-handle').length > 0) {
+            return; // 如果点击的是调整大小的手柄，不执行排序
+        }
+        
+        var $this = $(this);
+        var column = $this.index();
+        var $rows = $table.find('.el-table__row').toArray();
+        
+        // 获取当前列的排序状态
+        var currentColumn = targetCurrentSortColumn;
+        var currentOrder = targetCurrentSortOrder;
+        
+        // 如果点击的是不同列，重置为升序
+        if (currentColumn !== column) {
+            targetCurrentSortOrder = 'asc';
+        } else {
+            // 如果点击的是同一列，切换排序顺序
+            targetCurrentSortOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+        }
+        targetCurrentSortColumn = column;
+        
+        // 排序逻辑
+        $rows.sort(function(a, b) {
+            // 调整列索引，因为表体第一列是checkbox，需要+1
+            var dataColumn = column + 1;
+            var aVal = $(a).find('td').eq(dataColumn).text().trim();
+            var bVal = $(b).find('td').eq(dataColumn).text().trim();
+            
+            var result;
+            
+            // Number sorting for compound count and bioactivity count
+            if (column === 4 || column === 5) { // compound_count and bioactivity_count columns
+                var aNum = parseInt(aVal) || 0;
+                var bNum = parseInt(bVal) || 0;
+                result = aNum - bNum;
+            } else {
+                // Text sorting
+                result = aVal.localeCompare(bVal);
+            }
+            
+            // Return result based on sort order
+            return targetCurrentSortOrder === 'asc' ? result : -result;
+        });
+        
+        // Reorder rows
+        var $tbody = $table.find('tbody');
+        $tbody.empty();
+        $rows.forEach(function(row) {
+            $tbody.append(row);
+        });
+        
+        // Update sort arrows
+        $table.find('.sort-caret').removeClass('is-active');
+        
+        if (targetCurrentSortOrder === 'asc') {
+            $this.find('.sort-caret.ascending').addClass('is-active');
+        } else {
+            $this.find('.sort-caret.descending').addClass('is-active');
+        }
+    });
+}
+
+</script>
+{% endblock %}

@@ -1,0 +1,2656 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Tools Page Container - 与 Statistics 页面一致 */
+    .tools-container {
+        padding: 40px 20px;
+        /* 自适应宽度，兼顾大屏显示效果 */
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        position: relative;
+        left: 0;
+        transform: none;
+    }
+
+    /* Page Header */
+    .tools-header {
+        margin-bottom: 40px;
+        padding: 20px 0;
+    }
+
+    .tools-title {
+        color: #0f4c81;
+        font-size: 28px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .tools-title i {
+        margin-right: 10px;
+        color: #0f4c81;
+    }
+    
+    .tools-subtitle {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #1f2a37;
+        font-size: 17px;
+        font-weight: 600;
+        background: rgba(15, 76, 129, 0.04);
+        border-radius: 999px;
+        padding: 8px 18px;
+        box-shadow: inset 0 0 0 1px rgba(15, 76, 129, 0.1);
+    }
+    
+    .tools-subtitle-label {
+        font-size: 18px;
+        font-weight: 600;
+        color: #0f4c81;
+    }
+
+    /* Two Column Layout */
+    .zhangscore-container {
+        display: flex;
+        align-items: stretch;
+        gap: 30px;
+        margin-bottom: 30px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .zhangscore-form-panel,
+    .zhangscore-overview-panel {
+        flex: 1;
+        min-width: 0;
+        max-width: 100%;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .zhangscore-form-panel .tool-card,
+    .zhangscore-overview-panel .tool-card {
+        margin-bottom: 0;
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 100%;
+    }
+
+    .tool-overview-header-compact i {
+        font-size: 1rem;
+    }
+
+    .tool-overview-header-compact h3 {
+        font-size: 16px;
+    }
+
+    /* Tool Card */
+    .tool-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        margin-bottom: 30px;
+        height: 100%;
+        width: 100%;
+        box-sizing: border-box;
+        overflow: visible;
+    }
+
+    .tool-card:hover {
+        box-shadow: 0 8px 25px rgba(15, 76, 129, 0.15);
+        border-color: #0f4c81;
+    }
+
+    .tool-card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #0f4c81;
+    }
+
+    .tool-card-header i {
+        font-size: 1.8rem;
+        color: #0f4c81;
+        margin-right: 15px;
+    }
+
+    .tool-card-header h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #0f4c81;
+        margin: 0;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .form-label .required {
+        color: #dc3545;
+        margin-left: 4px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    .form-control:focus {
+        border-color: #0f4c81;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.25);
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+        font-family: 'Courier New', monospace;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: pre-wrap;
+    }
+    
+    select.form-control {
+        width: 100%;
+        padding: 14px 15px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #495057;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 16px 12px;
+        padding-right: 2.5rem;
+        min-height: 48px;
+        height: auto;
+    }
+    
+    select.form-control:focus {
+        border-color: #0f4c81;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.25);
+    }
+
+    .form-hint {
+        font-size: 13px;
+        color: #6c757d;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Error Message Styles */
+    .form-error {
+        font-size: 13px;
+        color: #dc3545;
+        margin-top: 5px;
+        display: none;
+        padding: 5px 0;
+    }
+
+    .form-error.show {
+        display: block;
+    }
+
+    .form-error i {
+        margin-right: 5px;
+    }
+
+    .range-control {
+        position: relative;
+        padding: 44px 0 8px;
+    }
+
+    .range-slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        appearance: none;
+        background: linear-gradient(90deg, #0f4c81 0%, #0f4c81 10%, #e9ecef 10%, #e9ecef 100%);
+        outline: none;
+        cursor: pointer;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.12);
+        cursor: pointer;
+    }
+
+    .range-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.12);
+        cursor: pointer;
+    }
+
+    .range-slider::-moz-range-track {
+        height: 6px;
+        border-radius: 999px;
+        background: transparent;
+    }
+
+    .range-tooltip {
+        position: absolute;
+        top: -4px;
+        left: 0;
+        transform: translateX(-50%);
+        background: #3a3a3a;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 7px 10px;
+        border-radius: 4px;
+        min-width: 34px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.15s ease, visibility 0.15s ease;
+    }
+
+    .range-tooltip.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .range-tooltip::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -6px;
+        transform: translateX(-50%);
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 6px solid #3a3a3a;
+    }
+
+    .form-control.error {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    /* Button Styles */
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 76, 129, 0.3);
+    }
+
+    .btn-primary:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .loading-overlay.show {
+        display: flex;
+    }
+
+    .loading-content {
+        text-align: center;
+    }
+
+    .loader {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #0f4c81;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        font-size: 18px;
+        color: #0f4c81;
+        font-weight: 600;
+    }
+
+
+    /* Alert Messages */
+    .alert {
+        padding: 15px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: none;
+    }
+
+    .alert.show {
+        display: block;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .alert-error {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+
+    .alert-info {
+        background-color: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+    }
+
+
+    /* Success Modal */
+    .success-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .success-modal.show {
+        display: flex;
+    }
+
+    .success-modal-content {
+        background: white;
+        border-radius: 10px;
+        padding: 0;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: modalFadeIn 0.3s ease;
+    }
+
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .success-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 25px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .success-modal-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin: 0;
+    }
+
+    .success-modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #999;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s;
+    }
+
+    .success-modal-close:hover {
+        color: #333;
+    }
+
+    .success-modal-body {
+        padding: 25px;
+        text-align: center;
+    }
+
+    .success-modal-message {
+        font-size: 16px;
+        color: #666;
+        margin: 0 0 25px 0;
+        line-height: 1.6;
+    }
+
+    .success-modal-footer {
+        padding: 15px 25px 25px 25px;
+        text-align: right;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-close-modal {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .btn-close-modal:hover {
+        background: #5a6268;
+    }
+
+    /* Error Modal (similar to success modal) */
+    .error-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .error-modal.show {
+        display: flex;
+    }
+
+    .error-modal-content {
+        background: white;
+        border-radius: 10px;
+        padding: 0;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: modalFadeIn 0.3s ease;
+    }
+
+    .error-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 25px;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8d7da;
+        border-radius: 10px 10px 0 0;
+    }
+
+    .error-modal-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #721c24;
+        margin: 0;
+    }
+
+    .error-modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #721c24;
+        cursor: pointer;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.2s;
+    }
+
+    .error-modal-close:hover {
+        color: #491217;
+    }
+
+    .error-modal-body {
+        padding: 25px;
+        text-align: center;
+    }
+
+    .error-modal-message {
+        font-size: 16px;
+        color: #721c24;
+        margin: 0 0 25px 0;
+        line-height: 1.6;
+    }
+
+    .error-modal-footer {
+        padding: 15px 25px 25px 25px;
+        text-align: right;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-close-error-modal {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .btn-close-error-modal:hover {
+        background: #c82333;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1400px) {
+        .tools-container {
+            width: 100%;
+            left: 0;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .tools-title {
+            font-size: 1.8rem;
+        }
+        
+        .tools-subtitle {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .success-modal-content {
+            width: 95%;
+        }
+
+        .error-modal-content {
+            width: 95%;
+        }
+
+        .zhangscore-container {
+            flex-direction: column;
+        }
+    }
+
+    .overview-description {
+        font-size: 15px;
+        line-height: 1.8;
+        color: #333;
+        margin-bottom: 30px;
+    }
+
+
+    /* Tool Overview Image */
+    .overview-image {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin: 20px 0;
+    }
+
+    /* ===== Visual refresh: softer, unified tool page ===== */
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    .tools-container {
+        padding: 32px 0 24px;
+    }
+
+    .tools-header {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 18px;
+        padding: 24px 28px;
+        margin-bottom: 36px;
+        border: 1px solid rgba(15, 76, 129, 0.1);
+        border-radius: 18px;
+        background:
+            radial-gradient(130% 170% at 100% 0%, rgba(44, 123, 229, 0.12) 0%, rgba(44, 123, 229, 0) 55%),
+            linear-gradient(135deg, rgba(15, 76, 129, 0.07) 0%, rgba(15, 76, 129, 0.015) 100%);
+    }
+
+    .tools-header-icon {
+        flex: none;
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        color: #fff;
+        background: linear-gradient(135deg, #0f4c81 0%, #2c7be5 100%);
+        box-shadow: 0 10px 22px rgba(15, 76, 129, 0.25);
+    }
+
+    .tools-header-text {
+        flex: 1 1 320px;
+        min-width: 0;
+    }
+
+    .tools-title {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #0b3454;
+    }
+
+    .tools-subtitle {
+        display: block;
+        margin: 7px 0 0;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: #5c7189;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .tools-quicknav {
+        margin-left: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .tools-quicknav a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 999px;
+        border: 1px solid rgba(15, 76, 129, 0.14);
+        background: rgba(255, 255, 255, 0.86);
+        color: #0f4c81;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(15, 76, 129, 0.05);
+        transition: all 0.2s ease;
+    }
+
+    .tools-quicknav a:hover,
+    .tools-quicknav a:focus {
+        background: #0f4c81;
+        border-color: #0f4c81;
+        color: #fff;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 76, 129, 0.22);
+    }
+
+    .tool-section {
+        scroll-margin-top: calc(var(--site-navbar-height, 80px) + 24px);
+    }
+
+    .tool-section + .tool-section {
+        margin-top: 46px;
+    }
+
+    .tool-section-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .tool-section-header > div:last-child {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .tool-section-icon {
+        flex: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        color: #fff;
+        background: linear-gradient(135deg, #0f4c81 0%, #2c7be5 100%);
+        box-shadow: 0 8px 20px rgba(15, 76, 129, 0.22);
+    }
+
+    .tool-section-kicker {
+        margin-bottom: 4px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #8a9bb0;
+    }
+
+    .tool-section-title {
+        margin: 0 0 4px;
+        font-size: 23px;
+        line-height: 1.3;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #0b3454;
+    }
+
+    .tool-section-desc {
+        margin: 0;
+        max-width: 880px;
+        color: #5c7189;
+        font-size: 14.5px;
+        line-height: 1.65;
+    }
+
+    .zhangscore-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        align-items: stretch;
+        gap: 26px;
+        margin-bottom: 0;
+    }
+
+    .zhangscore-form-panel,
+    .zhangscore-overview-panel {
+        max-width: none;
+    }
+
+    .tool-card {
+        background: #fff;
+        border: 1px solid #dbe6f1;
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: 0 12px 32px rgba(15, 76, 129, 0.06);
+        transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .tool-card:hover {
+        border-color: #c7d9ec;
+        box-shadow: 0 18px 42px rgba(15, 76, 129, 0.11);
+        transform: translateY(-2px);
+    }
+
+    .tool-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #e6eef7;
+    }
+
+    .tool-card-header i {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        margin-right: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: rgba(44, 123, 229, 0.1);
+        color: #1f66b5;
+        font-size: 13.5px;
+    }
+
+    .tool-card-header h3 {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: #173a5c;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        margin-bottom: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #223c56;
+    }
+
+    .form-control,
+    select.form-control {
+        border: 1px solid #d7e3f0;
+        border-radius: 10px;
+        background-color: #fbfdff;
+        padding: 11px 14px;
+        font-size: 14px;
+        color: #2a405a;
+    }
+
+    select.form-control {
+        min-height: 44px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .form-control:hover,
+    select.form-control:hover {
+        border-color: #b9cfe6;
+    }
+
+    .form-control:focus,
+    select.form-control:focus {
+        background-color: #fff;
+        border-color: #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.12);
+    }
+
+    textarea.form-control {
+        min-height: 96px;
+    }
+
+    .form-hint {
+        margin-top: 6px;
+        color: #7b8ca1;
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .form-hint i {
+        color: #9db0c4;
+    }
+
+    .captcha-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .captcha-row .form-control {
+        flex: 1;
+    }
+
+    .captcha-canvas {
+        border: 1px solid #d7e3f0;
+        border-radius: 10px;
+        background: #f7fbff;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .captcha-canvas:hover {
+        border-color: #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.1);
+    }
+
+    .tool-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 22px 0;
+        padding: 13px 16px;
+        border: 1px solid #dbe9f8;
+        border-left: 3px solid #2c7be5;
+        border-radius: 10px;
+        background: #f6faff;
+        color: #4a6179;
+        font-size: 13.5px;
+        line-height: 1.6;
+    }
+
+    .tool-note i {
+        margin-top: 2px;
+        color: #2c7be5;
+    }
+
+    .tool-note p {
+        margin: 0;
+    }
+
+    .range-control {
+        padding-top: 42px;
+    }
+
+    .range-slider {
+        background: linear-gradient(90deg, #2c7be5 0%, #2c7be5 10%, #e9eef5 10%, #e9eef5 100%);
+    }
+
+    .range-slider::-webkit-slider-thumb {
+        border: 3px solid #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.12), 0 4px 10px rgba(15, 76, 129, 0.2);
+    }
+
+    .range-slider::-moz-range-thumb {
+        border: 3px solid #2c7be5;
+        box-shadow: 0 0 0 4px rgba(44, 123, 229, 0.12), 0 4px 10px rgba(15, 76, 129, 0.2);
+    }
+
+    .range-tooltip {
+        border-radius: 6px;
+        background: #123a5e;
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.25);
+    }
+
+    .range-tooltip::after {
+        border-top-color: #123a5e;
+    }
+
+    .btn-group {
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .btn {
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 11px 26px;
+        font-size: 14.5px;
+        letter-spacing: 0.01em;
+    }
+
+    .btn:focus-visible {
+        outline: 2px solid #2c7be5;
+        outline-offset: 2px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0f4c81 0%, #2c7be5 100%);
+        box-shadow: 0 8px 20px rgba(15, 76, 129, 0.24);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0d4476 0%, #1f66b5 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 26px rgba(15, 76, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: #fff;
+        border-color: #d7e3f0;
+        color: #3c5670;
+    }
+
+    .btn-secondary:hover {
+        background: #f5f9ff;
+        border-color: #b9cfe6;
+        color: #0f4c81;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.08);
+    }
+
+    .overview-description {
+        margin-bottom: 0;
+        color: #4a6179;
+        font-size: 14.5px;
+        line-height: 1.75;
+    }
+
+    .overview-description p {
+        margin: 0 0 14px;
+    }
+
+    .overview-description p:last-child {
+        margin-bottom: 0;
+    }
+
+    .overview-description strong {
+        color: #223c56;
+        font-weight: 600;
+    }
+
+    .overview-heading {
+        margin: 20px 0 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #7b8ca1;
+    }
+
+    .overview-list {
+        list-style: none;
+        display: grid;
+        gap: 9px;
+        margin: 0 0 4px;
+        padding: 0;
+    }
+
+    .overview-list li {
+        position: relative;
+        padding-left: 25px;
+        line-height: 1.6;
+    }
+
+    .overview-list li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        top: 1px;
+        width: 17px;
+        height: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(44, 123, 229, 0.12);
+        color: #2c7be5;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .overview-figure {
+        margin: 24px 0 2px;
+        padding: 14px;
+        border: 1px solid #e6eef7;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #fbfdff 0%, #f4f9ff 100%);
+        text-align: center;
+    }
+
+    .overview-image {
+        margin: 0;
+        border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(15, 76, 129, 0.1);
+    }
+
+    .tool-results {
+        margin-top: 26px;
+        padding-top: 24px;
+        border-top: 1px solid #e6eef7;
+    }
+
+    .tool-results h4 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 16px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #173a5c;
+    }
+
+    .alert {
+        padding: 13px 16px;
+        border: 1px solid transparent;
+        border-left-width: 4px;
+        border-radius: 10px;
+        font-size: 14px;
+        box-shadow: 0 6px 18px rgba(15, 76, 129, 0.06);
+    }
+
+    .alert-success {
+        background-color: #f2fbf4;
+        border-color: #c9ecd2;
+        border-left-color: #34a853;
+        color: #1e6b34;
+    }
+
+    .alert-error {
+        background-color: #fff5f5;
+        border-color: #fbd5d5;
+        border-left-color: #e5484d;
+        color: #9f1d22;
+    }
+
+    .alert-info {
+        background-color: #f5f9ff;
+        border-color: #d7e3f0;
+        border-left-color: #2c7be5;
+        color: #1d4f7c;
+    }
+
+    .loading-overlay {
+        background: rgba(245, 249, 255, 0.86);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    .loading-text {
+        font-size: 16px;
+    }
+
+    .success-modal-content,
+    .error-modal-content {
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(11, 52, 84, 0.22);
+    }
+
+    .success-modal-header,
+    .error-modal-header {
+        padding: 20px 24px;
+    }
+
+    .success-modal-header {
+        border-bottom: 1px solid #e6eef7;
+    }
+
+    .error-modal-header {
+        border-radius: 16px 16px 0 0;
+        background: #fff5f5;
+        border-bottom: 1px solid #fbd5d5;
+    }
+
+    .success-modal-body,
+    .error-modal-body {
+        padding: 28px 24px;
+    }
+
+    .success-modal-footer,
+    .error-modal-footer {
+        padding: 14px 24px 22px;
+        border-color: #e6eef7;
+    }
+
+    .btn-close-modal,
+    .btn-close-error-modal {
+        border-radius: 10px;
+        padding: 10px 24px;
+    }
+
+    @media (max-width: 992px) {
+        .zhangscore-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .tools-header {
+            padding: 20px 22px;
+        }
+
+        .tools-quicknav {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .tools-title {
+            font-size: 26px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .tools-container {
+            padding: 22px 0 16px;
+        }
+
+        .tool-card {
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .tool-section-header {
+            gap: 12px;
+        }
+
+        .tool-section-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .tool-section-title {
+            font-size: 20px;
+        }
+
+        .tools-title {
+            font-size: 23px;
+        }
+
+        .captcha-row {
+            flex-wrap: wrap;
+        }
+
+        .captcha-row .form-control {
+            flex: 1 1 100%;
+        }
+
+        .tool-section + .tool-section {
+            margin-top: 34px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="tools-container">
+    <!-- Page Header -->
+    <div class="tools-header">
+        <div class="tools-header-icon">
+            <i class="fas fa-tools"></i>
+        </div>
+        <div class="tools-header-text">
+            <h1 class="tools-title">Computational Tools</h1>
+            <p class="tools-subtitle">Advanced tools for natural product bioactivity analysis</p>
+        </div>
+        <nav class="tools-quicknav" aria-label="Tool shortcuts">
+            <a href="#zhangscore-tool"><i class="fas fa-dna"></i> Zhangscore</a>
+            <a href="#dta-tool"><i class="fas fa-flask"></i> DTA</a>
+            <a href="#dti-tool"><i class="fas fa-project-diagram"></i> DTI</a>
+        </nav>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alertSuccess" class="alert alert-success">
+        <i class="fas fa-check-circle"></i> <span id="alertSuccessText"></span>
+    </div>
+    <div id="alertError" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i> <span id="alertErrorText"></span>
+    </div>
+    <div id="alertInfo" class="alert alert-info">
+        <i class="fas fa-info-circle"></i> <span id="alertInfoText"></span>
+    </div>
+
+    <!-- Zhangscore Query Tool -->
+    <section class="tool-section" id="zhangscore-tool">
+        <div class="tool-section-header">
+            <div class="tool-section-icon"><i class="fas fa-dna"></i></div>
+            <div>
+                <div class="tool-section-kicker">Tool 01 · Gene signature matching</div>
+                <h2 class="tool-section-title">Zhangscore Query</h2>
+                <p class="tool-section-desc">Submit up- and down-regulated gene sets to identify natural products whose expression profiles mimic or reverse the signature.</p>
+            </div>
+        </div>
+
+    <div class="zhangscore-container">
+        <!-- Left Panel: Form -->
+        <div class="zhangscore-form-panel">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <i class="fas fa-keyboard"></i>
+                    <h3>Query form</h3>
+                </div>
+                
+                <form id="zhangscoreForm">
+            <div class="form-group">
+                <label class="form-label">
+                    Up-regulated gene: <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="upRegulatedGenes" 
+                    class="form-control" 
+                    placeholder="NIPSNAP1 FGF13 PDK1 MTSS1"
+                    value="NIPSNAP1 FGF13 PDK1 MTSS1"
+                    required>
+                <span class="form-hint">
+                    <i class="fas fa-info-circle"></i> 
+                    Multiple genes separated by spaces.
+                </span>
+                <span class="form-error" id="upRegulatedGenesError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Down-regulated gene: <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    id="downRegulatedGenes" 
+                    class="form-control" 
+                    placeholder="CYB5R3 MNAT1 RAD18 ANTXR1"
+                    value="CYB5R3 MNAT1 RAD18 ANTXR1"
+                    required>
+                <span class="form-hint">
+                    <i class="fas fa-info-circle"></i> 
+                    Multiple genes separated by spaces.
+                </span>
+                <span class="form-error" id="downRegulatedGenesError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Email address: <span class="required">*</span>
+                </label>
+                <input 
+                    type="email" 
+                    id="zhangscoreEmail" 
+                    class="form-control" 
+                    placeholder="your.email@example.com"
+                    required>
+                <span class="form-error" id="zhangscoreEmailError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Captcha: <span class="required">*</span>
+                </label>
+                <div class="captcha-row">
+                    <input 
+                        type="text" 
+                        id="zhangscoreCaptcha" 
+                        class="form-control" 
+                        placeholder="Enter 4-character captcha"
+                        maxlength="4"
+                        required>
+                    <div>
+                        <canvas id="captchaCanvas" class="captcha-canvas" width="130" height="50" onclick="refreshCaptcha()" title="Click to refresh"></canvas>
+                    </div>
+                </div>
+                <span class="form-error" id="zhangscoreCaptchaError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span></span>
+                </span>
+            </div>
+
+            <div class="tool-note">
+                <i class="fas fa-clock"></i>
+                <p>The task calculation will take about 6–8 hours, please be patient, thank you.</p>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" onclick="submitZhangscoreForm()">
+                    <i class="fas fa-paper-plane"></i> Submit
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetZhangscoreForm()">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+        </form>
+            </div>
+        </div>
+
+        <!-- Right Panel: Tool Overview -->
+        <div class="zhangscore-overview-panel">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Tool overview</h3>
+                </div>
+
+                <div id="overviewTab">
+                    <div class="overview-description">
+                        <p><strong>NatActome</strong> is a comprehensive database that integrates natural products, bioactivities, targets, organisms, and molecular expression profiles. The database features extensive gene expression data from various cell lines and experimental conditions, providing researchers with valuable insights into the molecular mechanisms of natural product bioactivities. The system enables users to query gene signatures and identify compounds that mimic or reverse specific gene expression patterns, facilitating drug discovery and biomedical research. The database provides detailed sample information, expression profiles, and comprehensive bioactivity data for natural products.</p>
+                    </div>
+
+                    <figure class="overview-figure">
+                        <picture>
+                        <source srcset="{% static 'tool/Zhangscore_02.webp' %}" type="image/webp">
+                        <img loading="lazy" decoding="async" src="{% static 'tool/Zhangscore_02.png' %}" alt="Tool Overview" class="overview-image">
+                    </picture>
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- DTA Prediction Tool -->
+    <section class="tool-section" id="dta-tool">
+        <div class="tool-section-header">
+            <div class="tool-section-icon"><i class="fas fa-flask"></i></div>
+            <div>
+                <div class="tool-section-kicker">Tool 02 · Binding affinity</div>
+                <h2 class="tool-section-title">DTA (Drug-Target Affinity) Prediction</h2>
+                <p class="tool-section-desc">Predict binding affinity between a compound and curated target proteins with deep learning, then rank targets by predicted affinity.</p>
+            </div>
+        </div>
+
+    <div class="zhangscore-container">
+        <!-- Left Panel: Form -->
+        <div class="zhangscore-form-panel">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <i class="fas fa-keyboard"></i>
+                    <h3>Query form</h3>
+                </div>
+                
+                <form id="dtaForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Dataset: <span class="required">*</span>
+                        </label>
+                        <select id="dtaDataset" class="form-control" required>
+                            <option value="bindingdb">BindingDB</option>
+                            <option value="davis">Davis</option>
+                            <option value="kiba">KIBA</option>
+                        </select>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i> 
+                            Select the dataset to use for prediction.
+                        </span>
+                        <span class="form-error" id="dtaDatasetError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            SMILES: <span class="required">*</span>
+                        </label>
+                        <textarea 
+                            id="dtaSmiles" 
+                            class="form-control" 
+                            rows="3"
+                            placeholder="CCOC(=O)CC(C)(C)NCC(O)COc1cccacc1C"
+                            required></textarea>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i> 
+                            Enter the SMILES string of the compound.
+                        </span>
+                        <span class="form-error" id="dtaSmilesError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="dtaTopN">
+                            No. of top predicted targets (<span id="dtaTopNValueLabel">100</span>): <span class="required">*</span>
+                        </label>
+                        <div class="range-control">
+                            <div class="range-tooltip" id="dtaTopNTooltip">100</div>
+                            <input
+                                type="range"
+                                id="dtaTopN"
+                                class="range-slider"
+                                min="100"
+                                max="1000"
+                                step="10"
+                                value="100"
+                                required>
+                        </div>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Choose how many top-ranked targets to return.
+                        </span>
+                        <span class="form-error" id="dtaTopNError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </span>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="submitDTAForm()">
+                            <i class="fas fa-play"></i> Predict
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetDTAForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Results Section -->
+                <div id="dtaResults" class="tool-results" style="display: none;">
+                    <h4>
+                        <i class="fas fa-chart-line"></i> Prediction Results
+                    </h4>
+                    <div id="dtaResultsContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Tool Overview -->
+        <div class="zhangscore-overview-panel">
+            <div class="tool-card">
+                <div class="tool-card-header tool-overview-header-compact">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Tool overview</h3>
+                </div>
+
+                <div id="dtaOverviewTab">
+                    <div class="overview-description">
+                        <p><strong>DTA (Drug-Target Affinity) Prediction Tool</strong> uses deep learning models (DeepDTAGen) to predict the binding affinity between a compound and target protein sequences, then ranks targets by predicted affinity.</p>
+                        <h4 class="overview-heading">Features</h4>
+                        <ul class="overview-list">
+                            <li>Support for three datasets: BindingDB, Davis, and KIBA</li>
+                            <li>SMILES-only input for compound-based prediction</li>
+                            <li>Predicts against curated target protein sequences</li>
+                            <li>Target ranking by predicted affinity (lower values = stronger binding)</li>
+                            <li>User-selected top target count</li>
+                        </ul>
+                        <h4 class="overview-heading">Input requirements</h4>
+                        <ul class="overview-list">
+                            <li><strong>SMILES:</strong> Valid SMILES string of the compound</li>
+                            <li><strong>Top Targets:</strong> Number of top-ranked targets to return</li>
+                            <li><strong>Dataset:</strong> Choose from BindingDB, Davis, or KIBA</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <!-- DTI Prediction Tool (BACPI) -->
+    <section class="tool-section" id="dti-tool">
+        <div class="tool-section-header">
+            <div class="tool-section-icon"><i class="fas fa-project-diagram"></i></div>
+            <div>
+                <div class="tool-section-kicker">Tool 03 · Interaction probability</div>
+                <h2 class="tool-section-title">DTI (Drug-Target Interaction) Prediction</h2>
+                <p class="tool-section-desc">Estimate interaction probabilities between a compound and curated human targets with the BACPI model, ranked by predicted score.</p>
+            </div>
+        </div>
+
+    <div class="zhangscore-container">
+        <!-- Left Panel: Form -->
+        <div class="zhangscore-form-panel">
+            <div class="tool-card">
+                <div class="tool-card-header">
+                    <i class="fas fa-keyboard"></i>
+                    <h3>Query form</h3>
+                </div>
+                
+                <form id="dtiForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            SMILES: <span class="required">*</span>
+                        </label>
+                        <textarea 
+                            id="dtiSmiles" 
+                            class="form-control" 
+                            rows="3"
+                            placeholder="CCOC(=O)CC(C)(C)NCC(O)COc1cccacc1C"
+                            required></textarea>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i> 
+                            Enter a valid SMILES string for the compound.
+                        </span>
+                        <span class="form-error" id="dtiSmilesError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="dtiTopN">
+                            No. of top predicted targets (<span id="dtiTopNValueLabel">100</span>): <span class="required">*</span>
+                        </label>
+                        <div class="range-control">
+                            <div class="range-tooltip" id="dtiTopNTooltip">100</div>
+                            <input
+                                type="range"
+                                id="dtiTopN"
+                                class="range-slider"
+                                min="100"
+                                max="1000"
+                                step="50"
+                                value="100"
+                                required>
+                        </div>
+                        <span class="form-hint">
+                            <i class="fas fa-info-circle"></i>
+                            Choose how many top-ranked targets to return.
+                        </span>
+                        <span class="form-error" id="dtiTopNError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span></span>
+                        </span>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="submitDTIForm()">
+                            <i class="fas fa-play"></i> Predict
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="resetDTIForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Results Section -->
+                <div id="dtiResults" class="tool-results" style="display: none;">
+                    <h4>
+                        <i class="fas fa-chart-line"></i> Prediction Results
+                    </h4>
+                    <div id="dtiResultsContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Tool Overview -->
+        <div class="zhangscore-overview-panel">
+            <div class="tool-card">
+                <div class="tool-card-header tool-overview-header-compact">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>Tool overview</h3>
+                </div>
+
+                <div id="dtiOverviewTab">
+                    <div class="overview-description">
+                        <p><strong>DTI (Drug-Target Interaction) Prediction Tool</strong> uses the BACPI pre-trained model to predict interaction probabilities between a compound and multiple target proteins, then ranks targets by predicted interaction score.</p>
+                        <h4 class="overview-heading">Features</h4>
+                        <ul class="overview-list">
+                            <li>Pre-trained BACPI interaction model</li>
+                            <li>SMILES-only input for compound-based prediction</li>
+                            <li>Predicts against curated human target protein sequences</li>
+                            <li>Target ranking by predicted interaction probability (higher values = stronger interaction)</li>
+                            <li>User-selected top target count</li>
+                        </ul>
+                        <h4 class="overview-heading">Input requirements</h4>
+                        <ul class="overview-list">
+                            <li><strong>SMILES:</strong> Valid SMILES string of the compound</li>
+                            <li><strong>Top Targets:</strong> Number of top-ranked targets to return</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="chart-loader-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="loading-text">Analyzing data, please wait...</div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="success-modal" id="successModal">
+    <div class="success-modal-content">
+        <div class="success-modal-header">
+            <h3 class="success-modal-title">Submit Success</h3>
+            <button class="success-modal-close" onclick="closeSuccessModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="success-modal-body">
+            <p class="success-modal-message">The results will be sent to your email.</p>
+        </div>
+        <div class="success-modal-footer">
+            <button class="btn-close-modal" onclick="closeSuccessModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div class="error-modal" id="errorModal">
+    <div class="error-modal-content">
+        <div class="error-modal-header">
+            <h3 class="error-modal-title">Error</h3>
+            <button class="error-modal-close" onclick="closeErrorModal()" aria-label="Close">&times;</button>
+        </div>
+        <div class="error-modal-body">
+            <p class="error-modal-message" id="errorModalMessage"></p>
+        </div>
+        <div class="error-modal-footer">
+            <button class="btn-close-error-modal" onclick="closeErrorModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Zhangscore Query Functions
+let currentCaptchaText = '';
+
+function generateCaptcha() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 4; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+}
+
+function drawCaptcha() {
+    const canvas = document.getElementById('captchaCanvas');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, width, height);
+    
+        // Generate new captcha text
+    currentCaptchaText = generateCaptcha();
+    
+    // Draw background
+    ctx.fillStyle = '#f5f5f5';
+    ctx.fillRect(0, 0, width, height);
+    
+    // Draw random dots (noise)
+    ctx.fillStyle = '#999';
+    for (let i = 0; i < 50; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const size = Math.random() * 2;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Draw colored dots
+    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'];
+    for (let i = 0; i < 30; i++) {
+        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const size = Math.random() * 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Draw diagonal lines (noise)
+    ctx.strokeStyle = '#00aa00';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.3);
+    ctx.lineTo(width, height * 0.7);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#8b4513';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.7);
+    ctx.lineTo(width, height * 0.3);
+    ctx.stroke();
+    
+    ctx.strokeStyle = '#0000ff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(width * 0.5, 0);
+    ctx.lineTo(width * 0.5, height);
+    ctx.stroke();
+    
+    // Draw wavy lines
+    ctx.strokeStyle = '#666';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        const y = (height / 4) * (i + 1);
+        ctx.moveTo(0, y);
+        for (let x = 0; x < width; x += 5) {
+            ctx.lineTo(x, y + Math.sin(x * 0.1) * 3);
+        }
+        ctx.stroke();
+    }
+    
+    // Draw text with distortion
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    const charWidth = width / (currentCaptchaText.length + 1);
+    
+    for (let i = 0; i < currentCaptchaText.length; i++) {
+        const char = currentCaptchaText[i];
+        const x = charWidth * (i + 1);
+        const y = height / 2;
+        
+        // Random rotation
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((Math.random() - 0.5) * 0.3); // Random rotation up to ±15 degrees
+        
+        // Random color (brownish-grey)
+        const colorVariation = Math.random() * 40 - 20;
+        ctx.fillStyle = `rgb(${80 + colorVariation}, ${60 + colorVariation}, ${40 + colorVariation})`;
+        
+        // Draw character with slight offset for distortion
+        const offsetX = (Math.random() - 0.5) * 2;
+        const offsetY = (Math.random() - 0.5) * 2;
+        ctx.fillText(char, offsetX, offsetY);
+        
+        ctx.restore();
+    }
+    
+    // Add more noise lines over text
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        const startX = Math.random() * width;
+        const startY = Math.random() * height;
+        const endX = startX + (Math.random() - 0.5) * 30;
+        const endY = startY + (Math.random() - 0.5) * 30;
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+    }
+}
+
+function refreshCaptcha() {
+    drawCaptcha();
+}
+
+// 显示字段错误
+function showFieldError(fieldId, errorMessage) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.add('error');
+        const errorSpan = errorElement.querySelector('span');
+        if (errorSpan) {
+            errorSpan.textContent = errorMessage;
+        }
+        errorElement.classList.add('show');
+    }
+}
+
+// 清除字段错误
+function clearFieldError(fieldId) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.remove('error');
+        errorElement.classList.remove('show');
+    }
+}
+
+// 清除所有字段错误
+function clearAllFieldErrors() {
+    clearFieldError('upRegulatedGenes');
+    clearFieldError('downRegulatedGenes');
+    clearFieldError('zhangscoreEmail');
+    clearFieldError('zhangscoreCaptcha');
+}
+
+function submitZhangscoreForm() {
+    const form = document.getElementById('zhangscoreForm');
+    const upGenes = document.getElementById('upRegulatedGenes');
+    const downGenes = document.getElementById('downRegulatedGenes');
+    const email = document.getElementById('zhangscoreEmail');
+    const captcha = document.getElementById('zhangscoreCaptcha');
+    
+    // 清除所有之前的错误
+    clearAllFieldErrors();
+    hideAlert();
+    
+    let hasError = false;
+    
+    // 验证基因输入
+    if (!upGenes.value.trim() && !downGenes.value.trim()) {
+        showFieldError('upRegulatedGenes', 'Please enter at least one up-regulated or down-regulated gene.');
+        showFieldError('downRegulatedGenes', 'Please enter at least one up-regulated or down-regulated gene.');
+        hasError = true;
+    }
+    
+    // 验证邮箱
+    if (!email.value.trim()) {
+        showFieldError('zhangscoreEmail', 'Email address is required.');
+        hasError = true;
+    } else {
+        // 验证邮箱格式
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailPattern.test(email.value.trim())) {
+            showFieldError('zhangscoreEmail', 'Invalid email address format.');
+            hasError = true;
+        }
+    }
+    
+    // 验证验证码
+    if (!captcha.value.trim()) {
+        showFieldError('zhangscoreCaptcha', 'Captcha is required.');
+        hasError = true;
+    } else if (captcha.value.trim().length !== 4) {
+        showFieldError('zhangscoreCaptcha', 'Captcha must be 4 characters.');
+        hasError = true;
+        refreshCaptcha();
+    } else if (captcha.value.trim().toUpperCase() !== currentCaptchaText) {
+        showFieldError('zhangscoreCaptcha', 'Captcha verification failed. Please check and try again.');
+        hasError = true;
+        refreshCaptcha();
+    }
+    
+    // 如果有错误，停止提交
+    if (hasError) {
+        // 聚焦到第一个有错误的字段
+        if (!upGenes.value.trim() && !downGenes.value.trim()) {
+            upGenes.focus();
+        } else if (!email.value.trim() || !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.value.trim())) {
+            email.focus();
+        } else if (!captcha.value.trim() || captcha.value.trim().toUpperCase() !== currentCaptchaText) {
+            captcha.focus();
+        }
+        return;
+    }
+    
+    // 保存验证码值（在重置前）
+    const captchaValue = captcha.value.trim();
+    const captchaExpected = currentCaptchaText;
+    
+    // 验证通过后，立即显示成功弹窗
+    showSuccessModal();
+    
+    // Reset captcha（在显示弹窗后）
+    refreshCaptcha();
+    captcha.value = '';
+    
+    // Prepare form data
+    const formData = {
+        up_regulated_genes: upGenes.value.trim(),
+        down_regulated_genes: downGenes.value.trim(),
+        email: email.value.trim(),
+        captcha: captchaValue,
+        captcha_expected: captchaExpected
+    };
+    
+    // Get CSRF token from cookie
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    
+    // Send AJAX request to backend (在后台发送，不阻塞UI)
+    fetch('{% url "NPBioAct:zhangscore_query" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            // 如果后端验证失败，关闭成功弹窗并显示错误
+            closeSuccessModal();
+            
+            // 根据错误类型显示在相应字段
+            if (data.message.includes('gene')) {
+                showFieldError('upRegulatedGenes', data.message);
+                showFieldError('downRegulatedGenes', data.message);
+            } else if (data.message.includes('email') || data.message.includes('Email')) {
+                showFieldError('zhangscoreEmail', data.message);
+            } else if (data.message.includes('captcha') || data.message.includes('Captcha')) {
+                showFieldError('zhangscoreCaptcha', data.message);
+                refreshCaptcha();
+                captcha.value = '';
+            } else {
+                // 其他系统级错误使用错误弹窗显示
+                showErrorModal(data.message || 'An error occurred. Please try again.');
+            }
+        }
+        // 如果成功，成功弹窗已经显示，不需要额外操作
+    })
+    .catch(error => {
+        // 如果网络错误，关闭成功弹窗并显示错误弹窗
+        closeSuccessModal();
+        console.error('Error:', error);
+        showErrorModal('Network error. Please check your connection and try again.');
+        refreshCaptcha();
+        captcha.value = '';
+    });
+}
+
+function resetZhangscoreForm() {
+    const form = document.getElementById('zhangscoreForm');
+    form.reset();
+    document.getElementById('upRegulatedGenes').value = 'NIPSNAP1 FGF13 PDK1 MTSS1';
+    document.getElementById('downRegulatedGenes').value = 'CYB5R3 MNAT1 RAD18 ANTXR1';
+    refreshCaptcha();
+    document.getElementById('zhangscoreCaptcha').value = '';
+    hideAlert();
+}
+
+function showLoading(show) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (show) {
+        overlay.classList.add('show');
+    } else {
+        overlay.classList.remove('show');
+    }
+}
+
+function showAlert(type, message) {
+    hideAlert();
+    const alertId = `alert${type.charAt(0).toUpperCase() + type.slice(1)}`;
+    const alert = document.getElementById(alertId);
+    const alertText = alert.querySelector('span');
+    
+    if (alert && alertText) {
+        alertText.textContent = message;
+        alert.classList.add('show');
+        
+        // Auto hide after 8 seconds for info messages, 5 seconds for others
+        const timeout = type === 'info' ? 8000 : 5000;
+        setTimeout(() => {
+            alert.classList.remove('show');
+        }, timeout);
+    }
+}
+
+function hideAlert() {
+    document.querySelectorAll('.alert').forEach(alert => {
+        alert.classList.remove('show');
+    });
+}
+
+// Success Modal Functions
+function showSuccessModal() {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.add('show');
+    }
+}
+
+function closeSuccessModal() {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+// Error Modal Functions
+function showErrorModal(message) {
+    const modal = document.getElementById('errorModal');
+    const messageElement = document.getElementById('errorModalMessage');
+    if (modal && messageElement) {
+        messageElement.textContent = message;
+        modal.classList.add('show');
+    }
+}
+
+function closeErrorModal() {
+    const modal = document.getElementById('errorModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const successModal = document.getElementById('successModal');
+    const errorModal = document.getElementById('errorModal');
+    if (successModal && event.target === successModal) {
+        closeSuccessModal();
+    }
+    if (errorModal && event.target === errorModal) {
+        closeErrorModal();
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeSuccessModal();
+        closeErrorModal();
+    }
+});
+
+
+// 为输入框添加实时清除错误的功能
+document.addEventListener('DOMContentLoaded', function() {
+    drawCaptcha();
+    
+    // 为所有输入框添加输入事件监听，输入时清除错误
+    const inputs = ['upRegulatedGenes', 'downRegulatedGenes', 'zhangscoreEmail', 'zhangscoreCaptcha'];
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', function() {
+                clearFieldError(inputId);
+            });
+            input.addEventListener('blur', function() {
+                // 失去焦点时也清除错误（如果需要重新验证，可以在这里添加）
+            });
+        }
+    });
+});
+
+// ============================================
+// DTA Prediction Functions
+// ============================================
+
+function clearDTAFieldError(fieldId) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.remove('error');
+        errorElement.classList.remove('show');
+    }
+}
+
+function showDTAFieldError(fieldId, errorMessage) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.add('error');
+        const errorSpan = errorElement.querySelector('span');
+        if (errorSpan) {
+            errorSpan.textContent = errorMessage;
+        }
+        errorElement.classList.add('show');
+    }
+}
+
+function syncTopNLabel(inputId, labelId, tooltipId) {
+    const input = document.getElementById(inputId);
+    const label = document.getElementById(labelId);
+    const tooltip = document.getElementById(tooltipId);
+    if (!input || !label || !tooltip) return;
+
+    const min = parseInt(input.min || '0', 10);
+    const max = parseInt(input.max || '100', 10);
+    const value = parseInt(input.value || String(min), 10);
+    const clamped = Math.min(Math.max(value, min), max);
+    const displayValue = clamped;
+
+    label.textContent = displayValue;
+    tooltip.textContent = displayValue;
+
+    const percent = ((displayValue - min) / (max - min)) * 100;
+    input.style.background = `linear-gradient(90deg, #2c7be5 0%, #2c7be5 ${percent}%, #e9eef5 ${percent}%, #e9eef5 100%)`;
+    tooltip.style.left = `calc(${percent}% + ${8 - percent * 0.16}px)`;
+    tooltip.classList.add('show');
+}
+
+function submitDTAForm() {
+    const dataset = document.getElementById('dtaDataset');
+    const smiles = document.getElementById('dtaSmiles');
+    const topN = document.getElementById('dtaTopN');
+    // 清除所有之前的错误
+    clearDTAFieldError('dtaDataset');
+    clearDTAFieldError('dtaSmiles');
+    clearDTAFieldError('dtaTopN');
+    hideAlert();
+    
+    let hasError = false;
+    
+    // 验证数据集
+    if (!dataset.value) {
+        showDTAFieldError('dtaDataset', 'Please select a dataset.');
+        hasError = true;
+    }
+    
+    // 验证SMILES
+    if (!smiles.value.trim()) {
+        showDTAFieldError('dtaSmiles', 'SMILES is required.');
+        hasError = true;
+    }
+    
+    // 验证top N
+    const topNValue = parseInt(topN.value, 10);
+    if (!topN.value || Number.isNaN(topNValue) || topNValue <= 0) {
+        showDTAFieldError('dtaTopN', 'Top target count must be a positive integer.');
+        hasError = true;
+    }
+    
+    if (hasError) {
+        return;
+    }
+    
+    // 显示加载动画
+    showLoading(true);
+    
+    // 准备数据
+    const formData = {
+        dataset: dataset.value,
+        smiles: smiles.value.trim(),
+        top_n: topNValue
+    };
+    
+    // 获取CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    
+    // 发送AJAX请求 - 使用新的异步API
+    fetch('{% url "NPBioAct:dta_prediction_submit" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        showLoading(false);
+        
+        if (data.success && data.task_id) {
+            // 重定向到等待页面
+            window.location.href = '/natactome/dta-prediction-waiting/' + data.task_id + '/';
+        } else {
+            // 显示错误
+            showErrorModal(data.message || 'An error occurred during prediction.');
+        }
+    })
+    .catch(error => {
+        showLoading(false);
+        console.error('Error:', error);
+        showErrorModal('Network error. Please check your connection and try again.');
+    });
+}
+
+function displayDTAResults(data) {
+    const resultsDiv = document.getElementById('dtaResults');
+    const resultsContent = document.getElementById('dtaResultsContent');
+
+    const targetRows = (data.results || []).map((result, index) => `
+        <tr>
+            <td style="padding: 10px; text-align: center;">${index + 1}</td>
+            <td style="padding: 10px; font-family: 'Courier New', monospace; word-break: break-all;">${result.target_sequence || ''}</td>
+            <td style="padding: 10px; text-align: right; font-weight: 600; color: ${result.predicted_affinity < 7 ? '#2e7d32' : '#d32f2f'};">${result.predicted_affinity}</td>
+        </tr>
+    `).join('');
+
+    // 构建结果HTML - 改进显示，确保内容完整显示
+    let html = `
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; overflow-x: auto;">
+            <h5 style="color: #0f4c81; margin-bottom: 15px;">
+                <i class="fas fa-info-circle"></i> Input Information
+            </h5>
+            <table style="width: 100%; border-collapse: collapse; min-width: 100%;">
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; width: 180px; vertical-align: top;">Dataset:</td>
+                    <td style="padding: 8px; word-break: break-word;">${data.dataset.toUpperCase()}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; vertical-align: top;">Input SMILES:</td>
+                    <td style="padding: 8px;">
+                        <div style="font-family: 'Courier New', monospace; word-break: break-all; white-space: pre-wrap; overflow-wrap: break-word; max-width: 100%; background: white; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">${data.input_smiles}</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; vertical-align: top;">Top Targets:</td>
+                    <td style="padding: 8px;">${data.top_n}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; vertical-align: top;">Total Targets:</td>
+                    <td style="padding: 8px;">${data.total_targets}${data.processed_sequences ? ' (from ' + data.processed_sequences + ' sequences)' : ''}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; border-left: 4px solid #4caf50; overflow-x: auto;">
+            <h5 style="color: #2e7d32; margin-bottom: 15px;">
+                <i class="fas fa-check-circle"></i> Top ${data.top_n} Prediction Results (Sorted by Affinity - Lower is Better)
+            </h5>
+            <table style="width: 100%; border-collapse: collapse; min-width: 100%; background: white; border: 1px solid #ddd;">
+                <thead>
+                    <tr style="background: #f1f8e9;">
+                        <th style="padding: 10px; text-align: center; width: 60px; border: 1px solid #ddd;">Rank</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Target Sequence</th>
+                        <th style="padding: 10px; text-align: right; width: 160px; border: 1px solid #ddd;">Predicted Affinity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${targetRows || '<tr><td colspan="3" style="padding: 10px; text-align: center;">No targets predicted.</td></tr>'}
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                <i class="fas fa-info-circle"></i> <strong>Note:</strong> Lower affinity values indicate stronger binding potential.
+            </p>
+        </div>
+    `;
+    
+    resultsContent.innerHTML = html;
+    resultsDiv.style.display = 'block';
+    
+    // 滚动到结果区域
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetDTAForm() {
+    document.getElementById('dtaForm').reset();
+    document.getElementById('dtaDataset').value = 'bindingdb';
+    document.getElementById('dtaResults').style.display = 'none';
+    clearDTAFieldError('dtaDataset');
+    clearDTAFieldError('dtaSmiles');
+    clearDTAFieldError('dtaTopN');
+    hideAlert();
+}
+
+// ============================================
+// DTI Prediction Functions (BACPI)
+// ============================================
+
+function clearDTIFieldError(fieldId) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.remove('error');
+        errorElement.classList.remove('show');
+    }
+}
+
+function showDTIFieldError(fieldId, errorMessage) {
+    const field = document.getElementById(fieldId);
+    const errorElement = document.getElementById(fieldId + 'Error');
+    
+    if (field && errorElement) {
+        field.classList.add('error');
+        const errorSpan = errorElement.querySelector('span');
+        if (errorSpan) {
+            errorSpan.textContent = errorMessage;
+        }
+        errorElement.classList.add('show');
+    }
+}
+
+function submitDTIForm() {
+    const smiles = document.getElementById('dtiSmiles');
+    const topN = document.getElementById('dtiTopN');
+    
+    clearDTIFieldError('dtiSmiles');
+    clearDTIFieldError('dtiTopN');
+    hideAlert();
+    
+    let hasError = false;
+    
+    // 验证SMILES
+    if (!smiles.value.trim()) {
+        showDTIFieldError('dtiSmiles', 'SMILES is required.');
+        hasError = true;
+    }
+    
+    // 验证top N
+    const topNValue = parseInt(topN.value, 10);
+    if (!topN.value || Number.isNaN(topNValue) || topNValue <= 0) {
+        showDTIFieldError('dtiTopN', 'Top target count must be a positive integer.');
+        hasError = true;
+    }
+    
+    if (hasError) {
+        return;
+    }
+
+    showLoading(true);
+
+    const formData = {
+        smiles: smiles.value.trim(),
+        top_n: topNValue
+    };
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // 使用新的异步API
+    fetch('{% url "NPBioAct:dti_prediction_submit" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        showLoading(false);
+        if (data.success && data.task_id) {
+            // 重定向到等待页面
+            window.location.href = '/natactome/dti-prediction-waiting/' + data.task_id + '/';
+        } else {
+            showErrorModal(data.message || 'An error occurred during prediction.');
+        }
+    })
+    .catch(error => {
+        showLoading(false);
+        console.error('Error:', error);
+        showErrorModal('Network error. Please check your connection and try again.');
+    });
+}
+
+function displayDTIResults(data) {
+    const resultsDiv = document.getElementById('dtiResults');
+    const resultsContent = document.getElementById('dtiResultsContent');
+
+    const targetRows = (data.results || []).map((result, index) => `
+        <tr>
+            <td style="padding: 10px; text-align: center;">${index + 1}</td>
+            <td style="padding: 10px; font-family: 'Courier New', monospace; word-break: break-all;">${result.target_sequence || ''}</td>
+            <td style="padding: 10px; text-align: right; font-weight: 600; color: ${result.predicted_score >= 0.5 ? '#2e7d32' : '#d32f2f'};">${result.predicted_score}</td>
+        </tr>
+    `).join('');
+
+    // 构建结果HTML
+    let html = `
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; overflow-x: auto;">
+            <h5 style="color: #0f4c81; margin-bottom: 15px;">
+                <i class="fas fa-info-circle"></i> Input Information
+            </h5>
+            <table style="width: 100%; border-collapse: collapse; min-width: 100%;">
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; width: 180px; vertical-align: top;">Input SMILES:</td>
+                    <td style="padding: 8px;">
+                        <div style="font-family: 'Courier New', monospace; word-break: break-all; white-space: pre-wrap; overflow-wrap: break-word; max-width: 100%; background: white; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">${data.input_smiles}</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; vertical-align: top;">Top Targets:</td>
+                    <td style="padding: 8px;">${data.top_n}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px; font-weight: 600; vertical-align: top;">Total Targets:</td>
+                    <td style="padding: 8px;">${data.total_targets}${data.processed_sequences ? ' (from ' + data.processed_sequences + ' sequences)' : ''}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; border-left: 4px solid #4caf50; overflow-x: auto;">
+            <h5 style="color: #2e7d32; margin-bottom: 15px;">
+                <i class="fas fa-check-circle"></i> Top ${data.top_n} Prediction Results (Sorted by Interaction Score - Higher is Better)
+            </h5>
+            <table style="width: 100%; border-collapse: collapse; min-width: 100%; background: white; border: 1px solid #ddd;">
+                <thead>
+                    <tr style="background: #f1f8e9;">
+                        <th style="padding: 10px; text-align: center; width: 60px; border: 1px solid #ddd;">Rank</th>
+                        <th style="padding: 10px; text-align: left; border: 1px solid #ddd;">Target Sequence</th>
+                        <th style="padding: 10px; text-align: right; width: 180px; border: 1px solid #ddd;">Predicted Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${targetRows || '<tr><td colspan="3" style="padding: 10px; text-align: center;">No targets predicted.</td></tr>'}
+                </tbody>
+            </table>
+            <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                <i class="fas fa-info-circle"></i> <strong>Note:</strong> Higher interaction scores indicate stronger interaction probability.
+            </p>
+        </div>
+    `;
+    
+    resultsContent.innerHTML = html;
+    resultsDiv.style.display = 'block';
+    
+    // 滚动到结果区域
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetDTIForm() {
+    document.getElementById('dtiForm').reset();
+    document.getElementById('dtiResults').style.display = 'none';
+    clearDTIFieldError('dtiSmiles');
+    clearDTIFieldError('dtiTopN');
+    hideAlert();
+}
+
+// 为DTA输入框添加实时清除错误的功能
+document.addEventListener('DOMContentLoaded', function() {
+    syncTopNLabel('dtaTopN', 'dtaTopNValueLabel', 'dtaTopNTooltip');
+    syncTopNLabel('dtiTopN', 'dtiTopNValueLabel', 'dtiTopNTooltip');
+    document.getElementById('dtaTopNTooltip')?.classList.remove('show');
+    document.getElementById('dtiTopNTooltip')?.classList.remove('show');
+
+    const dtaInputs = ['dtaDataset', 'dtaSmiles', 'dtaTopN'];
+    dtaInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', function() {
+                clearDTAFieldError(inputId);
+                if (inputId === 'dtaTopN') {
+                    syncTopNLabel('dtaTopN', 'dtaTopNValueLabel', 'dtaTopNTooltip');
+                }
+            });
+        }
+    });
+
+    const dtiInputs = ['dtiSmiles', 'dtiTopN'];
+    dtiInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', function() {
+                clearDTIFieldError(inputId);
+                if (inputId === 'dtiTopN') {
+                    syncTopNLabel('dtiTopN', 'dtiTopNValueLabel', 'dtiTopNTooltip');
+                }
+            });
+        }
+    });
+});
+</script>
+
+{% endblock %}
+

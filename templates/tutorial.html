@@ -1,0 +1,1110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'common/help/docs.css' %}">
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* Tutorial Container */
+    .tutorial-wrapper {
+        padding: 20px 0 40px 0;
+        background: transparent;
+        min-height: calc(100vh - 200px);
+        margin-top: 0;
+    }
+
+    .tutorial-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 30px auto;
+        padding: 0 20px;
+        display: flex;
+        gap: 30px;
+    }
+
+    /* Sidebar Navigation */
+    .tutorial-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 90px; /* 固定导航栏高度 + 一些间距 */
+        height: fit-content;
+    }
+
+    .sidebar-nav {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 76, 129, 0.06);
+        box-shadow: 0 10px 26px rgba(15, 76, 129, 0.10);
+        overflow: hidden;
+    }
+
+    .sidebar-header {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: white;
+        padding: 20px;
+        font-size: 1.3rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sidebar-nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-nav li {
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .sidebar-nav li:last-child {
+        border-bottom: none;
+    }
+
+    .sidebar-nav a {
+        display: block;
+        padding: 14px 20px;
+        color: #3a4a5a;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        font-weight: 500;
+        position: relative;
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar-nav a:hover {
+        background: #f1f7fd;
+        color: #0f4c81;
+        border-left-color: #bcd6ee;
+        padding-left: 24px;
+    }
+
+    .sidebar-nav a.active {
+        background: linear-gradient(90deg, rgba(15, 76, 129, 0.12) 0%, rgba(15, 76, 129, 0.02) 100%);
+        color: #0f4c81;
+        border-left: 3px solid #0f4c81;
+        font-weight: 600;
+    }
+
+    .sidebar-nav a i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+        color: #6b7f95;
+        transition: color 0.25s ease;
+    }
+
+    .sidebar-nav a:hover i,
+    .sidebar-nav a.active i {
+        color: #0f4c81;
+    }
+
+    /* Main Content */
+    .tutorial-content {
+        flex: 1;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 76, 129, 0.06);
+        box-shadow: 0 10px 30px rgba(15, 76, 129, 0.10);
+        padding: 40px 50px;
+        min-height: 600px;
+    }
+
+    .tutorial-content h1 {
+        color: #0f4c81;
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        margin-bottom: 22px;
+        padding-bottom: 16px;
+        border-bottom: 3px solid transparent;
+        border-image: linear-gradient(90deg, #0f4c81, #2d7bbf) 1;
+    }
+
+    .tutorial-content h2 {
+        color: #0f4c81;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-top: 44px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e8e8e8;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .tutorial-content h2 i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        font-size: 1.05rem;
+        color: #fff;
+        background: linear-gradient(135deg, #1a5fa8 0%, #0f4c81 100%);
+        border-radius: 11px;
+        box-shadow: 0 6px 14px rgba(15, 76, 129, 0.22);
+    }
+
+    .tutorial-content h3 {
+        color: #1a5fa8;
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin-top: 32px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .tutorial-content h3 i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        font-size: 0.9rem;
+        color: #1a5fa8;
+        background: #eaf3fb;
+        border-radius: 8px;
+    }
+
+    .tutorial-content h4 {
+        color: #333;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-top: 25px;
+        margin-bottom: 12px;
+    }
+
+    .tutorial-content p {
+        color: #555;
+        line-height: 1.8;
+        margin-bottom: 15px;
+        font-size: 1rem;
+        text-align: justify;
+    }
+
+    .tutorial-content ul, .tutorial-content ol {
+        color: #555;
+        line-height: 1.8;
+        margin-bottom: 20px;
+        padding-left: 30px;
+    }
+
+    .tutorial-content li {
+        margin-bottom: 10px;
+    }
+
+    /* Screenshot Images */
+    .screenshot-container {
+        margin: 26px 0;
+        padding: 16px;
+        text-align: center;
+        background: #f7faff;
+        border: 1px solid #e7eef7;
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 76, 129, 0.06);
+    }
+
+    .screenshot-container img {
+        max-width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border: 1px solid #e8e8e8;
+        opacity: 0;
+        transition: opacity 0.4s ease-in-out, transform 0.25s ease, box-shadow 0.25s ease;
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        cursor: zoom-in;
+    }
+
+    .screenshot-container img:hover {
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+    }
+
+    .screenshot-container img.loaded {
+        opacity: 1;
+    }
+
+    .screenshot-caption {
+        margin-top: 10px;
+        color: #666;
+        font-size: 0.9rem;
+        font-style: italic;
+    }
+
+    /* Image viewer modal */
+    .image-viewer-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(0, 0, 0, 0.88);
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+    }
+
+    .image-viewer-modal.open {
+        display: flex;
+    }
+
+    .image-viewer-dialog {
+        position: relative;
+        max-width: 96vw;
+        max-height: 94vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .image-viewer-dialog img {
+        max-width: 96vw;
+        max-height: 94vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 10px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+        background: #fff;
+        transform-origin: center center;
+        transition: transform 0.15s ease;
+        cursor: grab;
+    }
+
+    .image-viewer-dialog img:active {
+        cursor: grabbing;
+    }
+
+    .image-viewer-close,
+    .image-viewer-zoom {
+        position: absolute;
+        top: -54px;
+        border: none;
+        border-radius: 999px;
+        width: 42px;
+        height: 42px;
+        background: rgba(255,255,255,0.14);
+        color: #fff;
+        font-size: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+    }
+
+    .image-viewer-close:hover,
+    .image-viewer-zoom:hover {
+        background: rgba(255,255,255,0.24);
+    }
+
+    .image-viewer-close {
+        right: 0;
+    }
+
+    .image-viewer-zoom {
+        right: 54px;
+    }
+
+    .image-viewer-hint {
+        position: absolute;
+        bottom: -42px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255,255,255,0.82);
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    /* Feature Box */
+    .feature-box {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-left: 4px solid #0f4c81;
+        padding: 20px 25px;
+        margin: 25px 0;
+        border-radius: 8px;
+    }
+
+    .feature-box h4 {
+        color: #0f4c81;
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .feature-box ul {
+        margin-bottom: 0;
+    }
+
+    /* Info Box */
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #2196F3;
+        padding: 15px 20px;
+        margin: 20px 0;
+        border-radius: 6px;
+    }
+
+    .info-box i {
+        color: #2196F3;
+        margin-right: 8px;
+    }
+
+    /* Warning Box */
+    .warning-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px 20px;
+        margin: 20px 0;
+        border-radius: 6px;
+    }
+
+    .warning-box i {
+        color: #ffc107;
+        margin-right: 8px;
+    }
+
+    /* Example Box */
+    .example-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 8px;
+    }
+
+    .example-box h5 {
+        color: #0f4c81;
+        margin-top: 0;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .example-box code {
+        background: #e9ecef;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        color: #c7254e;
+    }
+
+    /* Unified soft shadow for callout boxes */
+    .feature-box,
+    .info-box,
+    .warning-box,
+    .example-box,
+    .step-guide {
+        box-shadow: 0 4px 14px rgba(15, 76, 129, 0.06);
+    }
+
+    /* Data Table */
+    .data-table {
+        width: 100%;
+        margin: 25px 0;
+        border-collapse: collapse;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .data-table thead {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: white;
+    }
+
+    .data-table th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .data-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    /* Responsive */
+    /* 中小屏放宽容器宽度，避免 70vw 导致内容过窄 */
+    @media (max-width: 1500px) {
+        .antin-contain > .container {
+            max-width: 94vw !important;
+            padding-left: 2vw;
+            padding-right: 2vw;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .antin-contain > .container {
+            max-width: 96vw !important;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .tutorial-container {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tutorial-sidebar {
+            width: 100%;
+            position: static;
+            margin-bottom: 30px;
+        }
+
+        .tutorial-content {
+            padding: 30px 20px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .tutorial-wrapper {
+            padding: 10px 0 30px 0;
+        }
+
+        .tutorial-container {
+            margin: 16px auto;
+            padding: 0 12px;
+        }
+
+        .tutorial-content {
+            padding: 24px 16px;
+        }
+
+        /* 教程配图在窄屏占满可用宽度，避免 70% 显得过小 */
+        .tutorial-content img {
+            max-width: 100% !important;
+        }
+
+        .section-divider {
+            margin: 32px 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .tutorial-content {
+            padding: 18px 12px;
+        }
+
+        .sidebar-header {
+            font-size: 1.1rem;
+            padding: 16px;
+        }
+
+        .sidebar-nav a {
+            padding: 12px 16px;
+        }
+
+        .step-guide,
+        .diagram-placeholder {
+            padding: 16px;
+        }
+    }
+
+    /* Section divider */
+    .section-divider {
+        margin: 50px 0;
+        border: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #0f4c81, transparent);
+    }
+
+    /* Keyword search highlight */
+    .keyword-highlight {
+        background: #fff3cd;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-weight: 600;
+        color: #856404;
+    }
+
+    /* Step-by-step guide */
+    .step-guide {
+        background: #f8f9fa;
+        border-left: 4px solid #0f4c81;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 8px;
+    }
+
+    .step-guide ol {
+        margin: 0;
+        padding-left: 25px;
+    }
+
+    .step-guide li {
+        margin-bottom: 10px;
+    }
+
+    /* Code block */
+    .code-block {
+        background: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+        margin: 20px 0;
+    }
+
+    /* Visual diagram placeholder */
+    .diagram-placeholder {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        padding: 40px;
+        text-align: center;
+        border-radius: 8px;
+        margin: 20px 0;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="tutorial-wrapper">
+    <div class="tutorial-container">
+        <!-- Sidebar Navigation -->
+        <aside class="tutorial-sidebar">
+            <nav class="sidebar-nav">
+                <div class="sidebar-header">
+                    <i class="fas fa-book"></i>
+                    Tutorial
+                </div>
+                <ul>
+                    <li><a href="#quick-search" class="active"><i class="fas fa-search"></i> 1. Quick Search</a></li>
+                    <li><a href="#advanced-search"><i class="fas fa-sliders-h"></i> 2. Search NatActome</a></li>
+                    <li><a href="#browse"><i class="fas fa-list"></i> 3. Browse NatActome</a></li>
+                    <li><a href="#details-page"><i class="fas fa-file-alt"></i> 4. Details Page</a></li>
+                    <li><a href="#data-visualization"><i class="fas fa-chart-bar"></i> 5. Statistics</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="tutorial-content">
+            <!-- Quick Search -->
+            <section id="quick-search">
+                <h2><i class="fas fa-search"></i> 1. Quick Search</h2>
+                <p>
+                    Users can input NatActome ID (compound ID, organism ID, target ID, or expression signature ID), compound name, 
+                    organism name, target name, bioactivity type, or expression signature ID in the search bar for quick search. 
+                    The bar will provide some suitable suggestions as you type. You can do a quick search at any time because the 
+                    search bar appears on all pages.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/quick_search_zhu.webp' %}" type="image/webp">
+                        <img loading="lazy" decoding="async" src="{% static 'tutorial/quick_search_zhu.jpg' %}" alt="Quick Search Interface" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> The search bar supports intelligent matching across multiple data types. Results are 
+                    automatically categorized and displayed with direct links to detail pages.
+                </div>
+            </section>
+
+            <hr class="section-divider">
+
+            <!-- Advanced Search -->
+            <section id="advanced-search">
+                <h2><i class="fas fa-sliders-h"></i> 2. Search NatActome</h2>
+
+                <h3 id="search-by-natural-product"><i class="fas fa-flask"></i> 2.1 Search by Natural Product</h3>
+                <p>
+                    Users can search for natural products by name, ID, or various properties. The search supports multiple input formats including common names, synonyms, IUPAC names, or compound IDs. Enter the compound name, ID, or any synonym in the search box. The system supports fuzzy matching, so partial names will also return relevant results. You can also use IUPAC names or common chemical names.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbynp.webp' %}" type="image/webp">
+                        <img loading="lazy" decoding="async" src="{% static 'tutorial/searchbynp.png' %}" alt="Search by Natural Product" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    Use the advanced search to filter by molecular weight range, LogP values, or specific chemical properties. You can combine multiple criteria to narrow down your search results effectively.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/np_advanced.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/np_advanced.png' %}" alt="Natural Product Advanced Search" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> You can use one or combination of multiple search options to customize your search. This allows you to specify any number of query conditions, which can be combined using boolean operators such as "AND," "OR," or "NOT."
+                </div>
+
+                <h3 id="search-by-chemical-structure"><i class="fas fa-atom"></i> 2.2 Search by Chemical Structure</h3>
+                <p>
+                    Use the structure editor to draw your molecule or upload a structure file (SDF, MOL, SMILES). Select search type: <strong>Exact match</strong> for identical structures, <strong>Substructure</strong> to find compounds containing your structure, or <strong>Similarity</strong> to find structurally similar compounds with adjustable similarity threshold.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbystructure.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/searchbystructure.png' %}" alt="Search by Chemical Structure" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> To perform a structure search, draw the structure using the structure editor tools, then click "Generate SMILES" to generate the SMILES string. Adjust the Tanimoto Similarity Threshold by sliding the slider or entering a specific value to find the top similar compounds.
+                </div>
+
+                <h3 id="search-by-source-organism"><i class="fas fa-leaf"></i> 2.3 Search by Source Organism</h3>
+                <p>
+                    Enter organism name at any taxonomic level (species, genus, family, etc.) or use the taxonomic tree to navigate. The search will return all natural products isolated from organisms matching your criteria. You can also filter by specific taxonomic ranks using the dropdown menus.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbyorganism.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/searchbyorganism.png' %}" alt="Search by Source Organism" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> This search supports both exact search and fuzzy search. For example, when searching for a specific organism, you can enter the full name or simply enter part of the name to perform the search. Both methods will retrieve matching results.
+                </div>
+
+                <h3 id="search-by-target"><i class="fas fa-bullseye"></i> 2.4 Search by Target</h3>
+                <p>
+                    Enter the target name or ID in the search box. The system supports four target types: Protein, Cell Line, Organism, and Other. You can search by target ID (e.g., TP0003 for proteins, TC0003 for cell lines) or target name (e.g., HeLa, Staphylococcus aureus). The search supports both exact and fuzzy matching, so partial names or IDs will also return relevant results. The results will display all natural products with reported bioactivities against targets matching your search criteria, along with the number of associated compounds and bioactivity records for each target.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbytarget.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/searchbytarget.png' %}" alt="Search by Target" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Tip:</strong> This search supports searching for target name and target ID of proteins, cell lines, and organisms simultaneously. Similarly, this search allows both exact and fuzzy search, and it can retrieve results even with incomplete input by attempting to match as much information as possible.
+                </div>
+
+                <h3 id="search-by-bioactivity"><i class="fas fa-vial"></i> 2.5 Search by Bioactivity</h3>
+                <p>
+                    Users can search for natural products by bioactivity type. Enter the bioactivity type name (e.g., "Antimicrobial", "Anticancer", "Antioxidant") in the search box, or select from the top 50 most common bioactivity types in the dropdown menu. The system supports both exact and fuzzy matching, so partial names will also return relevant results. The search will display all natural products with the specified bioactivity type, along with the number of associated compounds and targets for each bioactivity record.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbybioactivity_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/searchbybioactivity_zhu.png' %}" alt="Search by Bioactivity" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="search-by-expression-profiling"><i class="fas fa-dna"></i> 2.6 Search By Expression Profiling</h3>
+                <p>
+                    Users can search for gene expression profiling data by entering the expression signature ID (Sig ID) and/or the associated natural product name or NP ID in the search box. Enter the Sig ID directly (e.g., Sig00003) to find the corresponding expression signature, or enter a natural product name (e.g., Paclitaxel) or NP ID (e.g., NPC000194) to find all expression signatures associated with that natural product. The search supports fuzzy matching, so partial IDs and names will also return relevant results. After searching, you will be redirected to the expression profiling browse page where you can view detailed information including differential gene expression, pathway enrichment, and visualization data. On the browse page, you can further filter results by cell line, reference, perturbation dose, and gene count range.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/searchbyexpression_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/searchbyexpression_zhu.png' %}" alt="Search By Expression Profiling" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+            </section>
+
+            <hr class="section-divider">
+
+            <!-- Browse -->
+            <section id="browse">
+                <h2><i class="fas fa-list"></i> 3. Browse NatActome</h2>
+
+                <h3 id="browse-natural-products"><i class="fas fa-flask"></i> 3.1 Browse Natural Products</h3>
+                <p>
+                    The browse page displays all natural products in a sortable table. Click column headers to sort by compound name, molecular weight, or other properties. Use the search box to filter results in real-time, or apply filters from the sidebar (e.g., taxonomy, molecular weight range). Click on any compound name to view its detailed information page with structure, properties, and bioactivity data.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/browse_np_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/browse_np_zhu.jpg' %}" alt="Browse Natural Products" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="browse-organisms"><i class="fas fa-leaf"></i> 3.2 Browse Organisms</h3>
+                <p>
+                    The browse page displays all source organisms in a sortable table showing organism names, taxonomic classification (Level, Direct Parent), and the number of associated compounds. Click column headers to sort, use the search box to filter results, or apply filters from the sidebar (e.g., taxonomic level, compound count range). Click on any organism name to view all natural products isolated from it, along with detailed taxonomic and distribution information.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/browse_organism_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/browse_organism_zhu.jpg' %}" alt="Browse Organisms" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="browse-targets"><i class="fas fa-bullseye"></i> 3.3 Browse Targets</h3>
+                <p>
+                    The browse page displays all biological targets in a sortable table showing target names, types (Protein, Cell Line, Organism, or Other), and the number of associated compounds and bioactivities. Click column headers to sort, use the search box to filter results, or apply filters from the sidebar (e.g., target type, compound count range, bioactivity range). Click on any target name to view detailed information including all active compounds, bioactivity summaries, and interactive charts.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/browse_target_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/browse_target_zhu.jpg' %}" alt="Browse Targets" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="browse-bioactivities"><i class="fas fa-vial"></i> 3.4 Browse Bioactivities</h3>
+                <p>
+                    The browse page displays all bioactivity types in a sortable table showing bioactivity name, number of associated natural products, and number of associated targets. Click column headers to sort, use the search box to filter by bioactivity type (supports exact and fuzzy matching), or apply filters from the sidebar (e.g., NP number range, targets number range). Click on any bioactivity name to view all natural products with that bioactivity type.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/browse_bioactivity_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/browse_bioactivity_zhu.jpg' %}" alt="Browse Bioactivities" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="browse-expression-profiling"><i class="fas fa-dna"></i> 3.5 Browse Expression Profiling (NPCPEP)</h3>
+                <p>
+                    The browse page displays all gene expression profiling data (NPCPEP - Natural Product Cellular Perturbation Expression Profiling) in a sortable table showing signature ID, compound ID and name, molecular weight, COCONUT ID, cell line, perturbation dose and time, and reference. Click column headers to sort, or apply filters from the sidebar (e.g., cell line, reference, perturbation dose, differential gene count range). Click on any signature ID to view detailed expression analysis including differential gene expression, pathway enrichment, and visualization.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/expression browse_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/expression browse_zhu.png' %}" alt="Browse Expression Profiling" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+            </section>
+
+            <hr class="section-divider">
+
+            <!-- Details Page -->
+            <section id="details-page">
+                <h2><i class="fas fa-file-alt"></i> 4. Details Page</h2>
+
+                <h3 id="compound-details"><i class="fas fa-flask"></i> 4.1 Compound Details</h3>
+                <p>
+                    The compound detail page displays basic identifiers (NatActome ID, compound name, IUPAC name, synonyms, molecular formula), 2D structure visualization, physicochemical properties, chemical classification, ADMET predictions, bioactivity data, source organisms, and similar compounds. External database links (PubChem, ChEBI, COCONUT, etc.) are provided for cross-referencing.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/np report_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/np report_zhu.png' %}" alt="Compound Details Report 1" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    The species resources section displays all source organisms with complete taxonomic classification (Kingdom to Species) in a sortable, searchable table.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/np_species_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/np_species_zhu.jpg' %}" alt="Compound Details Report 2" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    The bioactivity table lists all reported activities with columns for bioactivity type, target ID/type/name/organism, activity type/relation/value/unit, assay description, and reference. Click column headers to sort, use the search box to filter, or apply filters by bioactivity type, target type, or activity value range. Click on target names to view target details.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/np_bioacitivity_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/np_bioacitivity_zhu.jpg' %}" alt="Compound Details Report 3" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    The similar compounds section shows structurally similar natural products with Tanimoto similarity scores. Adjust the similarity threshold (default 0.5) to filter results. The similar drugs section highlights compounds similar to FDA-approved drugs from the TTD database, with similarity distribution charts and top-200 similar drugs displayed.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/np report5_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/np report5_zhu.png' %}" alt="Compound Details Report 4" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="organism-details"><i class="fas fa-leaf"></i> 4.2 Organism Details</h3>
+                <p>
+                    The organism detail page displays taxonomic information including organism ID, name, Tax ID (linked to NCBI), level, direct parent, and complete classification hierarchy (Kingdom, Phylum, Class, Order, Family, Genus, Species). If the organism is not at Species level, direct children are also shown. Each taxonomic level is clickable to navigate to its detail page.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/organism report_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/organism report_zhu.png' %}" alt="Organism Details Report 1" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    The compounds summary section shows the total number of associated natural products, a molecular weight distribution chart, and a searchable, paginated grid of compound cards. Each card displays compound information and is clickable to view detailed compound pages. Use the search box to filter compounds by name or ID.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/organism report2_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/organism report2_zhu.png' %}" alt="Organism Details Report 2" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="target-details"><i class="fas fa-bullseye"></i> 4.3 Target Details</h3>
+
+                <p>
+                    The target NPs bioactivity section displays interactive charts showing bioactivity type and activity type distributions. The bioactivity table lists all reported activities with columns for bioactivity type, target ID/name/organism, activity type/relation/value/unit, assay description, and reference. Click column headers to sort, use the search box to filter, or apply filters by bioactivity type, activity type, or activity value range. The target NPs section shows the total number of associated natural products, a molecular weight distribution chart, and a searchable, paginated grid of compound cards. Click on any compound card to view its detailed information.
+                </p>
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/target_bioacitivity_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/target_bioacitivity_zhu.jpg' %}" alt="Target Details Report 1" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/target report2_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/target report2_zhu.png' %}" alt="Target Details Report 2" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <h3 id="expression-signature-details"><i class="fas fa-dna"></i> 4.4 Expression Signature Details</h3>
+                <p>
+                    The expression signature detail page displays experiment information including Sig ID, NP ID (clickable to compound detail), compound name, molecular weight, COCONUT ID, cell line, perturbation dose/time, and reference. Statistics show total genes, upregulated, downregulated, and significant genes. The differentially expressed genes section displays an interactive volcano plot with adjustable p-value and logFC thresholds, color-coded by regulation status (upregulated, downregulated, undifferential). Export options are available for the data.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/expression detail_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/expression detail_zhu.png' %}" alt="Expression Signature Details 1" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+
+                <p>
+                    The GO enrichment analysis section displays enriched Gene Ontology terms (Biological Process, Molecular Function, Cellular Component) in an interactive bar chart. Select All/Up/Down gene sets to filter results. The detailed GO enrichment table shows GO ID, GO Type, Description, P-value, BgRatio, Count, and Gene IDs, with search, sort, pagination, and export functions. The pathway analysis section provides GSEA results from multiple libraries (BioCarta, KEGG, Reactome, WikiPathways) with interactive charts and detailed tables showing pathway description, setSize, enrichmentScore, NES, pvalue, and core_enrichment. The transcription factor analysis section shows enriched transcription factors with similar interactive visualizations and export capabilities.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/expression detail4_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/expression detail4_zhu.png' %}" alt="Expression Signature Details 3" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+            </section>
+
+            <hr class="section-divider">
+
+            <!-- Data Visualization -->
+            <section id="data-visualization">
+                <h2 id="statistics"><i class="fas fa-chart-bar"></i> 5. Statistics</h2>
+                <p>
+                    The statistics page displays summary cards showing total counts for natural products, organisms, targets, activities records, bioactivities, and expression profiles. Click on any summary card to navigate to the corresponding browse page. Interactive charts visualize distributions including natural products by kingdom (pie chart), molecular weight distribution (bar chart), target type distribution (pie chart), organism level distribution (bar chart), taxonomy distribution (tree chart), differential gene count distribution (bar chart), top cell lines by expression profiles (bar chart), top 15 bioactivities (bar chart), target count per natural product (bar chart), and bioactivity count per natural product (bar chart). All charts are interactive with hover tooltips showing detailed counts and percentages.
+                </p>
+
+                <div class="screenshot-container" style="margin: 20px 0;">
+                    <picture>
+                        <source srcset="{% static 'tutorial/statistics_zhu.webp' %}" type="image/webp">
+                        <img src="{% static 'tutorial/statistics_zhu.jpg' %}" alt="Statistics" style="max-width: 70%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    </picture>
+                </div>
+            </section>
+
+
+            <div style="margin-top: 60px; padding: 30px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 12px; text-align: center;">
+                <h3 style="color: #0f4c81; margin-bottom: 15px;">
+                    <i class="fas fa-hands-helping"></i> Need More Help?
+                </h3>
+                <p style="color: #666; font-size: 1.1rem; margin-bottom: 20px;">
+                    If you have any questions or need assistance, please don't hesitate to contact us.
+                </p>
+                <a href="{% url 'NPBioAct:contact' %}" class="btn btn-custom-submit" style="display: inline-block; width: auto; padding: 12px 40px; text-decoration: none; background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%); color: white; border-radius: 8px; font-weight: 600;">
+                    <i class="fas fa-envelope"></i> Contact Support
+                </a>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="tutorialImageViewer" class="image-viewer-modal" aria-hidden="true">
+    <div class="image-viewer-dialog" role="dialog" aria-modal="true" aria-label="Tutorial image viewer">
+        <button type="button" class="image-viewer-zoom" id="tutorialZoomBtn" aria-label="Zoom image">+</button>
+        <button type="button" class="image-viewer-close" id="tutorialCloseBtn" aria-label="Close viewer">&times;</button>
+        <img id="tutorialViewerImg" alt="Tutorial preview">
+        <div class="image-viewer-hint">点击图片放大，滚轮缩放，按 Esc 关闭</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    // Smooth scrolling for sidebar links + align image loading with home
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+        const sections = document.querySelectorAll('.tutorial-content section');
+        const tutorialImages = document.querySelectorAll('.screenshot-container img');
+        
+        // Smooth scroll to section
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                
+                if (targetSection) {
+                    // Update active link
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Scroll to section
+                    const yOffset = -80; // Offset for fixed header
+                    const y = targetSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({top: y, behavior: 'smooth'});
+                }
+            });
+        });
+        
+        // Highlight active section while scrolling
+        window.addEventListener('scroll', function() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Handle URL hash on page load (for direct links from search page)
+        if (window.location.hash) {
+            const hash = window.location.hash.substring(1);
+            const targetElement = document.getElementById(hash);
+            if (targetElement) {
+                // Wait for page to fully load
+                setTimeout(function() {
+                    const yOffset = -80; // Offset for fixed header
+                    const y = targetElement.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                    window.scrollTo({top: y, behavior: 'smooth'});
+                }, 100);
+            }
+        }
+
+        // Tutorial images: mimic home page loading behavior and enable preview/zoom
+        if (tutorialImages && tutorialImages.length) {
+            let viewerScale = 1;
+            let viewerCurrentImg = null;
+            const viewer = document.getElementById('tutorialImageViewer');
+            const viewerImg = document.getElementById('tutorialViewerImg');
+            const closeBtn = document.getElementById('tutorialCloseBtn');
+            const zoomBtn = document.getElementById('tutorialZoomBtn');
+
+            const resetViewer = function() {
+                viewerScale = 1;
+                if (viewerImg) viewerImg.style.transform = 'scale(1)';
+                if (zoomBtn) zoomBtn.textContent = '+';
+            };
+
+            const openViewer = function(img) {
+                if (!viewer || !viewerImg) return;
+                viewerCurrentImg = img;
+                viewerImg.src = img.currentSrc || img.src;
+                viewerImg.alt = img.alt || 'Tutorial image';
+                viewer.classList.add('open');
+                viewer.setAttribute('aria-hidden', 'false');
+                resetViewer();
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeViewer = function() {
+                if (!viewer) return;
+                viewer.classList.remove('open');
+                viewer.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                if (viewerImg) viewerImg.src = '';
+                viewerCurrentImg = null;
+                resetViewer();
+            };
+
+            const toggleZoom = function() {
+                if (!viewerImg) return;
+                viewerScale = viewerScale >= 2.5 ? 1 : Math.min(viewerScale + 0.5, 3);
+                viewerImg.style.transform = 'scale(' + viewerScale + ')';
+                if (zoomBtn) zoomBtn.textContent = viewerScale > 1 ? '−' : '+';
+            };
+
+            tutorialImages.forEach(function(img) {
+                img.setAttribute('loading', 'lazy');
+                img.setAttribute('decoding', 'async');
+
+                const showImage = function() {
+                    img.classList.add('loaded');
+                };
+
+                img.addEventListener('click', function() {
+                    openViewer(img);
+                });
+
+                if (img.complete && img.naturalHeight !== 0) {
+                    showImage();
+                } else {
+                    img.addEventListener('load', showImage, { once: true });
+                    img.addEventListener('error', showImage, { once: true });
+                    setTimeout(showImage, 5000); // fallback to avoid remaining hidden
+                }
+            });
+
+            if (closeBtn) closeBtn.addEventListener('click', closeViewer);
+            if (zoomBtn) zoomBtn.addEventListener('click', toggleZoom);
+            if (viewer) {
+                viewer.addEventListener('click', function(e) {
+                    if (e.target === viewer) closeViewer();
+                });
+            }
+            if (viewerImg) {
+                viewerImg.addEventListener('wheel', function(e) {
+                    e.preventDefault();
+                    viewerScale = e.deltaY < 0 ? Math.min(viewerScale + 0.2, 3) : Math.max(viewerScale - 0.2, 1);
+                    viewerImg.style.transform = 'scale(' + viewerScale + ')';
+                    if (zoomBtn) zoomBtn.textContent = viewerScale > 1 ? '−' : '+';
+                }, { passive: false });
+                viewerImg.addEventListener('dblclick', toggleZoom);
+            }
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeViewer();
+            });
+        }
+    });
+</script>
+{% endblock %}

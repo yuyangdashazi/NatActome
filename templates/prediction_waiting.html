@@ -1,0 +1,872 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task_type }} Prediction - Processing{% endblock %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    /* 主容器样式 - 与 search 页面保持一致 */
+    .prediction-waiting-container {
+        padding: clamp(36px, 5vw, 72px) 20px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(100vh - 200px);
+        position: relative;
+        left: 0;
+        transform: none;
+        background:
+            radial-gradient(circle at 12% 0%, rgba(45, 123, 191, 0.07), transparent 42%),
+            radial-gradient(circle at 88% 100%, rgba(15, 157, 140, 0.05), transparent 38%);
+    }
+    
+    /* 内容容器 - 限制最大宽度，居中显示 */
+    .waiting-content {
+        max-width: 880px;
+        margin: 0 auto;
+        width: 100%;
+        padding: clamp(26px, 4vw, 44px);
+        background: #ffffff;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(15, 76, 129, 0.08), 0 4px 14px rgba(15, 76, 129, 0.04);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+        color: #526478;
+    }
+
+    .waiting-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 16px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: #eff7ff;
+        border: 1px solid #dbeafa;
+        color: #0f4c81;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    .waiting-spinner {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 2px solid #bcd9f2;
+        border-top-color: #0f4c81;
+        animation: waitingSpin 0.9s linear infinite;
+    }
+
+    @keyframes waitingSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* 页面标题 */
+    .page-title {
+        font-size: clamp(1.55rem, 2.5vw, 2rem);
+        font-weight: 700;
+        color: #123f63;
+        letter-spacing: -0.4px;
+        margin: 0 0 14px;
+        line-height: 1.25;
+        text-align: left;
+    }
+
+    /* 描述文本 */
+    .description-text {
+        color: #5f7183;
+        font-size: 1rem;
+        line-height: 1.75;
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .description-text strong {
+        color: #33475b;
+    }
+
+    /* 加载指示器（简洁版）*/
+    .loading-dots {
+        display: inline-block;
+        font-size: 0.85em;
+        color: #2d7bbf;
+        letter-spacing: 0.08em;
+        animation: blink 1.4s infinite;
+    }
+
+    @keyframes blink {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 1; }
+    }
+
+    /* 任务链接区域 */
+    .task-link-section {
+        background: #f7fbff;
+        border: 1px solid #e0edf9;
+        border-left: 4px solid #2d7bbf;
+        padding: 18px 20px;
+        margin: 22px 0;
+        border-radius: 14px;
+    }
+
+    .task-link-label {
+        color: #33475b;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+    }
+
+    .task-link-display {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .task-link-url {
+        flex: 1;
+        min-width: 300px;
+        padding: 10px 14px;
+        background: #ffffff;
+        border: 1px solid #dce8f3;
+        border-radius: 10px;
+        font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: #0f4c81;
+        word-break: break-all;
+    }
+
+    /* 提示信息（简洁版）*/
+    .info-text {
+        color: #5f7183;
+        font-size: 0.9rem;
+        line-height: 1.7;
+        margin: 18px 0 0;
+        padding: 13px 15px;
+        background: #fbfdff;
+        border: 1px solid #e6f0f8;
+        border-radius: 12px;
+    }
+
+    .info-text strong {
+        color: #33475b;
+    }
+
+    /* 按钮样式 */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        text-decoration: none;
+        border: 1px solid transparent;
+        margin-right: 10px;
+        min-width: 48px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.18);
+    }
+
+    .btn-primary:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(15, 76, 129, 0.22);
+    }
+
+    .btn-secondary {
+        background: #eef4f9;
+        color: #0f4c81;
+        border-color: #d9e7f2;
+    }
+
+    .btn-secondary:hover {
+        background: #e2edf7;
+        color: #0f4c81;
+        transform: translateY(-1px);
+    }
+
+    .btn-refresh {
+        background: linear-gradient(135deg, #0f9d8c 0%, #14b8a6 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(15, 157, 140, 0.16);
+    }
+
+    .btn-refresh:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(15, 157, 140, 0.2);
+    }
+
+    .btn-link {
+        background: transparent;
+        color: #0f4c81;
+        border: none;
+        text-decoration: none;
+        padding: 0 4px;
+        font-weight: 600;
+        box-shadow: none;
+    }
+
+    .btn-link:hover {
+        color: #0d3f6a;
+        text-decoration: underline;
+    }
+
+    /* Email modal */
+    .email-modal-dialog {
+        max-width: 480px;
+        width: calc(100% - 32px);
+    }
+
+    .email-modal-content {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(15, 76, 129, 0.18);
+    }
+
+    .email-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 18px 22px;
+        background: #f6faff;
+        border-bottom: 1px solid #e3eef8;
+    }
+
+    .email-modal-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .email-modal-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #e8f3fd;
+        color: #0f4c81;
+        font-size: 1rem;
+    }
+
+    .email-modal-title {
+        margin: 0;
+        color: #123f63;
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.2px;
+    }
+
+    .email-modal-subtitle {
+        margin: 4px 0 0;
+        color: #7f8f9e;
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .email-modal-close {
+        float: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
+        border-radius: 8px;
+        color: #7f8f9e;
+        opacity: 1;
+        font-size: 1.1rem;
+        line-height: 1;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .email-modal-close:hover {
+        background: #e8f2fb;
+        color: #0f4c81;
+        opacity: 1;
+    }
+
+    .email-modal-body {
+        padding: 20px 22px 8px;
+        background: #ffffff;
+    }
+
+    .email-modal-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        margin-bottom: 18px;
+        padding: 10px 12px;
+        border: 1px solid #e6f0f8;
+        border-radius: 10px;
+        background: #f8fbfe;
+        color: #5f7183;
+        font-size: 0.8rem;
+        line-height: 1.55;
+    }
+
+    .email-modal-note i {
+        color: #2d7bbf;
+        margin-top: 2px;
+    }
+
+    .email-modal-form-group {
+        margin-bottom: 0;
+    }
+
+    .email-modal-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 9px;
+        color: #33475b;
+        font-size: 0.92rem;
+        font-weight: 600;
+    }
+
+    .email-modal-label i {
+        color: #1a5fa8;
+    }
+
+    .email-modal-input {
+        height: auto;
+        padding: 12px 14px;
+        border: 1px solid #dbe7f2;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #33475b;
+        font-size: 0.95rem;
+        line-height: 1.45;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .email-modal-input::placeholder {
+        color: #9aabb9;
+    }
+
+    .email-modal-input:focus {
+        border-color: #2d7bbf;
+        box-shadow: 0 0 0 3px rgba(45, 123, 191, 0.12);
+        outline: none;
+    }
+
+    .email-modal-help {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin-top: 9px;
+        margin-bottom: 0;
+        color: #7f8f9e;
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .email-modal-help i {
+        color: #2d7bbf;
+        margin-top: 2px;
+        flex: 0 0 auto;
+    }
+
+    .email-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 22px 20px;
+        border-top: 1px solid #e9f1f8;
+        background: #ffffff;
+    }
+
+    .email-modal-footer .btn {
+        width: auto;
+        min-width: 112px;
+        margin: 0;
+        flex: 0 1 auto;
+    }
+
+    @media (max-width: 480px) {
+        .email-modal-footer {
+            flex-direction: column-reverse;
+        }
+
+        .email-modal-footer .btn {
+            width: 100%;
+            flex: 1 1 auto;
+        }
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .prediction-waiting-container {
+            padding: 24px 14px 36px;
+            min-height: calc(100vh - 150px);
+        }
+
+        .waiting-content {
+            padding: 24px 20px;
+            border-radius: 16px;
+        }
+
+        .page-title {
+            font-size: 1.55rem;
+        }
+
+        .description-text {
+            font-size: 0.95rem;
+        }
+
+        .task-link-label {
+            font-size: 0.88rem;
+        }
+
+        .task-link-url {
+            min-width: 100%;
+            font-size: 0.8rem;
+        }
+
+        .info-text {
+            font-size: 0.86rem;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+            margin: 0 0 10px;
+            font-size: 0.9rem;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="prediction-waiting-container">
+    <div class="waiting-content">
+        <div class="waiting-status">
+            <span class="waiting-spinner" aria-hidden="true"></span>
+            {{ task_type }} analysis in progress
+        </div>
+        <!-- 页面标题 -->
+        <h1 class="page-title">Your task is running <span class="loading-dots">...</span></h1>
+
+        <!-- 说明文本 -->
+        <p class="description-text">
+            A {{ task_type }}-analyze task takes several minutes on average. So you don't need to stay and wait on this page.
+        </p>
+
+        <p class="description-text">
+            This page will be reloaded every <strong>2 seconds</strong> and automatically jump to the result page after finishing the task. 
+            Or you can click <a href="javascript:void(0);" onclick="checkTaskStatus()" class="btn-link">here</a> to manually refresh.
+        </p>
+
+        <!-- 任务链接 -->
+        <div class="task-link-section">
+            <div class="task-link-label">
+                We recommend you save the page link for convenient retrieval. The link for this task is:
+            </div>
+            <div class="task-link-display">
+                <div class="task-link-url" id="taskLink">{{ request.scheme }}://{{ request.get_host }}{{ request.path }}</div>
+                <button class="btn btn-primary" onclick="copyTaskLink()">
+                    <i class="fas fa-copy"></i> Copy link
+                </button>
+                <button class="btn btn-primary" onclick="copyTaskId()">
+                    <i class="fas fa-tag"></i> Copy task ID
+                </button>
+            </div>
+            <div style="margin-top: 12px;">
+                <span style="color: #6c757d; font-size: 0.9rem;">You can also</span>
+                <button class="btn btn-link" onclick="sendTaskEmail()" style="padding: 0; margin: 0 5px;">
+                    send the task link to your email
+                </button>
+                <span style="color: #6c757d; font-size: 0.9rem;">.</span>
+            </div>
+        </div>
+
+        <!-- 保留期限提示 -->
+        <div class="info-text">
+            <strong>Please note:</strong> Your results will be retained on the NatActome platform for <strong>30 days</strong>. 
+            Then they will be automatically removed by the system. Please download and back up your results promptly.
+        </div>
+
+        <!-- 操作按钮 -->
+        <div style="margin-top: 28px;">
+            <a href="/natactome/tools/" class="btn btn-secondary" aria-label="Back to tools">
+                <i class="fas fa-arrow-left"></i> Back to Tools
+            </a>
+            <button class="btn btn-refresh" onclick="checkTaskStatus()" aria-label="Refresh status">
+                <i class="fas fa-sync-alt"></i> Refresh status
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Email Modal -->
+<div class="modal fade" id="emailModal" tabindex="-1" role="dialog" aria-labelledby="emailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered email-modal-dialog" role="document">
+        <div class="modal-content email-modal-content">
+            <div class="modal-header email-modal-header">
+                <div class="email-modal-heading">
+                    <span class="email-modal-icon"><i class="fas fa-envelope"></i></span>
+                    <div>
+                        <h5 class="modal-title email-modal-title" id="emailModalLabel">Send Task Link to Email</h5>
+                        <p class="email-modal-subtitle">We'll email you a link to return to this task later.</p>
+                    </div>
+                </div>
+                <button type="button" class="close email-modal-close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body email-modal-body">
+                <div class="email-modal-note">
+                    <i class="fas fa-clock"></i>
+                    <span>The link lets you return to this task later. Results are retained for 30 days.</span>
+                </div>
+                <form id="emailForm">
+                    <div class="form-group email-modal-form-group">
+                        <label for="emailInput" class="email-modal-label">
+                            <i class="fas fa-at"></i> Email Address
+                        </label>
+                        <input type="email"
+                               class="form-control email-modal-input"
+                               id="emailInput"
+                               placeholder="your.email@example.com"
+                               required>
+                        <small class="form-text email-modal-help">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>We'll only use this address to send the task link.</span>
+                        </small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer email-modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-primary" onclick="submitEmail()">
+                    <i class="fas fa-paper-plane"></i> Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0" style="background: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 20px;">
+            <div class="modal-body text-center">
+                <div class="chart-loader-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <h4 style="margin-top: 20px; color: #333; font-weight: 600; font-size: 1.2rem;">Sending email...</h4>
+                <p style="color: #666; margin-top: 10px; font-size: 1rem;">Please wait a moment</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 任务检查配置
+const taskId = '{{ task_id }}';
+const checkUrl = '{{ check_url }}';
+const resultUrl = '{{ result_url }}';
+const taskLink = '{{ request.scheme }}://{{ request.get_host }}{{ request.path }}';
+let checkInterval;
+
+// 检查任务状态
+function checkTaskStatus() {
+    fetch(checkUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to check task status');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Task status:', data);
+            
+            // API返回的数据包含 task_id, status, created_at 等字段
+            if (data.task_id && data.status) {
+                const status = data.status;
+                
+                // 如果任务完成，跳转到结果页面
+                if (status === 'completed') {
+                    clearInterval(checkInterval);
+                    window.location.href = resultUrl;
+                } else if (status === 'failed') {
+                    clearInterval(checkInterval);
+                    showError(data.error || 'Prediction failed. Please try again.');
+                }
+            } else if (data.error) {
+                console.error('Failed to check task status:', data.error);
+                // 如果是任务未找到错误，显示错误信息
+                if (data.error === 'Task not found') {
+                    clearInterval(checkInterval);
+                    showError('Task not found. It may have been deleted or expired.');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error checking task status:', error);
+        });
+}
+
+// 显示错误信息
+function showError(errorMessage) {
+    const waitingContent = document.querySelector('.waiting-content');
+    waitingContent.innerHTML = `
+        <h1 class="page-title" style="color: #dc3545;">
+            <i class="fas fa-exclamation-circle"></i> Prediction Failed
+        </h1>
+        <p class="description-text">
+            ${errorMessage}
+        </p>
+        <div class="task-link-section">
+            <div class="task-link-label">Task ID:</div>
+            <div class="task-link-url">${taskId}</div>
+        </div>
+        <div style="margin-top: 30px;">
+            <a href="/natactome/tools/" class="btn btn-secondary" aria-label="Back to tools">
+                <i class="fas fa-arrow-left"></i> Back to Tools
+            </a>
+            <a href="/natactome/tools/" class="btn btn-refresh" aria-label="Try again">
+                <i class="fas fa-redo"></i> Try Again
+            </a>
+        </div>
+    `;
+}
+
+// 复制任务链接
+function copyTaskLink() {
+    const linkElement = document.getElementById('taskLink');
+    const textArea = document.createElement('textarea');
+    textArea.value = taskLink;
+    document.body.appendChild(textArea);
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        showCopySuccess('Task link copied to clipboard!');
+    } catch (err) {
+        console.error('Failed to copy:', err);
+        alert('Failed to copy link. Please copy manually.');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+// 复制任务ID
+function copyTaskId() {
+    const textArea = document.createElement('textarea');
+    textArea.value = taskId;
+    document.body.appendChild(textArea);
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        showCopySuccess('Task ID copied to clipboard!');
+    } catch (err) {
+        console.error('Failed to copy:', err);
+        alert('Failed to copy task ID. Please copy manually.');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+// 显示复制成功提示
+function showCopySuccess(message) {
+    // 创建提示元素
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #0f4c81;
+        color: white;
+        padding: 20px 40px;
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.25);
+        z-index: 10000;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-align: center;
+        min-width: 300px;
+    `;
+    toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+    document.body.appendChild(toast);
+    
+    // 3秒后移除
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => document.body.removeChild(toast), 300);
+    }, 3000);
+}
+
+// 发送任务链接到邮箱 - 显示邮件表单弹窗
+function sendTaskEmail() {
+    $('#emailModal').modal('show');
+}
+
+// 提交邮件表单
+function submitEmail() {
+    const emailInput = document.getElementById('emailInput');
+    const email = emailInput.value.trim();
+    
+    // 验证邮箱
+    if (!emailInput.checkValidity()) {
+        emailInput.reportValidity();
+        return;
+    }
+    
+    if (!email) {
+        alert('Please enter your email address.');
+        return;
+    }
+    
+    // 关闭表单弹窗，显示加载动画
+    $('#emailModal').modal('hide');
+    $('#loadingModal').modal({
+        backdrop: 'static',
+        keyboard: false,
+        show: true
+    });
+    
+    // 准备邮件数据
+    const emailData = {
+        email: email,
+        task_id: taskId,
+        task_type: '{{ task_type }}',
+        task_link: taskLink
+    };
+    
+    // 发送邮件请求到后端
+    fetch('/natactome/api/send-task-email/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(emailData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        $('#loadingModal').modal('hide');
+        
+        if (data.success) {
+            showNotification('Email sent successfully! Please check your inbox.', 'success');
+            // 清空表单
+            emailInput.value = '';
+        } else {
+            showNotification('Failed to send email. Please try again later.', 'error');
+        }
+    })
+    .catch(error => {
+        $('#loadingModal').modal('hide');
+        console.error('Error sending email:', error);
+        showNotification('Failed to send email. Please try again later.', 'error');
+    });
+}
+
+// 获取CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// 显示通知
+function showNotification(message, type) {
+    const bgColor = type === 'success' ? '#0f4c81' : '#dc3545';
+    const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+    
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: ${bgColor};
+        color: white;
+        padding: 20px 40px;
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        z-index: 10000;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-align: center;
+        min-width: 300px;
+    `;
+    notification.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transition = 'opacity 0.3s';
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// 页面加载完成后开始检查
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Starting task status checks for:', taskId);
+    
+    // 立即检查一次
+    checkTaskStatus();
+    
+    // 每2秒检查一次任务状态
+    checkInterval = setInterval(checkTaskStatus, 2000);
+});
+
+// 页面关闭前清理定时器
+window.addEventListener('beforeunload', function() {
+    if (checkInterval) {
+        clearInterval(checkInterval);
+    }
+});
+</script>
+{% endblock %}

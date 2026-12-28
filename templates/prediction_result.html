@@ -1,0 +1,1044 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ task_type }} Prediction - Results{% endblock %}
+
+{% block style %}
+<style>
+    /* 让父容器更宽，突破 Bootstrap container 的限制 */
+    .antin-contain > .container {
+        max-width: 70vw !important;
+        width: 100% !important;
+        padding-left: 1vw;
+        padding-right: 1vw;
+    }
+    
+    .prediction-result-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: clamp(24px, 3vw, 40px) clamp(14px, 2vw, 24px);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        color: #526478;
+    }
+
+    /* 页面标题区域 */
+    .page-title-section {
+        background: #ffffff;
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        border-radius: 18px;
+        padding: 20px 24px;
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.06);
+        margin-bottom: 20px;
+    }
+
+    .page-title {
+        color: #123f63;
+        font-size: clamp(1.4rem, 2vw, 1.8rem);
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        line-height: 1.3;
+    }
+
+    .page-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: #f1f8ff;
+        background: color-mix(in srgb, currentColor 10%, #ffffff);
+        font-size: 1.25rem;
+    }
+
+    /* 主要内容区域布局 */
+    .result-main-content {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+    }
+
+    .result-left-panel {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .result-right-sidebar {
+        width: 260px;
+        flex-shrink: 0;
+    }
+
+    /* 卡片样式 */
+    .result-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 24px 26px;
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.06);
+        border: 1px solid rgba(15, 76, 129, 0.08);
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        background: #f6faff;
+        color: #123f63;
+        padding: 14px 18px;
+        margin: -24px -26px 20px -26px;
+        border-radius: 18px 18px 0 0;
+        border-bottom: 1px solid #e3eef8;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -0.1px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .card-header i {
+        color: #1a5fa8;
+    }
+
+    /* Task Setting 样式 */
+    .task-setting-grid {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 12px 18px;
+        font-size: 0.93rem;
+        line-height: 1.65;
+    }
+
+    .task-setting-label {
+        color: #526478;
+        font-weight: 600;
+        font-size: 0.9rem;
+        align-self: center;
+    }
+
+    .task-setting-value {
+        color: #33475b;
+        word-break: break-word;
+        background: #f7fbff;
+        border: 1px solid #e5eff8;
+        padding: 8px 12px;
+        border-radius: 9px;
+        font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+        font-size: 0.84rem;
+        line-height: 1.55;
+    }
+
+    /* 表格样式 */
+    .result-table-wrapper {
+        overflow-x: auto;
+        margin-top: 12px;
+        background: #ffffff;
+        border: 1px solid #e7f0f8;
+        border-radius: 14px;
+    }
+
+    .result-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.93rem;
+    }
+
+    .result-table thead {
+        background: #f5f9fd;
+    }
+
+    .result-table th {
+        padding: 13px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #0f4c81;
+        white-space: nowrap;
+        font-size: 0.88rem;
+        letter-spacing: 0.01em;
+        border-bottom: 1px solid #dfeaf5;
+    }
+
+    .result-table thead th:first-child {
+        border-top-left-radius: 14px;
+    }
+
+    .result-table thead th:last-child {
+        border-top-right-radius: 14px;
+    }
+
+    .result-table tbody tr {
+        border-bottom: 1px solid #edf4fa;
+        transition: background-color 0.15s ease;
+    }
+
+    .result-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .result-table tbody tr:hover {
+        background-color: #f8fbfe;
+    }
+
+    .result-table td {
+        padding: 12px 16px;
+        color: #526478;
+        font-size: 0.9rem;
+    }
+
+    .result-table a {
+        color: #1a5fa8;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px dashed rgba(26, 95, 168, 0.35);
+    }
+
+    .result-table a:hover {
+        color: #0f4c81;
+        border-bottom-style: solid;
+    }
+
+    .rank-cell {
+        text-align: center;
+        font-weight: 700;
+        color: #0f4c81;
+        font-size: 0.92rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sequence-cell {
+        font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+        font-size: 0.82rem;
+        word-break: break-all;
+        max-width: 500px;
+        line-height: 1.5;
+    }
+
+    .score-cell {
+        font-weight: 700;
+        color: #1f7a4d;
+        text-align: right;
+        font-size: 0.92rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .truncate-tooltip {
+        display: inline-block;
+        max-width: 360px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    /* 右侧导航栏 */
+    .navigation-sidebar {
+        position: sticky;
+        top: 96px;
+    }
+
+    .navigation-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 8px 24px rgba(15, 76, 129, 0.06);
+        border: 1px solid rgba(15, 76, 129, 0.08);
+    }
+
+    .navigation-title {
+        color: #123f63;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e7f0f8;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .navigation-title i {
+        color: #1a5fa8;
+    }
+
+    .navigation-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .navigation-list li {
+        margin-bottom: 6px;
+    }
+
+    .navigation-list a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        color: #526478;
+        text-decoration: none;
+        border-radius: 9px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .navigation-list a i {
+        color: #1a5fa8;
+        width: 16px;
+        text-align: center;
+    }
+
+    .navigation-list a:hover {
+        background: #f1f8ff;
+        color: #0f4c81;
+        transform: none;
+    }
+
+    /* 按钮样式 */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        text-decoration: none;
+        border: 1px solid transparent;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0f4c81 0%, #1a5fa8 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(15, 76, 129, 0.16);
+    }
+
+    .btn-primary:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(15, 76, 129, 0.22);
+    }
+
+    .btn-secondary {
+        background: #eef4f9;
+        color: #0f4c81;
+        border-color: #d9e7f2;
+    }
+
+    .btn-secondary:hover {
+        background: #e2edf7;
+        color: #0f4c81;
+        transform: translateY(-1px);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #1f8a5b 0%, #2faa74 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(31, 138, 91, 0.16);
+    }
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #197a50 0%, #289664 100%);
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(31, 138, 91, 0.2);
+    }
+
+    /* 错误和状态消息 */
+    .status-message {
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin: 16px 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        border: 1px solid transparent;
+    }
+
+    .status-message i {
+        font-size: 1.4rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .status-message p {
+        font-size: 0.92rem;
+        line-height: 1.65;
+    }
+
+    .status-error {
+        background: #fff8f0;
+        border-color: #f1d8c3;
+        color: #8a4b2a;
+    }
+
+    .status-info {
+        background: #f2f9ff;
+        border-color: #dcebf8;
+        color: #415a70;
+    }
+
+    .status-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #33475b;
+        margin-bottom: 6px;
+    }
+
+    /* 结果统计信息 */
+    .result-stats {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .stat-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #f1f8ff;
+        border: 1px solid #dbeaf8;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.86rem;
+        color: #0f4c81;
+        font-weight: 600;
+    }
+
+    .stat-badge i {
+        color: #1a5fa8;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 992px) {
+        .result-main-content {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .result-right-sidebar {
+            width: 100%;
+        }
+
+        .navigation-sidebar {
+            position: static;
+        }
+
+        .task-setting-grid {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .task-setting-label {
+            margin-top: 4px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .prediction-result-container {
+            padding: 18px 12px 28px;
+        }
+
+        .page-title-section {
+            padding: 16px 18px;
+            border-radius: 16px;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            gap: 10px;
+        }
+
+        .page-title i {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            font-size: 1.05rem;
+        }
+
+        .result-card {
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        .card-header {
+            margin: -18px -18px 16px -18px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 10px 12px;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .truncate-tooltip {
+            max-width: 220px;
+        }
+    }
+
+    /* 表格排序图标 */
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable:hover {
+        background: #e3f2fd;
+    }
+
+    /* 注释文本 */
+    .note-text {
+        color: #5f7183;
+        font-size: 0.88rem;
+        font-style: normal;
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: #f8fbfe;
+        border: 1px solid #e6eff8;
+        border-left: 3px solid #2d7bbf;
+        border-radius: 10px;
+        line-height: 1.65;
+    }
+
+    .note-text strong {
+        color: #33475b;
+    }
+
+    /* 每页数量与分页控件 */
+    #itemsPerPage {
+        padding: 7px 10px !important;
+        border: 1px solid #dbe7f2 !important;
+        border-radius: 8px !important;
+        background: #ffffff !important;
+        color: #33475b !important;
+        font-size: 0.88rem !important;
+    }
+
+    #pagination button {
+        min-width: 38px;
+        height: 36px;
+        padding: 0 12px !important;
+        border: 1px solid #dbe7f2 !important;
+        border-radius: 9px !important;
+        background: #ffffff !important;
+        color: #526478 !important;
+        font-size: 0.88rem !important;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    #pagination button:hover:not(:disabled) {
+        background: #f1f8ff !important;
+        border-color: #bcd8ef !important;
+        color: #0f4c81 !important;
+    }
+
+    #pagination button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    #pagination button[style*="background: #0f4c81"] {
+        background: #0f4c81 !important;
+        border-color: #0f4c81 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+
+    #pagination span {
+        padding: 0 4px !important;
+        color: #8ba0b4 !important;
+        font-size: 0.9rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="prediction-result-container">
+    {% if status == 'completed' %}
+    <!-- 页面标题 -->
+    <div class="page-title-section">
+        <h1 class="page-title">
+            <i class="fas fa-check-circle" style="color: #28a745;"></i>
+            {{ task_type }} Prediction Results
+        </h1>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="result-main-content">
+        <!-- 左侧面板 -->
+        <div class="result-left-panel">
+            <!-- Task Setting 卡片 -->
+            <div class="result-card" id="taskSetting">
+                <div class="card-header">
+                    <i class="fas fa-cog"></i> Task Setting
+                </div>
+                
+                <div class="task-setting-grid">
+                    <div class="task-setting-label">Task ID:</div>
+                    <div class="task-setting-value">{{ task_id }}</div>
+                    
+                    {% if result.dataset %}
+                    <div class="task-setting-label">Dataset:</div>
+                    <div class="task-setting-value">{{ result.dataset|upper }}</div>
+                    {% endif %}
+                    
+                    {% if task_type == 'DTA' %}
+                    <div class="task-setting-label">Algorithm type:</div>
+                    <div class="task-setting-value">DTA</div>
+                    
+                    <div class="task-setting-label">Target prediction algorithm:</div>
+                    <div class="task-setting-value">DeepDTAGen</div>
+                    {% else %}
+                    <div class="task-setting-label">Algorithm type:</div>
+                    <div class="task-setting-value">DTI</div>
+                    
+                    <div class="task-setting-label">Prediction model:</div>
+                    <div class="task-setting-value">BACPI</div>
+                    {% endif %}
+                    
+                    <div class="task-setting-label">No. of top predicted target:</div>
+                    <div class="task-setting-value">{{ result.top_n }}</div>
+                    
+                    {% if result.input_smiles %}
+                    <div class="task-setting-label">Drug (SMILES):</div>
+                    <div class="task-setting-value" style="word-break: break-all;">{{ result.input_smiles }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Prediction Results 卡片 -->
+            <div class="result-card" id="predictionResults">
+                <div class="card-header">
+                    <i class="fas fa-table"></i> 
+                    Target Prediction
+                </div>
+                
+                <!-- 结果统计 -->
+                <div class="result-stats">
+                    <span class="stat-badge">
+                        <i class="fas fa-chart-line"></i> Top {{ result.top_n }} Results Shown
+                    </span>
+                </div>
+                
+                {% if result.results %}
+                <!-- 分页控制 -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div style="color: #6c757d; font-size: 1rem;">
+                        Showing <span id="pageStart">1</span> to <span id="pageEnd">5</span> of <span id="totalItems">{{ result.results|length }}</span> entries
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <label style="color: #6c757d; font-size: 1rem; margin-right: 8px;">Items per page:</label>
+                        <select id="itemsPerPage" style="padding: 6px 12px; border: 1px solid #dee2e6; border-radius: 5px; font-size: 1rem;" onchange="changeItemsPerPage()">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="result-table-wrapper">
+                    <table class="result-table" id="resultTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px; text-align: center;">Rank</th>
+                                <th>UniprotId</th>
+                                <th>GeneName</th>
+                                <th>ProteinName</th>
+                                <th style="width: 180px; text-align: right;">
+                                    {% if task_type == 'DTA' %}
+                                    Predicted Affinity
+                                    {% else %}
+                                    Predicted Score
+                                    {% endif %}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- 内容将由 JavaScript 动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页导航 -->
+                <div id="pagination" style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 20px;">
+                    <!-- 分页按钮将由 JavaScript 动态生成 -->
+                </div>
+                
+                <div class="note-text">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Note:</strong> 
+                    {% if task_type == 'DTA' %}
+                    Lower affinity values indicate stronger binding potential between the drug and target.
+                    {% else %}
+                    Higher interaction scores indicate stronger interaction probability between the drug and target.
+                    {% endif %}
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="downloadResults()">
+                        <i class="fas fa-download"></i>
+                        Download Table (CSV)
+                    </button>
+                    <a href="/natactome/tools/" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        New Prediction
+                    </a>
+                </div>
+                {% else %}
+                <div class="status-message status-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <div class="status-title">No Results Available</div>
+                        <p style="margin: 0;">The prediction did not return any results. Please try again with different parameters.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 右侧导航栏 -->
+        <div class="result-right-sidebar">
+            <div class="navigation-sidebar">
+                <div class="navigation-card">
+                    <div class="navigation-title">
+                        <i class="fas fa-bars"></i> Navigation
+                    </div>
+                    <ul class="navigation-list">
+                        <li><a href="#taskSetting"><i class="fas fa-cog"></i> Task setting</a></li>
+                        <li><a href="#predictionResults"><i class="fas fa-chart-bar"></i> Prediction results</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif status == 'failed' %}
+    <!-- 失败状态 -->
+    <div class="page-title-section">
+        <h1 class="page-title">
+            <i class="fas fa-exclamation-circle" style="color: #dc3545;"></i>
+            {{ task_type }} Prediction Failed
+        </h1>
+    </div>
+    
+    <div class="result-card">
+        <div class="status-message status-error">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <div class="status-title">Prediction Error</div>
+                <p style="margin: 0;">{{ error }}</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <strong>Task ID:</strong> <span style="font-family: 'Courier New', monospace; background: #f8f9fa; padding: 4px 10px; border-radius: 4px;">{{ task_id }}</span>
+        </div>
+        
+        <div class="action-buttons" style="margin-top: 30px;">
+            <a href="/natactome/tools/" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Tools
+            </a>
+            <a href="/natactome/tools/" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> Try Again
+            </a>
+        </div>
+    </div>
+
+    {% elif status == 'not_found' %}
+    <!-- 任务未找到 -->
+    <div class="page-title-section">
+        <h1 class="page-title">
+            <i class="fas fa-question-circle" style="color: #ffc107;"></i>
+            Task Not Found
+        </h1>
+    </div>
+    
+    <div class="result-card">
+        <div class="status-message status-error">
+            <i class="fas fa-search"></i>
+            <div>
+                <div class="status-title">Task Not Found</div>
+                <p style="margin: 0;">The task with ID "{{ task_id }}" was not found. It may have been deleted or expired after 30 days.</p>
+            </div>
+        </div>
+        
+        <div class="action-buttons" style="margin-top: 30px;">
+            <a href="/natactome/tools/" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Tools
+            </a>
+            <a href="/natactome/tools/" class="btn btn-secondary">
+                <i class="fas fa-plus"></i> New Prediction
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- 其他状态（pending, processing） -->
+    <div class="page-title-section">
+        <h1 class="page-title">
+            <i class="fas fa-hourglass-half" style="color: #ffc107;"></i>
+            {{ task_type }} Prediction In Progress
+        </h1>
+    </div>
+    
+    <div class="result-card">
+        <div class="status-message status-info">
+            <span class="chart-loader-bars is-inline" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <div>
+                <div class="status-title">Processing Your Request</div>
+                <p style="margin: 0;">Your prediction task is still being processed. This may take several minutes depending on the complexity.</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <div style="margin-bottom: 10px;"><strong>Task ID:</strong> <span style="font-family: 'Courier New', monospace; background: #f8f9fa; padding: 4px 10px; border-radius: 4px;">{{ task_id }}</span></div>
+            <div><strong>Status:</strong> <span style="color: #0f4c81; font-weight: 600;">{{ status|title }}</span></div>
+        </div>
+        
+        <div class="action-buttons" style="margin-top: 30px;">
+            <button class="btn btn-primary" onclick="window.location.reload()">
+                <i class="fas fa-sync"></i> Refresh Page
+            </button>
+            <a href="/natactome/tools/" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Tools
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+{% if status == 'completed' and result.results %}
+// 全局数据
+const allData = {{ result.results|safe }};
+const taskType = '{{ task_type }}';
+let currentPage = 1;
+let itemsPerPage = 10;
+
+// 初始化表格
+function initTable() {
+    renderTable();
+    renderPagination();
+}
+
+// 渲染表格内容
+function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = Math.min(start + itemsPerPage, allData.length);
+    
+    let html = '';
+    for (let i = start; i < end; i++) {
+        const item = allData[i];
+        const rank = i + 1;
+        const score = taskType === 'DTA' ? item.predicted_affinity : item.predicted_score;
+        
+        const proteinText = item.protein_recommendedName || '';
+        const proteinTitle = proteinText.length > 40 ? proteinText : '';
+        const uniprotId = item.UniprotId || '';
+        html += `
+            <tr>
+                <td class="rank-cell">${rank}</td>
+                <td>
+                    ${uniprotId ? `<a href="https://www.uniprot.org/uniprotkb/${uniprotId}/entry" target="_blank" rel="noopener noreferrer">${uniprotId}</a>` : ''}
+                </td>
+                <td>${item.geneName || ''}</td>
+                <td>
+                    <span class="truncate-tooltip" title="${proteinTitle}">${proteinText}</span>
+                </td>
+                <td class="score-cell">${score}</td>
+            </tr>
+        `;
+    }
+    
+    tbody.innerHTML = html;
+    
+    // 更新显示信息
+    document.getElementById('pageStart').textContent = start + 1;
+    document.getElementById('pageEnd').textContent = end;
+    document.getElementById('totalItems').textContent = allData.length;
+}
+
+// 渲染分页按钮
+function renderPagination() {
+    const pagination = document.getElementById('pagination');
+    const totalPages = Math.ceil(allData.length / itemsPerPage);
+    
+    let html = '';
+    
+    // 上一页按钮
+    html += `
+        <button onclick="changePage(${currentPage - 1})" 
+                ${currentPage === 1 ? 'disabled' : ''} 
+                style="padding: 8px 14px; border: 1px solid #dee2e6; background: white; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.2s;"
+                onmouseover="if(!this.disabled) this.style.background='#f8f9fa'" 
+                onmouseout="this.style.background='white'">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    `;
+    
+    // 页码按钮
+    const maxButtons = 7;
+    let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+    let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+    
+    if (endPage - startPage < maxButtons - 1) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+    }
+    
+    // 第一页
+    if (startPage > 1) {
+        html += `
+            <button onclick="changePage(1)" 
+                    style="padding: 8px 14px; border: 1px solid #dee2e6; background: white; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.2s;"
+                    onmouseover="this.style.background='#f8f9fa'" 
+                    onmouseout="this.style.background='white'">
+                1
+            </button>
+        `;
+        if (startPage > 2) {
+            html += '<span style="padding: 8px; color: #6c757d; font-size: 1rem;">...</span>';
+        }
+    }
+    
+    // 中间页码
+    for (let i = startPage; i <= endPage; i++) {
+        const isActive = i === currentPage;
+        html += `
+            <button onclick="changePage(${i})" 
+                    style="padding: 8px 14px; border: 1px solid ${isActive ? '#0f4c81' : '#dee2e6'}; 
+                           background: ${isActive ? '#0f4c81' : 'white'}; 
+                           color: ${isActive ? 'white' : '#333'}; 
+                           border-radius: 5px; cursor: pointer; font-size: 1rem; font-weight: ${isActive ? '600' : '400'}; 
+                           transition: all 0.2s;"
+                    onmouseover="if(${!isActive}) this.style.background='#f8f9fa'" 
+                    onmouseout="if(${!isActive}) this.style.background='white'">
+                ${i}
+            </button>
+        `;
+    }
+    
+    // 最后一页
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            html += '<span style="padding: 8px; color: #6c757d; font-size: 1rem;">...</span>';
+        }
+        html += `
+            <button onclick="changePage(${totalPages})" 
+                    style="padding: 8px 14px; border: 1px solid #dee2e6; background: white; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.2s;"
+                    onmouseover="this.style.background='#f8f9fa'" 
+                    onmouseout="this.style.background='white'">
+                ${totalPages}
+            </button>
+        `;
+    }
+    
+    // 下一页按钮
+    html += `
+        <button onclick="changePage(${currentPage + 1})" 
+                ${currentPage === totalPages ? 'disabled' : ''} 
+                style="padding: 8px 14px; border: 1px solid #dee2e6; background: white; border-radius: 5px; cursor: pointer; font-size: 1rem; transition: all 0.2s;"
+                onmouseover="if(!this.disabled) this.style.background='#f8f9fa'" 
+                onmouseout="this.style.background='white'">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    `;
+    
+    pagination.innerHTML = html;
+}
+
+// 切换页码
+function changePage(page) {
+    const totalPages = Math.ceil(allData.length / itemsPerPage);
+    if (page < 1 || page > totalPages) return;
+    
+    currentPage = page;
+    renderTable();
+    renderPagination();
+    
+    // 滚动到表格顶部
+    document.getElementById('predictionResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// 改变每页显示数量
+function changeItemsPerPage() {
+    itemsPerPage = parseInt(document.getElementById('itemsPerPage').value);
+    currentPage = 1;
+    renderTable();
+    renderPagination();
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    initTable();
+});
+{% endif %}
+
+// 下载功能
+function downloadResults() {
+    {% if status == 'completed' and result.results %}
+    // 准备CSV数据
+    const data = {{ result|safe }};
+    let csvContent = "data:text/csv;charset=utf-8,";
+    
+    // CSV 头部
+    {% if task_type == 'DTA' %}
+    csvContent += "Rank,Target Sequence,UniprotId,GeneName,ProteinName,Predicted Affinity\n";
+    {% else %}
+    csvContent += "Rank,Target Sequence,UniprotId,GeneName,ProteinName,Predicted Score\n";
+    {% endif %}
+    
+    // CSV 数据行
+    data.results.forEach((item, index) => {
+        const rank = index + 1;
+        const sequence = (item.target_sequence || '').replace(/,/g, ' '); // 移除逗号避免CSV格式问题
+        const uniprotId = (item.UniprotId || '').replace(/,/g, ' ');
+        const geneName = (item.geneName || '').replace(/,/g, ' ');
+        const proteinRecommendedName = (item.protein_recommendedName || '').replace(/,/g, ' ');
+        {% if task_type == 'DTA' %}
+        const score = item.predicted_affinity;
+        {% else %}
+        const score = item.predicted_score;
+        {% endif %}
+        csvContent += `${rank},"${sequence}","${uniprotId}","${geneName}","${proteinRecommendedName}",${score}\n`;
+    });
+    
+    // 创建下载链接
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "{{ task_type }}_prediction_results_{{ task_id }}.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    {% endif %}
+}
+</script>
+{% endblock %}
